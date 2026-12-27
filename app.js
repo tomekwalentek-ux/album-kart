@@ -41,7 +41,7 @@ function pkt(h,toks){let sum=0;for(const t of toks){let s=0;
 /* ---------- katalog ---------- */
 let katOk;const katGotowy=new Promise(f=>katOk=f);let ilZ=[],fx={dex:0,il:-1};let kat=null,slo=null,H=[],katErr='',ileK=40,poKluczu=new Map,wyniki=[];
 const pelny=(nu,t)=>/^\d+$/.test(nu)&&t?nu+'/'+String(t).padStart(nu.length,'0'):nu;
-function karta(i){const c=kat[i],z=slo.zestawy[c[0]];return{karta:z.id+'-'+c[1],nazwa:c[2],numer:pelny(c[1],z.t),nr:c[1],zestaw:z.n,zestawId:z.id,sid:z.sid,bo:z.bo==='*'||!!z.bo?.includes(c[1]),rok:z.d.slice(0,4),rzadkosc:c[4],typ:c[5]==='P'?c[6]||'Colorless':c[5]||'Colorless',ilustrator:slo.ilustratorzy[c[7]]||'',il:c[7],zi:c[0],dex:c[9]||[],warianty:c[8].map(v=>[slo.warianty[v[0]],v[1]])}}
+function karta(i){const c=kat[i],z=slo.zestawy[c[0]];return{karta:z.id+'-'+c[1],nazwa:c[2],numer:pelny(c[1],z.t),nr:c[1],zestaw:z.n,zestawId:z.id,sid:z.sid,bo:z.bo==='*'||!!z.bo?.includes(c[1]),tp:z.tp?.[c[1]]||0,rok:z.d.slice(0,4),rzadkosc:c[4],typ:c[5]==='P'?c[6]||'Colorless':c[5]||'Colorless',ilustrator:slo.ilustratorzy[c[7]]||'',il:c[7],zi:c[0],dex:c[9]||[],warianty:c[8].map(v=>[slo.warianty[v[0]],v[1]])}}
 function wariant(k){if(!k)return'';const[t,sub,st,fo,ju]=k.split('/'),ł=x=>x.replace(/-/g,' ');
   return[{normal:'Zwykła',holo:'Holo',reverse:'Reverse holo',metal:'Metalowa',lenticular:'Lenticular'}[t]||t,sub&&(sub[0].toUpperCase()+ł(sub).slice(1)),...(st?st.split('+').map(x=>x==='1st-edition'?'1. edycja':'stempel '+ł(x)):[]),fo&&'folia '+ł(fo),ju&&'jumbo'].filter(Boolean).join(', ')}
 async function wczytajKatalog(){try{
@@ -61,17 +61,21 @@ function filtryKatalogu(){const g={};slo.zestawy.map((z,i)=>[z,i]).sort((a,b)=>b
   $('kf-rzadkosc').innerHTML='<option value="">Każda</option>'+[...new Set(kat.map(c=>c[4]).filter(Boolean))].sort().map(r=>`<option>${esc(r)}</option>`).join('');
   $('kf-typ').innerHTML='<option value="">Każdy</option>'+Object.entries(TYP).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
   if(start.kf)for(const k in start.kf)if($(k))$(k).value=start.kf[k]}
-// Obraz prosto z serwera TCGdex, w języku karty, jeśli baza go ma; brak obrazu = kolorowy kafelek pod spodem.
+// Obraz prosto z serwera TCGdex, w języku karty, jeśli baza go ma. Gdy baza nie ma karty, skan z TCGplayer.
+// Bez obrazu zostaje kolorowy kafelek pod spodem.
 const JOBR={DE:'de',FR:'fr',ES:'es',IT:'it',PT:'pt',PL:'pl',NL:'nl',RU:'ru'};
 function adresObrazu(k,duzy,jez){
-  const c=k.karta&&db?.daj('ceny',k.karta);
-  if(!k.sid||k.bo&&!c?.o)return'';
-  return`https://assets.tcgdex.net/${JOBR[jez]||'en'}/${[k.sid,k.zestawId,k.nr].map(encodeURIComponent).join('/')}/${duzy?'high':'low'}.webp`}
+  if(k.sid&&(!k.bo||db?.daj('ceny',k.karta)?.o))return`https://assets.tcgdex.net/${JOBR[jez]||'en'}/${[k.sid,k.zestawId,k.nr].map(encodeURIComponent).join('/')}/${duzy?'high':'low'}.webp`;
+  return k.tp?`https://tcgplayer-cdn.tcgplayer.com/product/${Number(k.tp)}_${duzy?'in_1000x1000':'400w'}.jpg`:''}
 function obraz(k,{duzy=false,jez='',opis='',leniwie=true}={}){
   const a=adresObrazu(k,duzy,jez);
-  return a?`<img class="ob" src="${a}" ${JOBR[jez]?`data-en="${adresObrazu(k,duzy,'')}"`:''} alt="${esc(opis)}" ${leniwie?'loading="lazy"':''} decoding="async">`:''}
+  return a?`<img class="ob" src="${a}" ${JOBR[jez]&&a!==adresObrazu(k,duzy,'')?`data-en="${adresObrazu(k,duzy,'')}"`:''} alt="${esc(opis)}" ${leniwie?'loading="lazy"':''} decoding="async">`:''}
 const zAlbumu=r=>{const i=poKluczu.get(r.karta);return kat&&i!==undefined?karta(i):r};
-document.addEventListener('error',e=>{const i=e.target;if(i.tagName!=='IMG'||!i.classList.contains('ob'))return;if(i.dataset.en){i.src=i.dataset.en;delete i.dataset.en}else i.remove()},true);
+// Nieudany obraz: najpierw wersja angielska, potem jedna ponowna próba, na końcu kolorowy kafelek.
+document.addEventListener('error',e=>{const i=e.target;if(i.tagName!=='IMG'||!i.classList.contains('ob'))return;
+  if(i.dataset.en){i.src=i.dataset.en;delete i.dataset.en}
+  else if(!i.dataset.raz){i.dataset.raz=1;const u=i.src;i.removeAttribute('src');setTimeout(()=>{if(i.isConnected)i.src=u},3000+Math.random()*2000)}
+  else i.remove()},true);
 const mini=(k,nazwa=k.nazwa,numer=k.numer)=>`<span class="mini" style="--c:${kolor(k)}"><span>${esc(nazwa)}</span><i>${esc(numer)}</i></span>`;
 
 /* ---------- ceny ---------- */

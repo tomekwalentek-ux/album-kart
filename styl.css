@@ -131,3 +131,4 @@ dialog::backdrop{background:#1d1514aa}
 #pow{background:#000d;height:100dvh;margin:0;width:100%}#pow[open]{display:grid;place-items:center}#pow img{max-width:94vw;max-height:86dvh;border-radius:4.5% / 3.2%}#pow .x{position:absolute;bottom:14px}
 @media(min-width:760px){#pow{width:100%}}
 .karta .pic{text-align:start;font-weight:400}.karta .pic:disabled{opacity:1}
+.pocket .pic{border-radius:4.8% / 3.5%}
