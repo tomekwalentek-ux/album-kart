@@ -5,6 +5,7 @@ import { utworzSkaner } from './skaner.js';
 export async function proba({ kat, slo, karta, adresObrazu, album, ile = 20 }) {
   const okno = document.createElement('dialog');
   okno.innerHTML = '<div style="padding:20px;display:grid;gap:12px"><h2>Próba skanera</h2><p style="margin:0">Przygotowuję…</p><ol style="margin:0;padding-left:26px"></ol></div>';
+  for (const e of document.body.children) e.hidden = true;
   document.body.append(okno);
   okno.showModal();
   const [opis, lista] = [okno.querySelector('p'), okno.querySelector('ol')], nr = new Map(kat.map((c, i) => [slo.zestawy[c[0]].id + '-' + c[1], i])), los = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };

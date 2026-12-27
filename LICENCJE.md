@@ -9,6 +9,6 @@
 | Modele czytające tekst PP-OCRv4 (`skaner/czytnik.onnx.gz`, `skaner/wykrywacz.onnx.gz`) | [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR), wersja ONNX z [RapidOCR](https://github.com/RapidAI/RapidOCR) | Apache 2.0, teksty w `licencje/` |
 | ONNX Runtime Web 1.31.1 (`skaner/ort*`) | Microsoft Corporation | MIT, tekst w `licencje/MIT-ONNX-Runtime.txt` |
 
-Zmiany w modelach PP-OCRv4: czytnik zna tylko 133 znaki, które występują na kartach, a wagi obu modeli są zapisane w połowie precyzji.
+Zmiany w modelach PP-OCRv4: czytnik zna tylko 132 znaki, które występują na kartach, a wagi obu modeli są zapisane w połowie precyzji.
 
 Skany kart, których nie ma w bazie TCGdex, strona wyświetla prosto z serwera obrazów TCGplayer. Repozytorium nie zawiera żadnych obrazów kart.
