@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net; connect-src 'self' blob: https://api.tcgdex.net https://assets.tcgdex.net https://api.nbp.pl https://api.frankfurter.dev; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Album kart Pokémon</title>
+<meta name="description" content="Prywatny album kart kolekcjonerskich: katalog, kolekcja i ceny.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#c4201f" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#8f1717" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikony/ikona-192.png">
+<link rel="apple-touch-icon" href="ikony/ikona-192.png">
+<link rel="preconnect" href="https://assets.tcgdex.net">
+<link rel="stylesheet" href="styl.css">
+</head>
+<body class="bez-skanu">
+<div class="nowa" id="nowa" hidden><span>Jest nowa wersja aplikacji.</span><button type="button" class="hot" id="nowa-ok">Odśwież</button></div>
+<header class="cover"><div class="wrap top">
+  <h1>Album kart Pokémon</h1><button id="more" type="button">Więcej</button>
+  <dl class="stats" id="stats" hidden>
+    <div><dt>sztuk</dt><dd id="s-n">0</dd></div>
+    <div><dt>różnych kart</dt><dd id="s-r">0</dd></div>
+    <div><dt>wartość</dt><dd id="s-k">0 zł</dd></div>
+  </dl>
+</div></header>
+<div class="bar"><div class="wrap">
+  <div class="find">
+    <input id="q" type="search" autocomplete="off" enterkeyhint="search" aria-label="Szukaj" placeholder="Karta, numer lub zestaw">
+    <button id="scanbtn" type="button" class="hot" data-scan>Skanuj</button>
+  </div>
+  <nav class="dock" aria-label="Widoki">
+    <button type="button" data-tab="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4zM10 20v-6h4v6"/></svg>Start</button>
+    <button type="button" data-tab="album"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 3v18M12 8h4M12 12h4"/></svg>Album</button>
+    <button type="button" class="scan" data-scan aria-label="Skanuj kartę"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><rect x="8.5" y="7" width="7" height="10" rx="1"/></svg></span></button>
+    <button type="button" data-tab="katalog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg>Katalog</button>
+    <button type="button" data-tab="zyczenia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/></svg>Życzenia</button>
+  </nav>
+</div></div>
+
+<main class="wrap">
+  <section id="start"></section>
+  <section id="album" hidden>
+    <div class="chips" id="a-segr" style="margin-top:12px" hidden></div>
+    <div class="tools"><p id="a-info" role="status">Łączę z albumem…</p>
+      <button type="button" id="a-zazn" hidden>Zaznacz</button><button type="button" id="a-view" hidden>Lista</button><button type="button" id="a-filt" aria-expanded="false" hidden>Filtry</button></div>
+    <div class="filters" id="a-filters" hidden>
+      <label>Status<select id="af-status"><option value="mam">Mam teraz</option><option value="sprzedam">Do sprzedania</option><option value="wystawiona">Wystawione</option><option value="sprzedana">Sprzedane</option><option value="">Wszystkie</option></select></label>
+      <label>Język<select id="af-jezyk"></select></label>
+      <label>Stan<select id="af-stan"></select></label>
+      <label>Zestaw<select id="af-zestaw"></select></label>
+      <label>Rzadkość<select id="af-rzadkosc"></select></label>
+      <label>Miejsce<select id="af-miejsce"></select></label>
+      <label>Koszt w zł<span class="two"><input id="af-od" inputmode="decimal" placeholder="od" aria-label="Koszt od"><input id="af-do" inputmode="decimal" placeholder="do" aria-label="Koszt do"></span></label>
+      <label>Kolejność<select id="af-sort"><option value="nowe">Ostatnio dodane</option><option value="nazwa">Nazwa</option><option value="zestaw">Zestaw i numer</option><option value="wartosc">Wartość malejąco</option><option value="koszt">Koszt malejąco</option><option value="zakup">Data zakupu</option></select></label>
+    </div>
+    <div id="a-out"></div>
+    <div id="zbar" hidden><b id="z-ile"></b><button type="button" id="z-wsz">Zaznacz wszystkie</button><select id="z-co" aria-label="Co zmienić"><option value="segregator">Segregator</option><option value="stan">Stan</option><option value="jezyk">Język</option></select><select id="z-sel" aria-label="Nowa wartość"></select><button type="button" class="hot" id="z-ok">Ustaw</button><button type="button" id="z-nie">Anuluj</button></div>
+  </section>
+  <section id="katalog" hidden>
+    <div class="tools"><p id="k-info" role="status">Wczytuję katalog…</p>
+      <button type="button" id="k-filt" aria-expanded="false">Filtry</button><button type="button" id="k-custom">Spoza katalogu</button></div>
+    <div class="filters" id="k-filters" hidden>
+      <label>Zestaw<select id="kf-zestaw"></select></label>
+      <label>Rzadkość<select id="kf-rzadkosc"></select></label>
+      <label>Typ<select id="kf-typ"></select></label>
+      <label>Pokaż<select id="kf-mam"><option value="">Wszystkie karty</option><option value="nie">Których nie mam</option><option value="tak">Które mam</option></select></label>
+      <label>Kolejność<select id="kf-sort"><option value="">Najlepsze dopasowanie</option><option value="nowe">Od najnowszych</option><option value="stare">Od najstarszych</option></select></label>
+    </div>
+    <div class="note pick" id="k-pick" hidden><img id="k-pickimg" alt="Twoje zdjęcie karty"><p>Znajdź kartę ze zdjęcia i naciśnij Dodaj.</p><button type="button" id="k-pickx">Wróć do skanu</button></div>
+    <div id="k-head"></div><div id="k-sets"></div>
+    <ul class="list" id="k-out"></ul>
+    <p class="center"><button type="button" id="k-more" hidden>Pokaż kolejne</button></p>
+  </section>
+  <section id="zyczenia" hidden></section><section id="statystyki" hidden></section><section id="pokedex" hidden></section>
+  <footer id="foot">Dane, obrazy i ceny: otwarta baza TCGdex. Prywatne narzędzie, niezwiązane z The Pokémon Company.</footer>
+</main>
+
+<dialog id="dlg" aria-labelledby="d-title"><form class="dlg" id="form" novalidate autocomplete="off">
+  <div class="dhead"><div class="chip" id="d-chip"></div><div><h2 id="d-title"></h2><p id="d-sub"></p></div><button type="button" class="x" id="d-x">Zamknij</button><div id="d-links"></div></div>
+  <div class="body">
+    <div id="d-own" hidden><h3>Masz w albumie</h3><ul class="own" id="d-ownlist"></ul></div>
+    <fieldset id="g-custom" hidden><legend>Karta</legend>
+      <label class="wide">Nazwa<input id="f-nazwa"></label><label>Numer<input id="f-numer" placeholder="np. 201/165"></label><label>Zestaw<input id="f-zestaw"></label></fieldset>
+    <fieldset><legend id="l-egz">Nowy egzemplarz</legend>
+      <p class="wide hint" id="d-hint" hidden></p>
+      <label class="wide" id="b-wariant">Wariant<select id="f-wariant"></select></label>
+      <label>Stan<select id="f-stan"></select></label>
+      <label>Język karty<select id="f-jezyk"></select></label>
+      <label>Firma oceniająca<select id="f-firma"><option value="">Bez oceny</option><option>PSA</option><option>CGC</option><option>BGS</option><option>ACE</option><option>Inna</option></select></label>
+      <label id="b-ocena" hidden>Ocena<input id="f-ocena" inputmode="decimal" placeholder="np. 10"></label>
+      <label id="b-ilosc">Liczba sztuk<input id="f-ilosc" inputmode="numeric" value="1"></label>
+      <label>Segregator<select id="f-segregator"></select></label>
+      <label>Miejsce przechowywania<input id="f-miejsce" list="dl-miejsce" placeholder="np. segregator 1, strona 4"></label>
+    </fieldset>
+    <fieldset><legend>Wartość</legend>
+      <p class="wide num" id="c-rynek" style="margin:0" role="status"></p>
+      <label class="wide">Moja wycena w zł, zamiast ceny rynkowej<input id="f-wycena" inputmode="decimal" placeholder="puste = cena rynkowa"></label>
+    </fieldset>
+    <fieldset><legend>Zakup</legend>
+      <label>Cena za sztukę<input id="f-cena" inputmode="decimal" placeholder="0,00"></label>
+      <label>Waluta<select id="f-waluta"><option value="PLN">zł</option><option value="EUR">euro</option><option value="USD">dolar USA</option><option value="GBP">funt</option><option value="CZK">korona czeska</option><option value="JPY">jen</option></select></label>
+      <label class="wide" id="b-kurs" hidden>Kurs do złotego<input id="f-kurs" inputmode="decimal" placeholder="np. 4,43"></label>
+      <label>Dostawa i opłaty w zł<input id="f-koszty" inputmode="decimal" placeholder="na sztukę"></label>
+      <label>Data zakupu<input id="f-data" type="date"></label>
+      <label>Gdzie kupiona<input id="f-zrodlo" list="dl-zrodlo"></label>
+      <label>Rozliczenie VAT<select id="f-vat"><option value="">Prywatnie</option><option value="faktura">Faktura z VAT</option><option value="marza">VAT-marża</option></select></label>
+      <p class="wide num" id="c-koszt" style="margin:0" role="status"></p>
+    </fieldset>
+    <fieldset><legend>Sprzedaż</legend>
+      <label class="wide">Status<select id="f-status"><option value="kolekcja">W kolekcji</option><option value="sprzedam">Do sprzedania</option><option value="wystawiona">Wystawiona</option><option value="sprzedana">Sprzedana</option></select></label>
+      <label data-s="sprzedam wystawiona sprzedana">Cena wystawienia w zł<input id="f-cenaW" inputmode="decimal"></label>
+      <label data-s="wystawiona sprzedana">Serwis<input id="f-serwis" list="dl-zrodlo"></label>
+      <label data-s="sprzedana">Cena sprzedaży w zł<input id="f-cenaS" inputmode="decimal"></label>
+      <label data-s="sprzedana">Prowizja i wysyłka w zł<input id="f-kosztyS" inputmode="decimal"></label>
+      <label data-s="sprzedana">Data sprzedaży<input id="f-dataS" type="date"></label>
+      <p class="wide num" id="c-zysk" style="margin:0" role="status" data-s="sprzedana"></p>
+    </fieldset>
+    <label>Notatki<textarea id="f-notatki" rows="3"></textarea></label>
+  </div>
+  <div class="foot"><p class="err" id="d-err" role="alert" hidden></p><button type="submit" class="hot" id="d-save">Dodaj do albumu</button><button type="button" id="d-del" hidden>Usuń kartę</button></div>
+</form>
+<datalist id="dl-miejsce"></datalist><datalist id="dl-zrodlo"><option>Cardmarket</option><option>Allegro</option><option>Allegro Lokalnie</option><option>eBay</option><option>OLX</option><option>Vinted</option><option>Sklep</option><option>Giełda</option><option>Własny booster</option></datalist>
+</dialog>
+
+<dialog id="kd" aria-labelledby="kd-t"><div class="dlg">
+  <div class="dhead" style="grid-template-columns:1fr auto"><div><h2 id="kd-t"></h2><p id="kd-s"></p></div><button type="button" class="x" id="kd-x">Zamknij</button></div>
+  <div class="karta"><button type="button" class="pic" id="kd-ob" aria-label="Powiększ obraz karty"></button><div class="ceny" id="kd-ceny" role="status"></div></div>
+  <div class="body" id="kd-b" style="align-content:start"></div>
+  <div class="foot"><button type="button" class="hot" id="kd-add">Dodaj do albumu</button><button type="button" id="kd-h"></button></div></div></dialog>
+<dialog id="pow" aria-label="Obraz karty"><img id="pow-i" alt=""><button type="button" class="x">Zamknij</button></dialog>
+<dialog id="imp" aria-labelledby="imp-t"><div class="dlg">
+  <div class="dhead" style="grid-template-columns:1fr"><h2 id="imp-t"></h2></div>
+  <div class="body" style="align-content:start"><ul class="own" id="imp-l"></ul><p style="margin:0" id="imp-u"></p></div>
+  <div class="foot"><button type="button" class="hot" id="imp-ok">Dodaj karty</button><button type="button" id="imp-nie">Anuluj</button></div></div></dialog>
+<dialog id="sgd" aria-labelledby="sg-t"><form class="dlg" id="sg-f" autocomplete="off"><div class="dhead" style="grid-template-columns:1fr auto"><h2 id="sg-t">Nowy segregator</h2><button type="button" class="x" id="sg-x">Zamknij</button></div>
+  <div class="body" style="align-content:start"><label>Nazwa<input id="sg-n" maxlength="60" placeholder="np. Do sprzedania na targach"></label></div><div class="foot"><p class="err" id="sg-e" role="alert" hidden></p><button type="submit" class="hot">Zapisz</button></div></form></dialog>
+<dialog id="menu" aria-labelledby="m-title"><div class="dlg">
+  <div class="dhead" style="grid-template-columns:1fr auto"><h2 id="m-title">Kopia i pliki</h2><button type="button" class="x" id="m-x">Zamknij</button></div>
+  <div class="body" style="align-content:start">
+    <div id="m-inst" hidden><h3>Ikona na telefonie</h3><p>Aplikacja otworzy się bez paska przeglądarki.</p><button type="button" class="hot" id="m-instal">Dodaj do ekranu głównego</button></div>
+    <div><h3>Kopia zapasowa</h3><p><span id="m-kiedy"></span> Wyślij ją sobie na Dysk Google albo mailem.</p><div class="sk-acts"><button type="button" class="main" id="m-share">Wyślij kopię</button><button type="button" id="m-json">Zapisz w telefonie</button></div></div>
+    <div><h3>Wczytaj kopię</h3><p>Doda karty, których brakuje w albumie. Istniejących nie zmieni.</p><label class="photo" style="min-height:64px"><span id="m-imp">Wybierz plik kopii</span><input type="file" id="m-file" accept=".json,.txt,application/json,text/plain"></label></div>
+    <div><h3>Ceny</h3><p>Aktualizują się same, najwyżej dwa razy dziennie.</p><button type="button" id="m-ceny">Pobierz ceny teraz</button></div>
+    <div><h3>Excel</h3><p>Lista wszystkich egzemplarzy z wartością, kosztami i sprzedażą.</p><button type="button" id="m-xlsx">Pobierz plik Excel</button></div>
+    <div id="m-sold" hidden><h3>Sprzedane karty</h3><p id="m-soldtxt" class="num"></p></div>
+  </div></div></dialog>
+<dialog id="scan" aria-labelledby="sk-title"><div class="dlg">
+  <div class="dhead" style="grid-template-columns:1fr auto"><h2 id="sk-title">Skanuj karty</h2><button type="button" class="x" id="sk-x">Zamknij</button></div>
+  <div class="body" id="sk-body" aria-live="polite"></div>
+  <div class="foot"><label class="btn hot" id="sk-cam"><span>Zrób zdjęcie</span><input type="file" id="sk-foto" accept="image/*" capture="environment"></label><label class="btn"><span>Z galerii</span><input type="file" id="sk-gal" accept="image/jpeg,image/png,image/webp,image/*" multiple></label></div>
+</div></dialog>
+<div id="toast" role="status" popover="manual" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
