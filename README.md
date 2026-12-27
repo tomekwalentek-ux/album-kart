@@ -6,6 +6,16 @@ Prywatny album kart kolekcjonerskich Pokémon: katalog, kolekcja, oryginalne obr
 - **Obrazy i ceny** wczytują się prosto z otwartej bazy [TCGdex](https://tcgdex.dev). Ceny pochodzą z Cardmarket, kurs euro z NBP.
 - **Wartość** karty to mediana trendu oraz średnich z 7 i 30 dni, z poprawką na stan. Poprawki na stan to założenia, nie notowania.
 
+## Skanowanie
+
+Skaner działa w całości w telefonie. Zdjęcia nigdzie nie wychodzą i nigdzie się nie zapisują.
+
+1. **Obraz.** Skaner porównuje kartę z odciskami ponad 21 tysięcy obrazów i wybiera najbliższe.
+2. **Numer.** Czytnik tekstu odczytuje numer z dołu karty, na przykład 059/131.
+3. **Decyzja.** Karta jest pewna tylko wtedy, gdy obraz i numer się zgadzają albo obraz pasuje do jednej jedynej karty. W pozostałych przypadkach strona pyta.
+
+Czytnik tekstu ma około 9,5 MB i pobiera się przy pierwszym skanowaniu.
+
 ## Pliki
 
 | Plik | Co robi |
@@ -14,6 +24,7 @@ Prywatny album kart kolekcjonerskich Pokémon: katalog, kolekcja, oryginalne obr
 | `app.js` | ekrany, wyszukiwanie, formularze |
 | `magazyn.js` | zapis albumu w przeglądarce (IndexedDB) |
 | `ceny.js` | ceny i kurs |
+| `skaner.js`, `skaner/` | rozpoznawanie kart z aparatu i zdjęć |
 | `sw.js` | praca bez internetu |
 | `karty.json`, `slowniki.json` | katalog kart zbudowany z bazy TCGdex |
 

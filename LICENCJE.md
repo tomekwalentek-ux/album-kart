@@ -2,8 +2,13 @@
 
 | Składnik | Autorzy | Licencja |
 | --- | --- | --- |
-| Dane kart, obrazy i ceny (przez API) | [TCGdex](https://github.com/tcgdex/cards-database) | MIT (baza danych) |
+| Dane kart w `karty.json` i `slowniki.json`, obrazy i ceny przez API | [TCGdex](https://github.com/tcgdex/cards-database) | MIT, tekst w `licencje/MIT-TCGdex.txt` |
 | Czcionki Cabin i Cabin Condensed | The Cabin Project Authors | SIL OFL 1.1, tekst w `czcionki/OFL.txt` |
 | SheetJS 0.18.5 (`lib/xlsx.full.min.js`) | SheetJS LLC | Apache 2.0 |
+| Odciski obrazów kart (`skaner/odciski.bin`) i sposób ich liczenia (`skaner/odcisk.c`) | [Bindtopia](https://github.com/7ucardie/Bindtopia) | MIT, tekst w `licencje/MIT-Bindtopia.txt` |
+| Modele czytające tekst PP-OCRv4 (`skaner/czytnik.onnx.gz`, `skaner/wykrywacz.onnx.gz`) | [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR), wersja ONNX z [RapidOCR](https://github.com/RapidAI/RapidOCR) | Apache 2.0, teksty w `licencje/` |
+| ONNX Runtime Web 1.31.1 (`skaner/ort*`) | Microsoft Corporation | MIT, tekst w `licencje/MIT-ONNX-Runtime.txt` |
+
+Zmiany w modelach PP-OCRv4: czytnik zna tylko 133 znaki, które występują na kartach, a wagi obu modeli są zapisane w połowie precyzji.
 
 Skany kart, których nie ma w bazie TCGdex, strona wyświetla prosto z serwera obrazów TCGplayer. Repozytorium nie zawiera żadnych obrazów kart.

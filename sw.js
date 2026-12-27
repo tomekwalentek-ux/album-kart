@@ -1,7 +1,10 @@
 // Praca bez internetu: powłoka aplikacji i katalog w pamięci telefonu, obrazy kart w miarę oglądania.
-const WERSJA = '3bcce98864';
+const WERSJA = '9779c7f956';
+// Duże pliki skanera (ok. 9,5 MB) mają osobną pamięć i osobny numer, żeby nowa wersja strony nie pobierała ich od nowa.
+const CZYTNIK = 'czytnik-d0b1248d57';
 const POWLOKA = 'powloka-' + WERSJA, OBRAZY = 'obrazy-1', LIMIT = 4000;
-const PLIKI = ["./", "styl.css", "app.js", "magazyn.js", "ceny.js", "karty.json", "slowniki.json", "manifest.webmanifest", "ikony/ikona-192.png", "czcionki/cabin-condensed-latin-600-normal.woff2", "czcionki/cabin-condensed-latin-700-normal.woff2", "czcionki/cabin-condensed-latin-ext-600-normal.woff2", "czcionki/cabin-condensed-latin-ext-700-normal.woff2", "czcionki/cabin-latin-400-normal.woff2", "czcionki/cabin-latin-600-normal.woff2", "czcionki/cabin-latin-ext-400-normal.woff2", "czcionki/cabin-latin-ext-600-normal.woff2"];
+const DUZE = ["skaner/ort.wasm.min.mjs", "skaner/ort-wasm-simd-threaded.mjs", "skaner/ort-wasm-simd-threaded.wasm.gz", "skaner/czytnik.onnx.gz", "skaner/wykrywacz.onnx.gz"];
+const PLIKI = ["./", "styl.css", "app.js", "magazyn.js", "ceny.js", "skaner.js", "karty.json", "slowniki.json", "manifest.webmanifest", "ikony/ikona-192.png", "skaner/pracownik.js", "skaner/decyzja.js", "skaner/odcisk.wasm", "skaner/odciski.bin", "skaner/znaki.json", "czcionki/cabin-condensed-latin-600-normal.woff2", "czcionki/cabin-condensed-latin-700-normal.woff2", "czcionki/cabin-condensed-latin-ext-600-normal.woff2", "czcionki/cabin-condensed-latin-ext-700-normal.woff2", "czcionki/cabin-latin-400-normal.woff2", "czcionki/cabin-latin-600-normal.woff2", "czcionki/cabin-latin-ext-400-normal.woff2", "czcionki/cabin-latin-ext-600-normal.woff2"];
 
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(POWLOKA);
@@ -10,7 +13,7 @@ self.addEventListener('install', e => e.waitUntil((async () => {
 })()));
 
 self.addEventListener('activate', e => e.waitUntil((async () => {
-  for (const k of await caches.keys()) if (k.startsWith('powloka-') && k !== POWLOKA) await caches.delete(k);
+  for (const k of await caches.keys()) if (k.startsWith('powloka-') && k !== POWLOKA || k.startsWith('czytnik-') && k !== CZYTNIK) await caches.delete(k);
   await self.clients.claim();
 })()));
 
@@ -36,11 +39,11 @@ self.addEventListener('fetch', e => {
   if (OBRAZKI.includes(u.hostname)) return e.respondWith(obraz(e.request));
   if (u.origin !== self.location.origin) return;
   e.respondWith((async () => {
-    const c = await caches.open(POWLOKA), strona = e.request.mode === 'navigate';
+    const duzy = DUZE.some(x => u.pathname.endsWith('/' + x)), c = await caches.open(duzy ? CZYTNIK : POWLOKA), strona = e.request.mode === 'navigate';
     const jest = await c.match(strona ? './' : e.request, { ignoreSearch: true });
     if (jest) return jest;
     const r = await fetch(e.request);
-    if (r.ok && /\/(lib|skaner)\//.test(u.pathname)) c.put(e.request, r.clone()).catch(() => { });
+    if (r.ok && (duzy || u.pathname.includes('/lib/'))) c.put(e.request, r.clone()).catch(() => { });
     return r;
   })());
 });

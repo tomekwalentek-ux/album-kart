@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://assets.tcgdex.net">
 <link rel="stylesheet" href="styl.css">
 </head>
-<body class="bez-skanu">
+<body>
 <div class="nowa" id="nowa" hidden><span>Jest nowa wersja aplikacji.</span><button type="button" class="hot" id="nowa-ok">Odśwież</button></div>
 <header class="cover"><div class="wrap top">
   <h1>Album kart Pokémon</h1><button id="more" type="button">Więcej</button>
@@ -68,7 +68,6 @@
       <label>Pokaż<select id="kf-mam"><option value="">Wszystkie karty</option><option value="nie">Których nie mam</option><option value="tak">Które mam</option></select></label>
       <label>Kolejność<select id="kf-sort"><option value="">Najlepsze dopasowanie</option><option value="nowe">Od najnowszych</option><option value="stare">Od najstarszych</option></select></label>
     </div>
-    <div class="note pick" id="k-pick" hidden><img id="k-pickimg" alt="Twoje zdjęcie karty"><p>Znajdź kartę ze zdjęcia i naciśnij Dodaj.</p><button type="button" id="k-pickx">Wróć do skanu</button></div>
     <div id="k-head"></div><div id="k-sets"></div>
     <ul class="list" id="k-out"></ul>
     <p class="center"><button type="button" id="k-more" hidden>Pokaż kolejne</button></p>
@@ -146,11 +145,20 @@
     <div><h3>Excel</h3><p>Lista wszystkich egzemplarzy z wartością, kosztami i sprzedażą.</p><button type="button" id="m-xlsx">Pobierz plik Excel</button></div>
     <div id="m-sold" hidden><h3>Sprzedane karty</h3><p id="m-soldtxt" class="num"></p></div>
   </div></div></dialog>
-<dialog id="scan" aria-labelledby="sk-title"><div class="dlg">
-  <div class="dhead" style="grid-template-columns:1fr auto"><h2 id="sk-title">Skanuj karty</h2><button type="button" class="x" id="sk-x">Zamknij</button></div>
-  <div class="body" id="sk-body" aria-live="polite"></div>
-  <div class="foot"><label class="btn hot" id="sk-cam"><span>Zrób zdjęcie</span><input type="file" id="sk-foto" accept="image/*" capture="environment"></label><label class="btn"><span>Z galerii</span><input type="file" id="sk-gal" accept="image/jpeg,image/png,image/webp,image/*" multiple></label></div>
-</div></dialog>
+<dialog id="scan" aria-labelledby="sk-title">
+  <video id="sk-v" playsinline muted hidden></video><img id="sk-img" alt="Zdjęcie do rozpoznania" hidden>
+  <div id="sk-ramka" hidden aria-hidden="true"></div>
+  <div class="sk-gora"><h2 id="sk-title">Skanuj karty</h2><button type="button" id="sk-lampa" aria-pressed="false" hidden>Latarka</button><button type="button" id="sk-x">Zamknij</button></div>
+  <div class="sk-spod">
+    <p id="sk-stan" role="status"></p>
+    <div id="sk-ost" hidden></div>
+    <div id="sk-dol">
+      <div class="sk-acts"><label class="btn"><span>Z galerii</span><input type="file" id="sk-gal" accept="image/*" multiple></label><label class="btn"><span>Zrób zdjęcie</span><input type="file" id="sk-foto" accept="image/*" capture="environment"></label></div>
+      <details id="sk-ust"><summary>Dodaję jako: <b id="sk-jako"></b></summary><div class="sk-pola"><label class="wide">Stan<select id="sk-st"></select></label><label>Język<select id="sk-jez"></select></label><label>Segregator<select id="sk-segr"></select></label><label class="wide sk-tak"><input type="checkbox" id="sk-razu"><span>Dodawaj bez pytania<small>Zapytam o wariant, o kolejną sztukę i gdy nie będę pewny karty.</small></span></label></div></details>
+    </div>
+    <div id="sk-wynik" aria-live="polite" hidden></div>
+  </div>
+</dialog>
 <div id="toast" role="status" popover="manual" hidden></div>
 <script type="module" src="app.js"></script>
 </body>
