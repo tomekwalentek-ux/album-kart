@@ -48,17 +48,19 @@ const DOSTEP = s => { s = String(s || '').toLowerCase(); return /preorder|presal
 // gdy sklep nie podaje dostępności w danych, szukam jej w opisie obok słowa „Dostępność”
 const tekstDostepu = html => { const m = /(?:dost[eę]pno[sś][cć]|availability)[^<]{0,12}(?:<[^>]*>|[\s:]|&nbsp;){1,12}([^<]{2,40})/i.exec(html); if (!m) return null; const t = norm(m[1]); return / (niedostepn\w*|brak|wyprzedan\w*|tymczasowo|chwilowo) /.test(t) ? 0 : / (przedsprzedaz|preorder) /.test(t) ? 2 : / (dostepn\w*|w magazynie|duza|srednia|mala|ostatni\w*|na wyczerpaniu|malo|duzo|\d+) /.test(t) ? 1 : null; };
 export function produkt(html) {
-  const P = [];
+  const P = [], wg = new Map; // wg = obiekty z tym samym @id rozbite na kilka bloków (tak robi platforma Shoper)
+  const scal = (x, g = 0) => { if (!x || typeof x !== 'object' || g > 7) return; if (Array.isArray(x)) return x.forEach(y => scal(y, g + 1)); if (typeof x['@id'] === 'string') wg.set(x['@id'], { ...wg.get(x['@id']), ...x }); for (const k in x) if (k !== '@context') scal(x[k], g + 1); }, rozw = x => x && typeof x === 'object' && wg.has(x['@id']) ? { ...x, ...wg.get(x['@id']) } : x;
   for (const m of html.matchAll(/<script[^>]*type\s*=\s*["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script>/gi)) {
     let d; const t = m[1].replace(/^\s*(<!--|\/\/<!\[CDATA\[|\/\*<!\[CDATA\[\*\/)/, '').replace(/(-->|\/\/\]\]>|\/\*\]\]>\*\/)\s*$/, '');
     try { d = JSON.parse(t); } catch { try { d = JSON.parse(t.replace(/[\u0000-\u001f]+/g, ' ').replace(/,\s*([}\]])/g, '$1')); } catch { continue; } }
     const idz = (x, g = 0) => { if (!x || typeof x !== 'object' || g > 6) return; if (Array.isArray(x)) return x.forEach(y => idz(y, g + 1)); const T = [].concat(x['@type'] || []); if (T.some(y => /^(https?:\/\/schema.org\/)?(Product|ProductGroup)$/.test(y))) P.push(x); for (const k of ['@graph', 'mainEntity', 'hasVariant']) if (x[k]) idz(x[k], g + 1); };
-    idz(d);
+    idz(d); scal(d);
   }
+  for (const x of wg.values()) if (x.offers && !P.some(p => p['@id'] === x['@id'])) P.push(x);
   const og = n => { const m = new RegExp(`<meta[^>]+(?:property|name|itemprop)=["']${n}["'][^>]*content=["']([^"']*)["']`, 'i').exec(html) || new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]*(?:property|name|itemprop)=["']${n}["']`, 'i').exec(html); return m ? odkoduj(m[1]) : ''; };
-  for (const p of P) {
-    const O = [].concat(p.offers || []).flatMap(o => o?.offers ? [].concat(o.offers) : [o]).filter(Boolean);
-    const c = O.map(o => { const s = [].concat(o.priceSpecification || [])[0] || {}; return { cena: liczba(o.price ?? s.price ?? o.lowPrice), wal: o.priceCurrency || s.priceCurrency || 'PLN', d: DOSTEP(o.availability) }; }).filter(x => x.cena > 0);
+  for (const p0 of P) {
+    const p = rozw(p0), O = [].concat(p.offers || []).map(rozw).flatMap(o => o?.offers ? [].concat(o.offers).map(rozw) : [o]).filter(Boolean);
+    const c = O.map(o => { const s = rozw([].concat(o.priceSpecification || [])[0]) || {}; return { cena: liczba(o.price ?? s.price ?? o.lowPrice), wal: o.priceCurrency || s.priceCurrency || 'PLN', d: DOSTEP(o.availability) }; }).filter(x => x.cena > 0);
     if (!c.length) continue;
     const dost = c.filter(x => x.d), w = (dost.length ? dost : c).sort((a, b) => a.cena - b.cena)[0];
     return { nazwa: odkoduj([].concat(p.name || og('og:title'))[0]), cena: w.cena, wal: w.wal, d: w.d ?? DOSTEP(og('product:availability')) ?? tekstDostepu(html), ean: String(p.gtin13 || p.gtin || p.gtin12 || p.gtin14 || p.gtin8 || '').replace(/\D/g, '') };
@@ -119,7 +121,7 @@ async function sklep(S, Z, znane) {
   }
   R.map = map;
   if (!adresy.size && !R.blad) for (const u of await przegladaj(S, rob, baza, czekaj, Z, R)) adresy.add(u);
-  R.adresow = adresy.size;
+  R.adresow = adresy.size; if (R.blad) return { R, O }; // odmowa podczas przeglądania: niczego więcej nie pobieram
   // adresy produktów, które z nazwy pasują do zestawu i rodzaju; najnowsze zestawy najpierw
   const K = []; for (const u of adresy) { const n = slug(u), d = / hurt\w* /.test(n) ? { nie: 'hurt' } : dopasuj(n, Z); if ((!d.nie || R.przeglad) && rob.wolno(u)) K.push([u, d]); }
   R.kandydatow = K.length; const kol = new Map(Z.map((z, i) => [z[1], i])), data = id => Z.daty.get(id) || '';
@@ -128,7 +130,7 @@ async function sklep(S, Z, znane) {
     if (Date.now() > KONIEC) { R.blad = 'koniec czasu'; break; }
     await spij(czekaj); const s = await pobierz(u); R.stron++;
     if (s.stan !== 200) { R.odrzucone['strona ' + s.stan] = (R.odrzucone['strona ' + s.stan] || 0) + 1; if ([401, 403, 429, 503].includes(s.stan) && (R.odmowy = (R.odmowy || 0) + 1) >= 2) { R.blad = 'sklep odmawia: ' + s.stan; break; } continue; }
-    const p = produkt(s.tekst); if (!p) { R.odrzucone['brak ceny'] = (R.odrzucone['brak ceny'] || 0) + 1; R.podglad ??= [u, ...[...s.tekst.matchAll(/<script[^>]*ld\+json[^>]*>([\s\S]*?)<\/script>/gi)].map(x => x[1].trim()).filter(x => !/BreadcrumbList|"WebSite"|"Organization"/.test(x.slice(0, 300))).slice(0, 3).map(x => x.length > 2600 ? x.slice(0, 700) + ' [...] ' + x.slice(-1800) : x)]; continue; }
+    const p = produkt(s.tekst); if (!p) { R.odrzucone['brak ceny'] = (R.odrzucone['brak ceny'] || 0) + 1; R.podglad ??= [u, ...[...s.tekst.matchAll(/<script[^>]*ld\+json[^>]*>([\s\S]*?)<\/script>/gi)].map(x => x[1].trim()).filter(x => /offers|price/i.test(x)).slice(0, 3).map(x => x.length > 2600 ? x.slice(0, 700) + ' [...] ' + x.slice(-1800) : x)]; continue; }
     dodaj(p, s.url || u);
   }
   function dodaj(p, u) {
