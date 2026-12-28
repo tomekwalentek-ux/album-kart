@@ -233,7 +233,7 @@ function blokCeny(k){const w=(k.warianty?.length?k.warianty:[['',0]]).map(v=>[wa
   return w.map(([n,c])=>`<div class="cn"><small>${esc(n)}</small><strong class="num">${kurs?zl(naZl(c.eur)):euro(c.eur)}</strong><small class="num">${kurs?euro(c.eur)+', ':''}${PEWN[c.pewnosc]}</small><small class="num">${[c.low&&'oferty od '+euro(c.low),c.a7&&'7 dni '+euro(c.a7),c.a30&&'30 dni '+euro(c.a30)].filter(Boolean).join(' · ')}</small></div>`).join('')+`<small class="mut">Cardmarket z ${dzien(w[0][1].u)}, karta prawie idealna, wszystkie języki razem</small>`}
 function rysujKarte(){const k=karta(kdI),moj=album.filter(r=>r.karta===k.karta&&r.status!=='sprzedana'),cm=k.warianty.find(v=>v[1])?.[1],il=k.il>=0?kat.filter(c=>c[7]===k.il).length:0;
   $('kd-t').textContent=k.nazwa;$('kd-s').textContent=[k.numer,k.zestaw,k.rok].filter(Boolean).join(', ');
-  $('kd-h').textContent=maZycz(k.karta)?'Usuń z życzeń':'Do listy życzeń';
+  $('kd-h').textContent=maZycz(k.karta)?'Usuń z życzeń':'Do listy życzeń';$('kd-add').textContent=moj.length?'Dodaj następny egzemplarz':'Dodaj do albumu';
   $('kd-ceny').innerHTML=blokCeny(k);
   $('kd-b').innerHTML=(moj.length?`<div><h3>Masz w albumie</h3><ul class="own">${moj.map(r=>`<li><span>${esc([wariant(r.wariant),ocena(r),JEZ[r.jezyk],r.cena!=null?'kupiona za '+zl(koszt(r)):'',nazwaS(r.segregator)].filter(Boolean).join(', '))}</span><button type="button" data-id="${esc(r.id)}">Edytuj</button></li>`).join('')}</ul></div>`:'')
     +`<div><h3>Gdzie kupić i sprzedać</h3><div class="miejsca">${miejsca(k,cm)}</div></div>`
@@ -306,7 +306,8 @@ function otworz(k,rec,wart){
   if(wart)wgraj(wart);
   const ma=!rec&&k.karta?album.filter(r=>r.karta===k.karta&&r.status!=='sprzedana'):[];$('d-own').hidden=!ma.length;
   $('d-ownlist').innerHTML=ma.map(r=>`<li><span>${esc([wariant(r.wariant),ocena(r),JEZ[r.jezyk],cenaT(r)].filter(Boolean).join(', '))}</span><button type="button" data-id="${esc(r.id)}">Edytuj</button></li>`).join('');
-  $('l-egz').textContent=rec?'Egzemplarz':'Nowy egzemplarz';$('b-ilosc').hidden=!!rec;$('d-save').textContent=rec?'Zapisz zmiany':'Dodaj do albumu';$('d-del').hidden=!rec;$('d-del').textContent='Usuń kartę';$('d-x').textContent='Zamknij';
+  $('d-own').firstElementChild.textContent=`Ta karta jest już w albumie: ${ile(ma.length,'sztuka','sztuki','sztuk')}`;
+  $('l-egz').textContent=rec?'Egzemplarz':ma.length?'Następny egzemplarz':'Nowy egzemplarz';$('b-ilosc').hidden=!!rec;$('d-save').textContent=rec?'Zapisz zmiany':ma.length?'Dodaj następny egzemplarz':'Dodaj do albumu';$('d-del').hidden=!rec;$('d-del').textContent='Usuń kartę';$('d-x').textContent='Zamknij';
   blad('');przelicz();
   if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
 function rynekF(v){const w=F.warianty.find(x=>x[0]===v.wariant)||F.warianty[0],c=F.k.karta&&cenaKarty(F.k.karta,w?.[1],w?.[0]);
@@ -333,7 +334,7 @@ async function zapisz(ev){ev.preventDefault();if(!db){blad('Przeglądarka blokuj
     const d={...(F.rec?(({id,...r})=>r)(F.rec):{}),karta:k.karta||'',zestawId:k.zestawId||'',rok:k.rok||'',rzadkosc:k.rzadkosc||'',typ:k.typ||'Colorless',ilustrator:k.ilustrator||'',...v,cm,dodano:F.rec?.dodano||teraz,zmieniono:teraz};
     await db.wsad(Array.from({length:ilosc},()=>['zapisz','karty',F.id||db.noweId(),d]));
     ls.set('ostatnie',{segregator:v.segregator,stan:v.stan,jezyk:v.jezyk,miejsce:v.miejsce,zrodlo:v.zrodlo,vat:v.vat,waluta:v.waluta,kurs:v.kurs});
-    if($('scan').open){dodane.unshift({id:'',nazwa:`${v.nazwa} ${v.numer}`});poDodaniu()}
+    if($('scan').open){dodane.unshift({id:'',karta:k.karta||'',n:ilosc,nazwa:`${v.nazwa} ${v.numer}`});poDodaniu()}
     $('dlg').close();toast(F.id?'Zmiany zapisane':`${v.nazwa} ${v.numer}: dodano ${ile(ilosc,'sztukę','sztuki','sztuk')}`)
   }catch(e){blad(opisBledu(e))}finally{S.disabled=false;S.textContent=et}}
 async function usun(){const b=$('d-del');if(b.textContent!=='Na pewno usunąć?'){b.textContent='Na pewno usunąć?';return}
@@ -342,12 +343,14 @@ function zamknij(e){e?.preventDefault();if(F?.zmiana&&$('d-x').textContent==='Za
 
 /* ---------- skanowanie ---------- */
 // wyn = odpowiedź skanera na ekranie, i = wybrana karta albo null, gdy trzeba wskazać jedną z kilku
-let skaner=null,wyn=null,dodane=[],zdj=null,lampa=false;
+// dodane = co trafiło do albumu w tym skanowaniu, pominiete = karty, przy których wybrano „Nie dodawaj”
+let skaner=null,wyn=null,dodane=[],pominiete=new Set,zdj=null,lampa=false;
+const ileDodano=k=>dodane.reduce((s,x)=>s+(!k||x.karta===k?x.n:0),0);
 const ustSk=()=>({stan:'NM',jezyk:'EN',segregator:'',odRazu:false,...ls.get('skan')});
 const stanSk=(t,typ='szukam')=>{$('sk-stan').textContent=t;$('scan').dataset.typ=typ};
 async function otworzSkaner(){
   if(!kat)return toast('Poczekaj chwilę, wczytuję katalog.');if(!db)return toast('Przeglądarka blokuje zapis, więc nie mogę dodawać kart.');
-  dodane=[];wyn=null;zdj=null;lampa=false;rysujUst();rysujWynik();$('scan').showModal();
+  dodane=[];pominiete=new Set;wyn=null;zdj=null;lampa=false;rysujUst();rysujWynik();$('scan').showModal();
   if(!skaner)try{const{utworzSkaner}=await import('./skaner.js');skaner=utworzSkaner({el:{video:$('sk-v'),obraz:$('sk-img'),ramka:$('sk-ramka'),okno:$('scan')},dane:()=>[kat,slo],stan:stanSk,wynik:pokazWynik})}
     catch{return stanSk('Nie mogę wczytać skanera. Sprawdź internet i spróbuj ponownie.','blad')}
   if(await skaner.wlacz()){$('sk-lampa').hidden=!skaner.latarka.jest;$('sk-lampa').setAttribute('aria-pressed',false)}}
@@ -357,29 +360,48 @@ function rysujUst(){const u=ustSk(),s=segr.some(x=>x.id===u.segregator)?u.segreg
   $('sk-jako').textContent=[u.stan||'stan nieustalony',JEZ[u.jezyk]||'język nieustalony',nazwaS(s),u.odRazu&&'bez pytania'].filter(Boolean).join(', ')}
 function pokazWynik(o){
   if(!$('scan').open)return;
-  wyn={...o,i:o.karty.length===1?o.karty[0]:null,inne:false};
+  // jedna niepewna propozycja, a zestaw ma kilka wersji tej karty: od razu daję wybór
+  wyn={...o,i:o.karty.length===1&&(o.pewna||wersje(o.karty[0]).length<2)?o.karty[0]:null,inne:false};
   if(wyn.i!==null){const k=karta(wyn.i);if(k.sid)odswiezCeny([k.karta]);if(o.pewna&&ustSk().odRazu&&k.warianty.length<2&&!wAlbumie(k.karta))return dodajSkan(0)}
   stanSk(zdj?.pliki.length>1?`Zdjęcie ${zdj.n} z ${zdj.pliki.length}`:'',o.karty.length?'mam':'szukam');rysujWynik()}
 // inne wydania karty o tej samej nazwie, od najnowszych
 const takieSame=i=>{const o=[];kat.forEach((c,j)=>{if(c[2]===kat[i][2])o.push(j)});return o.sort((a,b)=>slo.zestawy[kat[b][0]].d.localeCompare(slo.zestawy[kat[a][0]].d))};
 const wAlbumie=id=>album.filter(r=>r.karta===id&&r.status!=='sprzedana').length;
-const kafelS=i=>{const k=karta(i);return`<button type="button" class="pocket" data-sw="${i}" aria-label="${esc(k.nazwa+' '+k.numer+' '+k.zestaw)}"><span class="pic">${mini(k)}${obraz(k)}</span><span><b>${esc(k.nr)}</b><small>${esc(k.zestaw)}</small><small>${k.rok}</small></span></button>`};
-function rysujWynik(){const e=$('sk-wynik'),o=dodane[0];e.hidden=!wyn;$('sk-dol').hidden=!!wyn;
-  $('sk-ost').hidden=!o;if(o)$('sk-ost').innerHTML=`<span>Dodano: <b>${esc(o.nazwa)}</b>${dodane.length>1?`, razem ${dodane.length}`:''}</span>${o.id?'<button type="button" id="sk-cofnij">Cofnij</button>':''}`;
-  if(!wyn)return;
+// wersje karty w jednym zestawie: ta sama nazwa, inna ilustracja i numer, np. 30 Pikachu z 30th Celebration
+const wersje=i=>{const o=[];for(let j=0;j<kat.length;j++)if(kat[j][0]===kat[i][0]&&kat[j][2]===kat[i][2])o.push(j);return o};
+const kafelS=(i,ten=false)=>{const k=karta(i),n=wAlbumie(k.karta);return`<button type="button" class="pocket" data-sw="${i}" aria-label="${esc([k.nazwa,k.numer,k.zestaw,n&&'masz '+n].filter(Boolean).join(' '))}"><span class="pic">${mini(k)}${obraz(k)}</span><span><b>${esc(k.nr)}</b><small>${esc(ten?k.ilustrator||k.rzadkosc:k.zestaw)}</small>${ten?'':`<small>${k.rok}</small>`}</span>${n?`<span class="tag">masz ${n}</span>`:''}</button>`};
+const rysujSkan=()=>{const c=$('sk-skan'),b=wyn?.skan;if(!c||!b)return;c.width=b.width;c.height=b.height;c.getContext('2d').drawImage(b,0,0)};
+const mojSkan=()=>wyn.skan?'<figure><span class="pic"><canvas id="sk-skan" aria-label="Twoja karta ze zdjęcia"></canvas></span><figcaption>Twoja karta</figcaption></figure>':'';
+// Wybór karty: propozycje skanera, wszystkie wersje z tego zestawu od najbardziej podobnej, na końcu inne zestawy.
+function wyborS(){const b=wyn.i??wyn.karty[0],K=karta(b),bl=new Map(wyn.blisko||[]),W=wersje(b),jest=new Set(wyn.i===null?[]:[wyn.i]),nowe=a=>a.filter(x=>!jest.has(x)&&jest.add(x));
+  const pr=wyn.i===null?nowe(wyn.karty):[],wz=nowe(W).sort((x,y)=>(bl.get(x)??999)-(bl.get(y)??999)||x-y),po=wyn.i===null?[]:nowe(wyn.wszystkie).slice(0,6),iz=nowe(takieSame(b)),jedna=pr.every(x=>kat[x][2]===kat[b][2]);
+  const blok=(t,a,ten,kl)=>a.length?`${t?`<h4>${esc(t)}</h4>`:''}<div class="${kl}">${a.map(x=>kafelS(x,ten)).join('')}</div>`:'';
+  return`<h3>${wyn.i!==null?'Wybierz właściwą kartę':jedna&&(pr.length>1||wz.length)?'Która to wersja?':'Która to karta?'}</h3><div class="sk-por">${mojSkan()}<p>${wyn.przedruk&&wyn.i===null?'Numer jest ten sam. Przedruk ma znaczek jubileuszu.':W.length>1?`Zestaw ${esc(K.zestaw)} ma ${ile(W.length,'wersję','wersje','wersji')} karty ${esc(K.nazwa)}. Porównaj ilustrację i numer na dole karty.`:'Porównaj ilustrację i numer na dole karty.'}</p></div>`
+    +blok(wz.length||iz.length?'Najbardziej podobne':'',pr,false,'sk-siatka')+blok('Wersje z zestawu '+K.zestaw,wz,true,'sk-siatka')+blok('Podobne karty',po,false,'reel')+blok('Inne zestawy',iz.slice(0,60),false,'reel')
+    +`<div class="sk-acts sk-dolne">${wyn.i!==null?'<button type="button" data-swroc>Wróć</button>':'<button type="button" data-sdalej>Pomiń</button>'}<button type="button" data-sszukaj>Szukaj w katalogu</button></div>`}
+// Informacja, że karta była już skanowana albo jest w albumie, z pytaniem o następny egzemplarz
+function juzMam(k,ma){const w=ileDodano(k.karta),pop=!w&&pominiete.has(k.karta);if(!ma.length&&!pop)return'';
+  if(pop&&!ma.length)return'<div class="sk-juz" role="alert"><b>Tę kartę już skanowałeś i pominąłeś</b></div>';
+  const duza=t=>t&&t[0].toUpperCase()+t.slice(1),op=ma.slice(0,3).map(r=>`<li>${esc(duza([k.warianty.length>1&&wariant(r.wariant),ocena(r),JEZ[r.jezyk],nazwaS(r.segregator),r.dodano&&'dodana '+dzien(r.dodano)].filter(Boolean).join(', ')))}</li>`).join('');
+  return`<div class="sk-juz" role="alert"><b>${w?'Ta karta była już skanowana':'Ta karta jest już w albumie'}: ${ile(ma.length,'sztuka','sztuki','sztuk')}</b><ul>${op}${ma.length>3?`<li>i jeszcze ${ma.length-3}</li>`:''}</ul><span>${dodane[0]?.karta===k.karta?'Dodałeś ją przed chwilą. ':''}Masz w ręku następny egzemplarz?</span></div>`}
+function rysujWynik(){const e=$('sk-wynik'),o=dodane[0];e.hidden=!wyn;$('sk-dol').hidden=!!wyn;$('scan').dataset.wynik=wyn?'tak':'';
+  $('sk-ost').hidden=!o;if(o)$('sk-ost').innerHTML=`<span>Dodano: <b>${esc(o.nazwa)}</b>${ileDodano()>1?`, razem ${ileDodano()}`:''}</span>${o.id?'<button type="button" id="sk-cofnij">Cofnij</button>':''}`;
+  if(!wyn)return;e.parentElement.scrollTop=0;
   if(wyn.zly){e.innerHTML='<h3>Nie mogę otworzyć tego pliku</h3><p>Wybierz zdjęcie JPG albo PNG.</p><div class="sk-acts"><button type="button" data-sdalej>Dalej</button></div>';return}
   if(!wyn.karty.length){e.innerHTML='<h3>Nie poznaję tej karty</h3><p>Zrób zdjęcie z bliska, bez odblasków, z całą kartą w kadrze.</p><div class="sk-acts"><button type="button" class="hot" data-sszukaj>Szukaj w katalogu</button><button type="button" data-sdalej>Pomiń</button></div>';return}
-  if(wyn.i===null||wyn.inne){const L=wyn.inne?[...new Set([...wyn.wszystkie,...takieSame(wyn.i)])].filter(x=>x!==wyn.i).slice(0,24):wyn.karty;e.innerHTML=`<h3>${wyn.inne?'Wybierz właściwą kartę':'Która to karta?'}</h3>${wyn.inne||!L.length?'':`<p>${wyn.przedruk?'Numer jest ten sam. Przedruk ma znaczek jubileuszu.':'Porównaj numer na dole karty.'}</p>`}${L.length?`<div class="reel">${L.map(kafelS).join('')}</div>`:'<p>Nie mam innych propozycji.</p>'}<div class="sk-acts"><button type="button" data-sszukaj>Szukaj w katalogu</button><button type="button" data-sdalej>Pomiń</button></div>`;return}
-  const k=karta(wyn.i),ma=wAlbumie(k.karta),W=k.warianty.length?k.warianty:[['',0]],jed=W.length===1;
-  e.innerHTML=`${wyn.pewna||wyn.reczna?'':'<p class="sk-spr">Sprawdź, czy to ta karta.</p>'}<div class="sk-karta"><span class="pic">${mini(k)}${obraz(k,{leniwie:false})}</span><div><h3>${esc(k.nazwa)}</h3><p>${esc(k.numer)}, ${esc(k.zestaw)}, ${k.rok}</p>${jed?'<p class="num sk-cena" data-cs="0"></p>':''}${ma?`<p>Masz już ${ile(ma,'sztukę','sztuki','sztuk')}</p>`:''}</div></div>
-    <div class="sk-war">${W.map((v,n)=>`<button type="button" class="hot" data-sd="${n}">${jed?'Dodaj do albumu':`<span>${esc(wariant(v[0])||'Dodaj')}</span><small class="num" data-cs="${n}"></small>`}</button>`).join('')}</div>
-    <div class="sk-acts"><button type="button" data-sdalej>Pomiń</button><button type="button" data-sinne>To inna karta</button><button type="button" data-sedyt>Więcej pól</button></div>`;cenySk()}
+  if(wyn.i===null||wyn.inne){e.innerHTML=wyborS();return rysujSkan()}
+  const k=karta(wyn.i),ma=album.filter(r=>r.karta===k.karta&&r.status!=='sprzedana').sort((a,b)=>String(b.dodano).localeCompare(String(a.dodano))),W=k.warianty.length?k.warianty:[['',0]],jed=W.length===1,nw=wersje(wyn.i).length,tyle=v=>ma.filter(r=>r.wariant===v).length;
+  e.innerHTML=`${wyn.pewna||wyn.reczna?'':'<p class="sk-spr">Sprawdź, czy to ta karta.</p>'}<div class="sk-karta"><div><h3>${esc(k.nazwa)}</h3><p>${esc(k.numer)}, ${esc(k.zestaw)}, ${k.rok}</p></div>${jed?'<p class="num sk-cena" data-cs="0"></p>':''}</div>
+    <div class="sk-por">${mojSkan()}<figure><span class="pic">${mini(k)}${obraz(k,{leniwie:false})}</span><figcaption>Obraz z bazy</figcaption></figure><button type="button" data-sinne>Obraz się nie zgadza${nw>1?`<small>${ile(nw,'wersja','wersje','wersji')} w zestawie</small>`:''}</button></div>
+    ${juzMam(k,ma)}${jed?'':'<h4>Która to odmiana?</h4>'}
+    <div class="sk-war">${W.map((v,n)=>`<button type="button" class="hot" data-sd="${n}">${jed?ma.length?'Dodaj następny egzemplarz':'Dodaj do albumu':`<span>${esc(wariant(v[0])||'Dodaj')}</span><small class="num" data-cs="${n}"></small>${tyle(v[0])?`<small>masz ${tyle(v[0])}</small>`:''}`}</button>`).join('')}</div>
+    <div class="sk-acts"><button type="button" data-sdalej>${ma.length?'Nie dodawaj':'Pomiń'}</button><button type="button" data-sedyt>Więcej pól</button></div>`;rysujSkan();cenySk()}
 // ceny wpisuję w gotowe miejsca, żeby spóźniona cena nie przerysowała przycisku pod palcem
 function cenySk(){if(wyn?.i==null)return;const k=karta(wyn.i);$('sk-wynik').querySelectorAll('[data-cs]').forEach(e=>{const v=k.warianty[+e.dataset.cs]||['',0],c=cenaKarty(k.karta,v[1],v[0]);e.textContent=c&&kurs?zl(naZl(c.eur)):''})}
 const pusteK=()=>Object.fromEntries(POLA.map(x=>[x,LICZBY.includes(x)?null:'']));
 async function dodajSkan(n){if(wyn.zapis)return;wyn.zapis=true;const i=wyn.i,k=karta(i),v=k.warianty[n]||['',0],u=ustSk(),t=new Date().toISOString(),id=db.noweId();
   try{await db.zapisz('karty',id,{...pusteK(),karta:k.karta,nazwa:k.nazwa,numer:k.numer,zestaw:k.zestaw,zestawId:k.zestawId,rok:k.rok,rzadkosc:k.rzadkosc,typ:k.typ,ilustrator:k.ilustrator,wariant:v[0],cm:v[1]||0,stan:u.stan,jezyk:wyn.jezyk||u.jezyk,segregator:segr.some(x=>x.id===u.segregator)?u.segregator:'',data:dzis(),waluta:'PLN',status:'kolekcja',dodano:t,zmieniono:t});
-    dodane.unshift({id,nazwa:`${k.nazwa} ${k.numer}`});if(dodane.length===1)utrwal();poDodaniu(i)}
+    dodane.unshift({id,karta:k.karta,n:1,nazwa:`${k.nazwa} ${k.numer}`});if(dodane.length===1)utrwal();poDodaniu(i)}
   catch(e){if(wyn)wyn.zapis=false;stanSk(opisBledu(e),'blad')}}
 function poDodaniu(i=wyn?.i??undefined){wyn=null;rysujWynik();const d=$('sk-dol');d.inert=true;setTimeout(()=>{d.inert=false},500);if(zdj)return nastepneZdjecie();skaner.dalej(i)}
 async function nastepneZdjecie(){const f=zdj.pliki[zdj.n++];wyn=null;rysujWynik();if(!f){zdj=null;if(skaner.zywy)skaner.wrocDoAparatu();else{$('sk-img').hidden=true;stanSk('Gotowe. Wybierz kolejne zdjęcia albo zamknij skaner.')}if(skaner.zywy)skaner.dalej();return}
@@ -388,7 +410,8 @@ $('sk-wynik').addEventListener('click',e=>{const b=e.target.closest('button');if
   if('sd'in d)return dodajSkan(+d.sd);
   if('sw'in d){wyn.i=+d.sw;wyn.inne=false;wyn.reczna=true;const k=karta(wyn.i);if(k.sid)odswiezCeny([k.karta]);return rysujWynik()}
   if('sinne'in d){wyn.inne=true;return rysujWynik()}
-  if('sdalej'in d){const i=wyn.i??wyn.karty[0];wyn=null;rysujWynik();return zdj?nastepneZdjecie():skaner.dalej(i)}
+  if('swroc'in d){wyn.inne=false;return rysujWynik()}
+  if('sdalej'in d){const i=wyn.i??wyn.karty[0];if(wyn.i!==null)pominiete.add(klucz(wyn.i));wyn=null;rysujWynik();return zdj?nastepneZdjecie():skaner.dalej(i)}
   if('sedyt'in d){const u=ustSk();return otworz(karta(wyn.i),null,{stan:u.stan,jezyk:wyn.jezyk||u.jezyk})}
   if('sszukaj'in d){const n=wyn.i!==null?karta(wyn.i).nazwa:'';$('scan').close();resetK();$('q').value=n;idz('katalog');if(!n)$('q').focus()}});
 $('sk-ost').addEventListener('click',async e=>{if(e.target.id!=='sk-cofnij')return;const o=dodane.shift();try{await db.usun('karty',o.id)}catch{}rysujWynik()});
@@ -396,7 +419,7 @@ $('sk-ust').addEventListener('input',()=>{ls.set('skan',{stan:$('sk-st').value,j
 $('sk-lampa').addEventListener('click',()=>{lampa=!lampa;skaner.latarka.ustaw(lampa);$('sk-lampa').setAttribute('aria-pressed',lampa)});
 for(const i of['sk-gal','sk-foto'])$(i).addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(!f.length||!skaner)return;zdj={pliki:f,n:0};nastepneZdjecie()});
 $('sk-x').addEventListener('click',()=>$('scan').close());
-$('scan').addEventListener('close',()=>{skaner?.wylacz();wyn=null;zdj=null;$('sk-img').hidden=true;$('sk-img').removeAttribute('src');if(dodane.length){toast(`Dodano ${ile(dodane.length,'kartę','karty','kart')}`);odswiezCeny(mojeKarty())}});
+$('scan').addEventListener('close',()=>{skaner?.wylacz();wyn=null;zdj=null;$('sk-img').hidden=true;$('sk-img').removeAttribute('src');if(dodane.length){toast(`Dodano ${ile(ileDodano(),'kartę','karty','kart')}`);odswiezCeny(mojeKarty())}});
 
 /* ---------- pliki ---------- */
 function pobierz(nazwa,data,typ){const u=URL.createObjectURL(new Blob([data],{type:typ})),a=document.createElement('a');a.href=u;a.download=nazwa;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);toast('Zapisuję plik w pobranych')}

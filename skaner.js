@@ -37,7 +37,7 @@ export function utworzSkaner({ el, dane, stan, wynik }) {
     });
     pracownik().postMessage({ co: 'karta', id, bmp, ramka, czytaj, czekaj, dokladnie }, [bmp]);
   });
-  const rozstrzygnij = m => ({ ...zdecyduj(m.trafienie, m.linie, ...dane(), braki), d: m.trafienie?.d ?? 99, bezCzytnika: !!m.bezCzytnika });
+  const rozstrzygnij = m => ({ ...zdecyduj(m.trafienie, m.linie, ...dane(), braki), d: m.trafienie?.d ?? 99, bezCzytnika: !!m.bezCzytnika, skan: m.skan || null });
   const lepsza = (a, b) => !a ? b : (b.pewna - a.pewna || b.numer - a.numer || a.d - b.d) > 0 ? b : a;
 
   // Wycinek obrazu z aparatu wokół ramki, w pełnej rozdzielczości, i położenie ramki w tym wycinku
@@ -62,7 +62,8 @@ export function utworzSkaner({ el, dane, stan, wynik }) {
       return czekaj(60);
     }
     pusto = 0;
-    if (pomin && o.wszystkie.includes(pomin.i)) { if (Date.now() - pomin.t < 6e3) return czekaj(150); pomin = null; }
+    // inna wersja tej samej karty to już nowa karta, więc pomijam tylko tę samą
+    if (pomin && (o.pewna ? o.karty[0] === pomin.i : o.wszystkie.includes(pomin.i))) { if (Date.now() - pomin.t < 6e3) return czekaj(150); pomin = null; }
     pomin = null;
     zebrane.push(o);
     const naj = zebrane.reduce(lepsza, null);

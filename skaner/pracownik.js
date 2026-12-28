@@ -60,7 +60,7 @@ function poObrazie(bmp, ramka, dokladnie) {
     }
   }
   const naj = [...kand.values()].sort((a, b) => a.d - b.d).slice(0, ramka ? 6 : 14).map(c => {
-    const m = W.dostroj(c.k, c.x, c.y, c.s, c.a, 24, 40), o = wy().slice(0, 10 + 2 * m);
+    const m = W.dostroj(c.k, c.x, c.y, c.s, c.a, 400, 56), o = wy().slice(0, 10 + 2 * m);
     return { d: o[0], z: o[1], q: Array.from(o.slice(2, 10), v => v / sk), lista: Array.from({ length: m }, (_, i) => [o[10 + 2 * i], o[11 + 2 * i]]) };
   }).sort((a, b) => a.d - b.d || b.z - a.z);
   return naj[0] || null;
@@ -140,6 +140,15 @@ async function przeczytaj(ob, [x0, y0, x1, y1]) {
   return { t: s, p: n ? c / n : 0 };
 }
 
+// Mały, wyprostowany wycinek ze zdjęcia, do porównania z obrazem z bazy. Zostaje tylko na ekranie.
+async function wycinek(bmp, q) {
+  const p = pas(bmp, q, 0, 1, 260);
+  if (!p) return null;
+  const d = new ImageData(p.w, p.h);
+  for (let i = 0; i < p.w * p.h; i++) { d.data[4 * i] = p.o[3 * i]; d.data[4 * i + 1] = p.o[3 * i + 1]; d.data[4 * i + 2] = p.o[3 * i + 2]; d.data[4 * i + 3] = 255; }
+  return createImageBitmap(d);
+}
+
 const V0 = .885, V1 = 1.035; // pas z numerem, z zapasem na niedokładne rogi
 const NUMER = /\d\s*[/|]\s*[A-Z]{0,3}\d|(SWSH|SM|XY|BW|HGSS|DP|SVP|MEP)\D{0,4}\d/;
 // Dół karty: najpierw krótkie napisy, bo numer jest krótki; po znalezieniu numeru dalej nie czytam.
@@ -159,6 +168,16 @@ async function calaKarta(bmp, q) {
   return o;
 }
 
+// Całe zdjęcie, gdy odblask zmylił szukanie po obrazie i nie wiadomo, gdzie leży karta: nazwa i numer, gdziekolwiek są.
+async function caleZdjecie(bmp) {
+  await wczytajCzytnik();
+  const sk = Math.min(1, 1536 / Math.max(bmp.width, bmp.height)), w = Math.round(bmp.width * sk), h = Math.round(bmp.height * sk), p = piksele(bmp, 0, 0, bmp.width, bmp.height, w, h), ob = { o: new Float32Array(w * h * 3), w, h }, o = [];
+  for (let i = 0; i < w * h; i++) for (let c = 0; c < 3; c++) ob.o[3 * i + c] = p[4 * i + c];
+  const B = (await linie(ob)).map(b => ({ b, r: (b[2] - b[0]) / (b[3] - b[1]) })).filter(x => x.r > 1.2 && x.r < 9).slice(0, 26);
+  for (const { b } of B) { const x = await przeczytaj(ob, b); if (x.t && x.p > .6) o.push({ ...x, x: b[0] / w, y: b[1] / h, w: (b[3] - b[1]) / h, pole: true }); }
+  return o;
+}
+
 const gotowe = start();
 gotowe.then(() => postMessage({ co: 'gotowy', braki }), e => postMessage({ co: 'blad', tekst: String(e.message || e) }));
 
@@ -175,10 +194,14 @@ onmessage = async ({ data: m }) => {
     if (!pewny && !m.czytaj) return;
     const q = pewny ? n.q : ramka ? [ramka.x, ramka.y, ramka.x + ramka.w, ramka.y, ramka.x + ramka.w, ramka.y + ramka.h, ramka.x, ramka.y + ramka.h] : n?.q || [0, 0, bmp.width, 0, bmp.width, bmp.height, 0, bmp.height];
     let l = [], b = '';
+    const skan = n ? await wycinek(bmp, n.q).catch(() => null) : null, wyslij = o => postMessage({ co: 'tekst', id, trafienie: pewny ? n : null, skan, ...o }, skan ? [skan] : []);
     // na żywo nie czekam na pobranie czytnika: na razie wystarczy sam obraz
-    if (!czytnik && !m.czekaj) return postMessage({ co: 'tekst', id, trafienie: pewny ? n : null, linie: [], bezCzytnika: true, ms: 0 });
-    try { l = pewny ? await dolKarty(bmp, q) : await calaKarta(bmp, q); } catch (e) { b = String(e.message || e); }
-    postMessage({ co: 'tekst', id, trafienie: pewny ? n : null, linie: l, blad: b, ms: performance.now() - t1 });
+    if (!czytnik && !m.czekaj) return wyslij({ linie: [], bezCzytnika: true, ms: 0 });
+    try {
+      l = pewny ? await dolKarty(bmp, q) : await calaKarta(bmp, q);
+      if (m.dokladnie && !(n?.d <= 14) && !l.some(x => NUMER.test(x.t))) l = [...l, ...await caleZdjecie(bmp)];
+    } catch (e) { b = String(e.message || e); }
+    wyslij({ linie: l, blad: b, ms: performance.now() - t1 });
   } catch (e) { postMessage({ co: 'tekst', id, trafienie: null, linie: [], blad: String(e.message || e) }); }
   finally { bmp.close?.(); }
 };

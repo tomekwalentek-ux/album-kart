@@ -13,6 +13,8 @@ Skaner działa w całości w telefonie. Zdjęcia nigdzie nie wychodzą i nigdzie
 1. **Obraz.** Skaner porównuje kartę z odciskami ponad 21 tysięcy obrazów i wybiera najbliższe.
 2. **Numer.** Czytnik tekstu odczytuje numer z dołu karty, na przykład 059/131.
 3. **Decyzja.** Karta jest pewna tylko wtedy, gdy obraz i numer się zgadzają albo obraz pasuje do jednej jedynej karty. W pozostałych przypadkach strona pyta.
+4. **Wersje.** Gdy zestaw ma kilka wersji tej samej karty (np. 30 Pikachu z 30th Celebration), można wybrać właściwą z listy ułożonej od najbardziej podobnej. Te Pikachu mają na dole dwa numery i skaner rozumie oba: 036/128 to także 14/30.
+5. **Powtórki.** Przy karcie, która jest już w albumie, strona mówi o tym i pyta, czy dodać następny egzemplarz.
 
 Czytnik tekstu ma około 9,5 MB i pobiera się przy pierwszym skanowaniu.
 
