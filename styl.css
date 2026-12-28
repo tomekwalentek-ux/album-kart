@@ -37,7 +37,7 @@ a{color:inherit}[hidden]{display:none!important}
 .dock svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .dock [aria-current=page]{border-top-color:var(--bar);font-weight:600}
 .dock .scan span{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--hot);color:#1d1514;margin-top:-22px;border:4px solid var(--bg)}
-body{padding-bottom:74px}#start,#album,#katalog,#zyczenia,#statystyki,#pokedex{scroll-margin-top:200vh}@media(max-width:620px){#album .tools p{flex-basis:100%}}
+body{padding-bottom:74px}#start,#album,#katalog,#zyczenia,#statystyki,#pokedex,#sklep,#gosc{scroll-margin-top:200vh}@media(max-width:620px){#album .tools p{flex-basis:100%}}
 @media(min-width:900px){body{padding-bottom:0}.top{grid-template-columns:1fr auto auto}.stats{grid-column:2;grid-row:1}.bar .wrap{grid-template-columns:auto 1fr;align-items:end;gap:24px;padding-block:4px 0}.find{order:2;padding-bottom:10px;display:grid;grid-template-columns:1fr auto;gap:8px}#scanbtn{display:block}
 .dock{position:static;display:flex;gap:4px;background:none;border:0;padding:0;color:#fff}.dock svg,.dock .scan{display:none}.dock button{min-height:44px;font-size:16px;font-weight:600;border:0;border-radius:10px 10px 0 0;background:var(--deep);padding:8px 18px}.dock [aria-current=page]{background:var(--bg);color:var(--ink)}}
 .tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding-block:14px 10px}
@@ -150,3 +150,12 @@ dialog::backdrop{background:#1d1514aa}
 #sk-wynik .sk-spr{font-weight:600}#sk-wynik .sk-cena:empty{display:none}#sk-wynik .sk-cena{font:700 25px/1.1 "Cabin Condensed",sans-serif}
 .sk-war{display:flex;flex-wrap:wrap;gap:8px}.sk-war button{flex:1 1 130px;min-height:52px;display:grid;place-items:center;align-content:center;line-height:1.2}.sk-war small{font-weight:400;font-size:14px}.sk-war small:empty{display:none}
 #sk-wynik .sk-acts button{flex:1 1 auto}#sk-wynik .reel{background:var(--sheet)}
+
+/* ---- zakupy i katalog znajomego ---- */
+#album .tools{gap:8px}.wart button{justify-self:start;margin-top:8px}
+.sklepy{display:grid;gap:8px;list-style:none;margin:0;padding:0}.sklepy a{display:grid;gap:1px;padding:12px 16px;border-radius:10px;background:var(--hot);color:#1d1514;text-decoration:none}.sklepy b{font:700 23px/1.15 "Cabin Condensed",sans-serif}.sklepy small{font-size:14px}.sklepy .por a{background:var(--sheet);color:var(--ink)}
+#kup .seg{flex-wrap:wrap;width:auto}.zest .kupb{background:var(--hot);color:#1d1514;border-radius:8px;padding:9px 14px;font-weight:600}.zhead .sk-acts button:not(.hot){background:var(--bg)}
+.tak{display:flex!important;gap:12px!important;align-items:center;font-size:16px!important;min-height:48px}.tak span{display:grid;gap:1px}.tak small{font-size:14px;color:var(--mut)}.tak input{width:24px;height:24px;min-height:24px;flex:none;accent-color:var(--bar)}
+.siatka{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;padding:10px;border-radius:10px;background:var(--sheet);margin-bottom:14px}
+@media(min-width:900px){.siatka{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:18px}}
+.gosc-s{display:flex;gap:8px;overflow-x:auto;padding-block:12px 10px}.gosc-s button{flex:none;border-radius:22px;padding:8px 16px}.gosc-s [aria-pressed=true]{background:var(--ink);color:var(--bg)}

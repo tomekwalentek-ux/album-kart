@@ -1,0 +1,56 @@
+// Gdzie kupić boostery, boxy i akcesoria.
+// Aplikacja nie zna cen w sklepach: otwiera gotowe wyszukiwanie, posortowane od najtańszych tam, gdzie sklep to umie.
+// Linki są zwykłe, bez kodów partnerskich. Gdy dojdą kody, trzeba je oznaczyć na stronie jako reklamę.
+
+// typ: [nazwa, słowa w wyszukiwarce, od ilu zł szukać]; próg odsiewa pojedyncze karty i puste opakowania (moje założenie)
+export const PRODUKTY = {
+  booster: ['Booster', 'booster', 12],
+  box: ['Booster box', 'booster box', 250],
+  etb: ['Elite Trainer Box', 'elite trainer box', 120],
+  inne: ['Inne zestawy', 'box', 60],
+};
+
+// id: [nazwa, do czego, słowa w wyszukiwarce]
+export const AKCESORIA = {
+  koszulki: ['Koszulki', 'na każdą kartę', 'koszulki na karty pokemon'],
+  toploadery: ['Toploadery', 'sztywna osłona na droższe karty', 'toploader na karty 35pt'],
+  strony: ['Strony 9 kieszeni', 'do segregatora A4', 'strony na karty 9 kieszeni do segregatora'],
+  albumy: ['Albumy', 'na całą kolekcję', 'album na karty pokemon'],
+  pudelka: ['Pudełka', 'na talie i zapas kart', 'pudełko na karty kolekcjonerskie'],
+  magnes: ['Etui magnetyczne', 'na najcenniejsze karty', 'etui magnetyczne na kartę 35pt'],
+};
+
+// promki, talie startowe i energie nie mają własnych boosterów
+const BEZ_BOOSTEROW = /promos$|trainer kit|futsal|energy$|^pop series|best of game|starter set|creator pack|rumble|southern islands|yellow a|my first battle/i;
+// zestawy specjalne: bez booster boxów, są w innych opakowaniach
+const BEZ_BOXU = new Set(['30th', 'me02.5', 'sv10.5b', 'sv10.5w', 'sv08.5', 'sv06.5', 'sv04.5', 'sv03.5', 'swsh12.5', 'swsh10.5', 'cel25', 'swsh4.5', 'swsh3.5', 'sm115', 'sm7.5', 'sm3.5', 'det1', 'g1', 'dc1', 'dv1']);
+// podzestaw trafia się w boosterach zestawu głównego
+const GLOWNY = { '30th-c': ['30th', '30th Celebration'], cel25cc: ['cel25', 'Celebrations'], 'swsh12.5gg': ['swsh12.5', 'Crown Zenith'], 'swsh4.5sv': ['swsh4.5', 'Shining Fates'], sma: ['sm115', 'Hidden Fates'], exu: ['ex10', 'Unseen Forces'] };
+
+// Co da się kupić z danego zestawu: { nazwa, typy, stary } albo null
+export function doKupienia(z, dzis = new Date()) {
+  const rok = z.d.slice(0, 4);
+  if (/mcdonald/i.test(z.n)) return { nazwa: "McDonald's " + rok, typy: ['booster'], stary: rok < '2021' };
+  if (BEZ_BOOSTEROW.test(z.n) || z.id === 'miscp') return null;
+  const [id, nazwa] = GLOWNY[z.id] || [z.id, z.n.replace(/ Trainer Gallery$/, '')];
+  const stary = dzis - new Date(z.d) > 3.5 * 365 * 864e5;
+  return { nazwa, stary, typy: ['booster', ...(BEZ_BOXU.has(id) ? [] : ['box']), ...(z.d > '2013-10' ? ['etb'] : []), ...(stary ? [] : ['inne'])] };
+}
+
+const fraza = s => s.replace(/['’]/g, '').replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim();
+
+// [nazwa sklepu, adres, co się otworzy]
+export function sklepy(tekst, od = 0) {
+  const q = fraza(tekst), u = encodeURIComponent(q);
+  return [
+    ['Allegro', `https://allegro.pl/listing?string=${u}&order=d${od ? '&price_from=' + od : ''}`, 'od najniższej ceny z dostawą'],
+    ['Ceneo', 'https://www.ceneo.pl/;szukaj-' + q.split(' ').map(encodeURIComponent).join('+'), 'porównanie cen w sklepach'],
+    ['Amazon.pl', 'https://www.amazon.pl/s?k=' + u, 'oferty Amazona i sprzedawców'],
+  ];
+}
+
+export const szukajZestawu = (nazwa, typ) => `pokemon ${nazwa.replace(/^Pokémon /, '')} ${PRODUKTY[typ][1]}`;
+export const cardmarket = (nazwa, typ) => 'https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=' + encodeURIComponent(fraza(`${nazwa} ${PRODUKTY[typ][1]}`));
+
+// Ile czego potrzeba na album: opakowania po 100 koszulek, strony po 9 kieszeni z kartą z obu stron
+export const naAlbum = n => ({ koszulki: Math.ceil(n / 100) * 100, strony: Math.ceil(n / 18) });

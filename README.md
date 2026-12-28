@@ -7,6 +7,10 @@ Prywatny album kart kolekcjonerskich Pokémon: katalog, kolekcja, oryginalne obr
 - **Wartość** karty to mediana trendu oraz średnich z 7 i 30 dni, z poprawką na stan. Poprawki na stan to założenia, nie notowania.
 - **Porównanie z inną listą** (np. z PokéCardex): adres z dopiskiem `#porownaj=` pokazuje, czego brakuje w albumie i co jest tylko w nim. Lista zostaje w Twojej przeglądarce.
 
+## Katalog dla znajomego
+
+Przycisk „Wyślij katalog” tworzy link, w którym zapisana jest lista kart. Otwiera się tylko na tej stronie, a dane nie trafiają na żaden serwer. W linku nie ma cen zakupu, notatek ani miejsca przechowywania. Link pokazuje album z dnia wysłania.
+
 ## Skanowanie
 
 Skaner działa w całości w telefonie. Zdjęcia nigdzie nie wychodzą i nigdzie się nie zapisują.
@@ -28,6 +32,8 @@ Czytnik tekstu ma około 9,5 MB i pobiera się przy pierwszym skanowaniu.
 | `magazyn.js` | zapis albumu w przeglądarce (IndexedDB) |
 | `ceny.js` | ceny i kurs |
 | `skaner.js`, `skaner/` | rozpoznawanie kart z aparatu i zdjęć |
+| `sklepy.js` | linki do boosterów, boxów i akcesoriów w Allegro, Ceneo i Amazon.pl |
+| `katalog.js` | katalog dla znajomego zapisany w adresie strony |
 | `sw.js` | praca bez internetu |
 | `karty.json`, `slowniki.json` | katalog kart zbudowany z bazy TCGdex |
 
