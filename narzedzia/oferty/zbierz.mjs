@@ -47,6 +47,8 @@ const liczba = x => { if (typeof x === 'number') return x; let s = String(x ?? '
 const DOSTEP = s => { s = String(s || '').toLowerCase(); return /preorder|presale/.test(s) ? 2 : /instock|limitedavailability|onlineonly|instoreonly/.test(s) ? 1 : /outofstock|soldout|discontinued|backorder/.test(s) ? 0 : null; };
 // gdy sklep nie podaje dostępności w danych, szukam jej w opisie obok słowa „Dostępność”
 const tekstDostepu = html => { const m = /(?:dost[eę]pno[sś][cć]|availability)[^<]{0,12}(?:<[^>]*>|[\s:]|&nbsp;){1,12}([^<]{2,40})/i.exec(html); if (!m) return null; const t = norm(m[1]); return / (niedostepn\w*|brak|wyprzedan\w*|tymczasowo|chwilowo) /.test(t) ? 0 : / (przedsprzedaz|preorder) /.test(t) ? 2 : / (dostepn\w*|w magazynie|duza|srednia|mala|ostatni\w*|na wyczerpaniu|malo|duzo|\d+) /.test(t) ? 1 : null; };
+// nowy szablon Shopera nie podaje dostępności w danych: przycisk zakupu jest tylko przy produktach do kupienia
+const przycisk = html => { const i = html.indexOf('data-module-name="product_actions"'); if (i < 0) return null; const q = html.slice(i, i + 3e4).split('ld+json')[0]; return /<buy-button[^>]*is-buyable="1"/.test(q) ? 1 : /<availability-notifier-btn/.test(q) ? 0 : null; };
 export function produkt(html) {
   const P = [], wg = new Map; // wg = obiekty z tym samym @id rozbite na kilka bloków (tak robi platforma Shoper)
   const scal = (x, g = 0) => { if (!x || typeof x !== 'object' || g > 7) return; if (Array.isArray(x)) return x.forEach(y => scal(y, g + 1)); if (typeof x['@id'] === 'string') wg.set(x['@id'], { ...wg.get(x['@id']), ...x }); for (const k in x) if (k !== '@context') scal(x[k], g + 1); }, rozw = x => x && typeof x === 'object' && wg.has(x['@id']) ? { ...x, ...wg.get(x['@id']) } : x;
@@ -63,13 +65,13 @@ export function produkt(html) {
     const c = O.map(o => { const s = rozw([].concat(o.priceSpecification || [])[0]) || {}; return { cena: liczba(o.price ?? s.price ?? o.lowPrice), wal: o.priceCurrency || s.priceCurrency || 'PLN', d: DOSTEP(o.availability) }; }).filter(x => x.cena > 0);
     if (!c.length) continue;
     const dost = c.filter(x => x.d), w = (dost.length ? dost : c).sort((a, b) => a.cena - b.cena)[0];
-    return { nazwa: odkoduj([].concat(p.name || og('og:title'))[0]), cena: w.cena, wal: w.wal, d: w.d ?? DOSTEP(og('product:availability')) ?? tekstDostepu(html), ean: String(p.gtin13 || p.gtin || p.gtin12 || p.gtin14 || p.gtin8 || '').replace(/\D/g, '') };
+    return { nazwa: odkoduj([].concat(p.name || og('og:title'))[0]), cena: w.cena, wal: w.wal, d: w.d ?? DOSTEP(og('product:availability')) ?? przycisk(html) ?? tekstDostepu(html), ean: String(p.gtin13 || p.gtin || p.gtin12 || p.gtin14 || p.gtin8 || '').replace(/\D/g, '') };
   }
   const ip = n => { const m = new RegExp(`itemprop=["']${n}["'][^>]*?(?:content|href)=["']([^"']+)["']`, 'i').exec(html) || new RegExp(`(?:content|href)=["']([^"']+)["'][^>]*?itemprop=["']${n}["']`, 'i').exec(html) || new RegExp(`itemprop=["']${n}["'][^>]*>\\s*([^<]{1,60}?)\\s*<`, 'i').exec(html); return m ? odkoduj(m[1]) : ''; };
   const cena = liczba(ip('price') || og('product:price:amount') || og('og:price:amount'));
   if (!(cena > 0)) return null;
   const h1 = odkoduj((/<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(html)?.[1] || '').replace(/<[^>]+>/g, ' ')).trim();
-  return { nazwa: h1 || og('og:title') || odkoduj(/<title[^>]*>([^<]*)/i.exec(html)?.[1] || '').split(' | ')[0], cena, wal: ip('priceCurrency') || og('product:price:currency') || 'PLN', d: DOSTEP(ip('availability') || og('product:availability')) ?? tekstDostepu(html), ean: (ip('gtin13') || ip('gtin')).replace(/\D/g, '') };
+  return { nazwa: h1 || og('og:title') || odkoduj(/<title[^>]*>([^<]*)/i.exec(html)?.[1] || '').split(' | ')[0], cena, wal: ip('priceCurrency') || og('product:price:currency') || 'PLN', d: DOSTEP(ip('availability') || og('product:availability')) ?? przycisk(html) ?? tekstDostepu(html), ean: (ip('gtin13') || ip('gtin')).replace(/\D/g, '') };
 }
 
 /* ---------- pliki produktowe: format Ceneo i Google Merchant ---------- */
@@ -108,7 +110,6 @@ async function sklep(S, Z, znane) {
   const R = { id: S.id, nazwa: S.nazwa, adres: S.adres, stron: 0, kandydatow: 0, ofert: 0, odrzucone: {}, przyklady: [] }, O = [], start = Date.now(), baza = S.baza || 'https://' + S.adres;
   const rb = await pobierz(baza + '/robots.txt', { typ: 'text/plain' });
   if (rb.stan !== 200 && rb.stan !== 404) { R.blad = 'robots.txt: ' + rb.stan; return { R, O }; }
-  R.robots = String(rb.tekst || rb.stan).slice(0, 2600);
   const rob = robots(rb.stan === 200 && !/<html/i.test(rb.tekst) ? rb.tekst : ''), czekaj = Math.min(20e3, Math.max(PRZERWA, rob.przerwa * 1e3));
   // mapa strony
   const kolejka = [...new Set([...(S.mapa ? [].concat(S.mapa) : rob.mapy.length ? rob.mapy : [baza + '/sitemap.xml'])])].map(u => new URL(u, baza).href), byly = new Set, adresy = new Set; let map = 0;
@@ -132,7 +133,7 @@ async function sklep(S, Z, znane) {
     await spij(czekaj); const s = await pobierz(u); R.stron++;
     if (s.stan !== 200) { R.odrzucone['strona ' + s.stan] = (R.odrzucone['strona ' + s.stan] || 0) + 1; if ([401, 403, 429, 503].includes(s.stan) && (R.odmowy = (R.odmowy || 0) + 1) >= 2) { R.blad = 'sklep odmawia: ' + s.stan; break; } continue; }
     const p = produkt(s.tekst); if (!p) { R.odrzucone['brak ceny'] = (R.odrzucone['brak ceny'] || 0) + 1; R.podglad ??= [u, ...[...s.tekst.matchAll(/<script[^>]*ld\+json[^>]*>([\s\S]*?)<\/script>/gi)].map(x => x[1].trim()).filter(x => /offers|price/i.test(x)).slice(0, 3).map(x => x.length > 2600 ? x.slice(0, 700) + ' [...] ' + x.slice(-1800) : x)]; continue; }
-    p.html = p.d === null ? s.tekst : ''; dodaj(p, s.url || u);
+    dodaj(p, s.url || u);
   }
   function dodaj(p, u) {
     let d = dopasuj(p.nazwa, Z); if (d.nie === 'zestaw' || d.nie === 'rodzaj') { const e = dopasuj(p.nazwa + ' ' + slug(u), Z); if (!e.nie) d = e; } // krótka nazwa, pełna w adresie
@@ -140,7 +141,7 @@ async function sklep(S, Z, znane) {
     if (d.nie) return nie(d.nie); if (p.wal !== 'PLN') return nie('waluta ' + p.wal);
     const [a, b] = ZAKRESY[d.typ]; if (p.cena < a || p.cena > b) return nie('cena spoza zakresu');
     if (p.d === 0) { R.odrzucone.niedostępne = (R.odrzucone.niedostępne || 0) + 1; return; }
-    if (p.d === null) { R.odrzucone['nieznana dostępność'] = (R.odrzucone['nieznana dostępność'] || 0) + 1; if (S.id === 'mrpuggy' && (R.podgladD ||= []).length < 6) { const q = p.html.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/\s+/g, ' '), g = q.search(/class="product-actions/), a = q.search(/shippingDetails/); R.podgladD.push([u, q.slice(Math.max(0, g - 1800), g + 2200), R.podgladD.length ? '' : q.slice(q.indexOf('</script>', a) - 500, q.indexOf('</script>', a))]); } return; }
+    if (p.d === null) { R.odrzucone['nieznana dostępność'] = (R.odrzucone['nieznana dostępność'] || 0) + 1; return; }
     O.push({ s: S.id, z: d.zestaw, t: d.typ, c: Math.round(p.cena * 100) / 100, u, d: p.d, ean: p.ean.replace(/^0+/, ''), n: p.nazwa }); R.ofert++;
   }
   R.sekundy = Math.round((Date.now() - start) / 1e3); return { R, O, dodaj };

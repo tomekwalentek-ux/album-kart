@@ -1,12 +1,18 @@
 // Gdzie kupić boostery, boxy i akcesoria.
-// Aplikacja nie zna cen w sklepach: otwiera gotowe wyszukiwanie, posortowane od najtańszych tam, gdzie sklep to umie.
-// Linki są zwykłe, bez kodów partnerskich. Gdy dojdą kody, trzeba je oznaczyć na stronie jako reklamę.
+// Tu są tylko gotowe wyszukiwania w dużych serwisach, posortowane od najtańszych tam, gdzie serwis to umie. Ceny ze sklepów są w oferty.js.
+// Kody partnerskie dopisuje osobno partnerzy.js.
 
 // typ: [nazwa, słowa w wyszukiwarce, od ilu zł szukać]; próg odsiewa pojedyncze karty i puste opakowania (moje założenie)
 export const PRODUKTY = {
   booster: ['Booster', 'booster', 12],
   box: ['Booster box', 'booster box', 250],
+  pol: ['Pół boxa', 'half booster box', 180],
   etb: ['Elite Trainer Box', 'elite trainer box', 120],
+  bundle: ['Booster Bundle', 'booster bundle', 90],
+  blister3: ['3-Pack Blister', '3 pack blister', 50],
+  blister: ['Blister', 'checklane blister', 18],
+  bnb: ['Build & Battle', 'build battle box', 60],
+  etbpc: ['ETB Pokémon Center', 'pokemon center elite trainer box', 250],
   inne: ['Inne zestawy', 'box', 60],
 };
 
@@ -30,11 +36,11 @@ const GLOWNY = { '30th-c': ['30th', '30th Celebration'], cel25cc: ['cel25', 'Cel
 // Co da się kupić z danego zestawu: { nazwa, typy, stary } albo null
 export function doKupienia(z, dzis = new Date()) {
   const rok = z.d.slice(0, 4);
-  if (/mcdonald/i.test(z.n)) return { nazwa: "McDonald's " + rok, typy: ['booster'], stary: rok < '2021' };
+  if (/mcdonald/i.test(z.n)) return { nazwa: "McDonald's " + rok, id: z.id, typy: ['booster'], stary: rok < '2021' };
   if (BEZ_BOOSTEROW.test(z.n) || z.id === 'miscp') return null;
   const [id, nazwa] = GLOWNY[z.id] || [z.id, z.n.replace(/ Trainer Gallery$/, '')];
   const stary = dzis - new Date(z.d) > 3.5 * 365 * 864e5;
-  return { nazwa, stary, typy: ['booster', ...(BEZ_BOXU.has(id) ? [] : ['box']), ...(z.d > '2013-10' ? ['etb'] : []), ...(stary ? [] : ['inne'])] };
+  return { nazwa, id, stary, typy: ['booster', ...(BEZ_BOXU.has(id) ? [] : ['box']), ...(z.d > '2013-10' ? ['etb'] : []), ...(stary ? [] : ['inne'])] };
 }
 
 // Najtańsze boostery to zwykle wydania azjatyckie. Allegro pomija oferty ze słowem poprzedzonym minusem, Ceneo i Amazon tego nie mają.

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Dodaje program partnerski: node narzedzia/partner.mjs "Nazwa programu" "przykładowy link skopiowany z panelu"
-// Potem wszystkie linki do tego sklepu na stronie same stają się partnerskie i dostają oznaczenie „reklama”.
+// Potem: python3 narzedzia/wydaj.py i wysłanie zmian. Wszystkie linki do tego sklepu na stronie same stają się partnerskie
+// i dostają oznaczenie „reklama”.
 import fs from 'node:fs'; import { fileURLToPath } from 'node:url';
 import { wzorZLinku, ustaw, link } from '../partnerzy.js';
 const P = fileURLToPath(new URL('../partnerzy.json', import.meta.url)), [nazwa, przyklad] = process.argv.slice(2);

@@ -11,6 +11,22 @@ Prywatny album kart kolekcjonerskich Pokémon: katalog, kolekcja, oryginalne obr
 
 Przycisk „Wyślij katalog” tworzy link, w którym zapisana jest lista kart. Otwiera się tylko na tej stronie, a dane nie trafiają na żaden serwer. W linku nie ma cen zakupu, notatek ani miejsca przechowywania. Link pokazuje album z dnia wysłania.
 
+## Gdzie kupić
+
+Pod każdym zestawem jest lista polskich sklepów z ceną i linkiem.
+
+- Zadanie „Ceny ze sklepów” (`.github/workflows/oferty.yml`) dwa razy dziennie odwiedza sklepy z listy `narzedzia/oferty/sklepy.json` i zapisuje ceny w gałęzi `dane`. Strona czyta je stamtąd. Obok leży `raport.json` z wynikiem dla każdego sklepu.
+- Program przedstawia się jako AlbumKartBot, słucha pliku robots.txt, robi przerwy między stronami i omija sklepy, które odmawiają automatom.
+- Na listę trafiają tylko produkty angielskie, które można kupić, z ceną w rozsądnym zakresie. Ceny nie zawierają dostawy.
+- **Wyłączenie:** zakładka Actions, „Ceny ze sklepów”, trzy kropki, Disable workflow. GitHub sam wyłącza takie zadania po 60 dniach bez zmian w repozytorium; włącza się je w tym samym miejscu.
+- **Plik produktowy** (XML w formacie Ceneo albo Google) ze sklepu lub sieci partnerskiej jest pewniejszy niż odczytywanie stron. Adresy plików wpisuje się w sekrecie repozytorium `FEEDY`: `[{"id":"sklep","nazwa":"Sklep","adres":"sklep.pl","url":"https://..."}]`.
+
+## Linki partnerskie
+
+Każdy link do sklepu przechodzi przez `partnerzy.js`. Jeden wpis w `partnerzy.json` zamienia wszystkie linki do danego sklepu, także przyszłe, i dodaje przy nich oznaczenie „reklama”. Pusta lista to zwykłe linki.
+
+Nowy program: `node narzedzia/partner.mjs "Nazwa" "dowolny link skopiowany z panelu"`. Skrypt sam rozpoznaje w nim identyfikator partnera.
+
 ## Skanowanie
 
 Skaner działa w całości w telefonie. Zdjęcia nigdzie nie wychodzą i nigdzie się nie zapisują.
@@ -33,9 +49,12 @@ Czytnik tekstu ma około 9,5 MB i pobiera się przy pierwszym skanowaniu.
 | `ceny.js` | ceny i kurs |
 | `skaner.js`, `skaner/` | rozpoznawanie kart z aparatu i zdjęć |
 | `sklepy.js` | linki do boosterów, boxów i akcesoriów w Allegro, Ceneo i Amazon.pl |
+| `oferty.js` | ceny ze sklepów, okazje |
+| `partnerzy.js`, `partnerzy.json` | linki partnerskie |
 | `katalog.js` | katalog dla znajomego zapisany w adresie strony |
 | `sw.js` | praca bez internetu |
 | `karty.json`, `slowniki.json` | katalog kart zbudowany z bazy TCGdex |
+| `narzedzia/` | zbieranie cen, dodawanie programu partnerskiego, numer wersji (`wydaj.py`) |
 
 ## Cudze składniki
 

@@ -3,6 +3,8 @@ import { otworzMagazyn, utrwal } from './magazyn.js';
 import * as Ceny from './ceny.js';
 import * as Sklepy from './sklepy.js';
 import { zakoduj, odkoduj } from './katalog.js';
+import * as Partner from './partnerzy.js';
+import * as Oferty from './oferty.js';
 
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const JEZ={EN:'angielski',DE:'niemiecki',FR:'francuski',ES:'hiszpański',IT:'włoski',PT:'portugalski',PL:'polski',NL:'niderlandzki',RU:'rosyjski',JP:'japoński',KR:'koreański',CN:'chiński',XX:'inny'};
@@ -56,7 +58,7 @@ async function wczytajKatalog(){try{
   const zs=slo.zestawy.map(z=>slowa(z.n+' '+z.alt+' '+z.ab+' '+z.id+' '+z.serie));
   for(let i=0;i<k.length;i++){const c=k[i];H.push({n:slowa(c[2]),a:slowa(c[3]),s:zs[c[0]],no:nr(c[1]),t:slo.zestawy[c[0]].t});if(i%3000===2999)await new Promise(f=>setTimeout(f))}
   k.forEach((c,i)=>{poKluczu.set(slo.zestawy[c[0]].id+'-'+c[1],i);ilZ[c[0]]=(ilZ[c[0]]||0)+1});kat=k;filtryKatalogu();katOk();
-  $('foot').textContent='Katalog: otwarta baza TCGdex, stan z '+new Date(slo.stan+'T12:00').toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric'})+'. Nazwy i obrazy kart należą do Nintendo, Creatures, GAME FREAK i The Pokémon Company. Ta strona nie jest z nimi powiązana.';
+  stopka();
 }catch{katErr='Nie udało się wczytać katalogu. Sprawdź internet i odśwież stronę.';katOk()}
   rysuj()}
 const klucz=i=>slo.zestawy[kat[i][0]].id+'-'+kat[i][1];
@@ -134,7 +136,7 @@ function naglowekK(M){const z=$('kf-zestaw').value;let idx,t,p='';
   else if(fx.il>=0){idx=kat.flatMap((c,i)=>c[7]===fx.il?[i]:[]);t=slo.ilustratorzy[fx.il];p='Ilustrator'}
   else return'';
   const ma=idx.filter(i=>M.has(klucz(i))).length,R=new Map;for(const i of idx){const k=kat[i][4]||'Bez oznaczenia',v=R.get(k)||[0,0];v[1]++;if(M.has(klucz(i)))v[0]++;R.set(k,v)}
-  const w=$('kf-mam').value;return`<div class="zhead"><div class="h" style="margin:0"><div><h2>${esc(t)}</h2><p class="mut">${esc(p)}</p></div><button type="button" data-reset>Zamknij</button></div><p class="num"><b>${ma} z ${ile(idx.length,'karty','kart','kart')}</b>, ${esc(proc(ma,idx.length))}%</p>${pasek(ma,idx.length)}<ul class="rz">${[...R].sort((a,b)=>b[1][1]-a[1][1]).map(([k,v])=>`<li>${esc(k)} <b>${v[0]}/${v[1]}</b></li>`).join('')}</ul><div class="seg" style="background:var(--bg)">${[['','Wszystkie'],['nie','Brakuje'],['tak','Mam']].map(([v,l])=>`<button type="button" data-mam="${v}" aria-pressed="${w===v}">${l}</button>`).join('')}</div>${z!==''?kupZestaw(z):''}</div>`}
+  const w=$('kf-mam').value;return`<div class="zhead"><div class="h" style="margin:0"><div><h2>${esc(t)}</h2><p class="mut">${esc(p)}</p></div><button type="button" data-reset>Zamknij</button></div><p class="num"><b>${ma} z ${ile(idx.length,'karty','kart','kart')}</b>, ${esc(proc(ma,idx.length))}%</p>${pasek(ma,idx.length)}${z!==''?gdzieKupic(+z):''}<ul class="rz">${[...R].sort((a,b)=>b[1][1]-a[1][1]).map(([k,v])=>`<li>${esc(k)} <b>${v[0]}/${v[1]}</b></li>`).join('')}</ul><div class="seg" style="background:var(--bg)">${[['','Wszystkie'],['nie','Brakuje'],['tak','Mam']].map(([v,l])=>`<button type="button" data-mam="${v}" aria-pressed="${w===v}">${l}</button>`).join('')}</div></div>`}
 function rysujKatalog(){
   if(!kat){if(katErr)$('k-info').textContent=katErr;return}
   const{M,z}=moje(),q=$('q').value.trim(),start0=!q&&!fx.dex&&fx.il<0&&!['zestaw','rzadkosc','typ','mam','sort'].some(x=>$('kf-'+x).value);
@@ -227,7 +229,7 @@ function rysujStat(){const o=$('statystyki'),mm=mamTeraz(),{M,z}=moje();if(!kat)
 let kdI=-1;
 const cmLink=cm=>`https://www.cardmarket.com/en/Pokemon/Products?idProduct=${Number(cm)}`;
 // Gdzie kupić i sprzedać: gotowe wyszukiwania z nazwą i numerem karty.
-function miejsca(k,cm){const n=k.nazwa.replace(/[♀♂]/g,''),q=encodeURIComponent(`${n} ${k.numer}`),a=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
+function miejsca(k,cm){const n=k.nazwa.replace(/[♀♂]/g,''),q=encodeURIComponent(`${n} ${k.numer}`),a=(u,t)=>{const l=Partner.link(u,'karta-'+k.karta);return`<a href="${esc(l.href)}" target="_blank" rel="${l.reklama?'sponsored noopener':'noopener'}">${t}${l.reklama?REK:''}</a>`};
   return[cm?a(cmLink(cm),'Cardmarket'):a('https://www.cardmarket.com/en/Pokemon/Products/Search?searchString='+q,'Cardmarket'),a('https://allegro.pl/listing?string='+encodeURIComponent('pokemon ')+q,'Allegro'),a('https://allegrolokalnie.pl/oferty/q/'+encodeURIComponent('pokemon ')+q,'Allegro Lokalnie'),a('https://www.olx.pl/oferty/q-'+encodeURIComponent(('pokemon '+n+' '+k.nr).replace(/[\s/]+/g,'-'))+'/','OLX'),a('https://www.vinted.pl/catalog?search_text='+encodeURIComponent('pokemon ')+q,'Vinted'),a('https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent('pokemon ')+q+'&LH_Sold=1&LH_Complete=1','eBay: sprzedane')].join('')}
 const PEWN=['mało sprzedaży, sprawdź oferty','ceny się wahają','cena stabilna'];
 function blokCeny(k){const w=(k.warianty?.length?k.warianty:[['',0]]).map(v=>[wariant(v[0])||'Cena',cenaKarty(k.karta,v[1],v[0])]).filter(x=>x[1]);
@@ -238,7 +240,7 @@ function rysujKarte(){const k=karta(kdI),moj=album.filter(r=>r.karta===k.karta&&
   $('kd-h').textContent=maZycz(k.karta)?'Usuń z życzeń':'Do listy życzeń';$('kd-add').textContent=moj.length?'Dodaj następny egzemplarz':'Dodaj do albumu';
   $('kd-ceny').innerHTML=blokCeny(k);
   $('kd-b').innerHTML=(tab==='gosc'&&gosc&&!gosc.moj?`<div class="sk-acts"><button type="button" class="main" data-pytaj>Zapytaj o tę kartę</button></div>`:'')+(moj.length?`<div><h3>Masz w albumie</h3><ul class="own">${moj.map(r=>`<li><span>${esc([wariant(r.wariant),ocena(r),JEZ[r.jezyk],r.cena!=null?'kupiona za '+zl(koszt(r)):'',nazwaS(r.segregator)].filter(Boolean).join(', '))}</span><button type="button" data-id="${esc(r.id)}">Edytuj</button></li>`).join('')}</ul></div>`:'')
-    +`<div><h3>Gdzie kupić i sprzedać</h3><div class="miejsca">${miejsca(k,cm)}${kup1(k.zi)?`<button type="button" data-kupz="${k.zi}">Boostery zestawu</button>`:''}</div></div>`
+    +`<div><h3>Gdzie kupić i sprzedać</h3><div class="miejsca">${miejsca(k,cm)}${kup1(k.zi)?`<button type="button" data-kupz="${k.zi}">Boostery zestawu${odZ(k.zi)}</button>`:''}</div></div>`
     +`<ul class="info">${k.dex.map(d=>`<li><button type="button" data-d="${d}"><small>Pokémon nr ${d}</small><b>${esc(slo.pokedex[d-1])}</b><small>Zobacz ${ile(kat.filter(c=>c[9]?.includes(d)).length,'kartę','karty','kart')}</small></button></li>`).join('')}<li><button type="button" data-z="${k.zi}"><small>Zestaw</small><b>${esc(k.zestaw)}</b><small>Zobacz ${ile(ilZ[k.zi],'kartę','karty','kart')}</small></button></li>${il?`<li><button type="button" data-il="${k.il}"><small>Ilustrator</small><b>${esc(k.ilustrator)}</b><small>Zobacz ${ile(il,'kartę','karty','kart')}</small></button></li>`:''}</ul><p style="margin:0" class="mut">${esc([k.rzadkosc&&'Rzadkość: '+k.rzadkosc,'Warianty: '+k.warianty.map(v=>wariant(v[0])).join('; ')].filter(Boolean).join('. '))}</p>`}
 function pokazKarte(i){kdI=i;const k=karta(i),o=obraz(k,{leniwie:false,opis:k.nazwa});
   $('kd-ob').innerHTML=mini(k)+o;$('kd-ob').disabled=!o;rysujKarte();if(!$('kd').open)$('kd').showModal();$('kd').scrollTop=0;if(k.sid)odswiezCeny([k.karta])}
@@ -262,7 +264,8 @@ function idz(t){if(t!==tab){if(tab==='pokedex')reg=-1;tab=t;ileK=40;zazn=null;tr
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!b.closest('main,.dock,.find,#kd'))return;if(b.id==='kd-ob')return powieksz();const d=b.dataset,h=k=>k in d;
   if(h('scan'))return otworzSkaner();
   if(h('wyslij'))return otworzWys();
-  if(h('kupz')){const p=kup1(+d.kupz);return p&&otworzKup({zestaw:+d.kupz,typ:p.typy.includes(d.typ)?d.typ:p.typy[0]})}
+  if(h('kupz')){const p=kup1(+d.kupz);return p&&otworzKup({zestaw:+d.kupz,typ:typyKup(p).includes(d.typ)?d.typ:p.typy[0]})}
+  if(h('gt')){gkTyp=d.gt;const e=b.closest('.gk'),x=e?.querySelector('.gtyp')?.scrollLeft||0;if(e){const o=document.createElement('div');o.innerHTML=gdzieKupic(+d.gz);const n=o.firstElementChild;e.replaceWith(n);n.querySelector('.gtyp').scrollLeft=x;n.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})}return}
   if(h('akc'))return otworzKup({akc:d.akc});
   if(h('gf')){goscF=d.gf;ileG=90;return rysujGosc()}
   if(h('gw')){ileG+=90;return rysujGosc()}
@@ -300,20 +303,37 @@ $('a-zazn').addEventListener('click',()=>{zazn=zazn?null:new Set;if(zazn&&widok=
 
 /* ---------- zakupy ---------- */
 const kup1=i=>slo&&Sklepy.doKupienia(slo.zestawy[i]);
-const kupZestaw=i=>{const p=kup1(i);if(!p)return'';const d=p.typy.includes('box')?'box':p.typy[1];return`<div class="sk-acts"><button type="button" class="hot" data-kupz="${i}">Kup booster</button>${d?`<button type="button" data-kupz="${i}" data-typ="${d}">Kup box</button>`:''}</div>`};
+const REK=' <i class="rek">reklama</i>';let gkTyp='booster';
+const typyKup=p=>{const t=Oferty.typy(p.id);return[...Object.keys(Oferty.TYPY).filter(x=>t.includes(x)||p.typy.includes(x)),...(p.typy.includes('inne')?['inne']:[])]};
+const odZ=i=>{const p=kup1(i),c=p&&Oferty.od(p.id,'booster');return c?` od ${zl(c)}`:''};
+const kiedyC=()=>{const t=Oferty.kiedy();if(!t)return'';const g=t.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}),dni=Math.round((new Date().setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5);return dni<1?'dziś o '+g:dni===1?'wczoraj o '+g:dzien(new Date(t-t.getTimezoneOffset()*6e4).toISOString())};
+const wierszO=(o,t,m)=>{const l=Partner.link(o.url,m),b=Oferty.zaBooster(t,o.cena),op=[o.stan===2?'przedsprzedaż':o.stan===0?'sprawdź dostępność':'',b?zl(b)+' za booster':''].filter(Boolean).join(', ');return`<li><a href="${esc(l.href)}" target="_blank" rel="${l.reklama?'sponsored noopener':'noopener'}"><span><b>${esc(o.sklep)}</b>${op||l.reklama?`<small>${op}${l.reklama?REK:''}</small>`:''}</span><strong class="num">${zl(o.cena)}</strong><span class="kupb">Do sklepu</span></a></li>`};
+const opisR=L=>L.some(o=>Partner.link(o.url).reklama)?'<p class="mut mal">Za zakup z linku oznaczonego „reklama” dostajemy prowizję. Nie wpływa to na kolejność.</p>':'';
+// Tabela ofert pod zestawem: rodzaj produktu, najtańsze sklepy, przejście do sklepu
+function gdzieKupic(i){const p=kup1(i);if(!p)return'';noweOferty();const T=Oferty.typy(p.id);
+  if(!T.length){const d=p.typy.includes('box')?'box':p.typy[1];return`<div class="sk-acts gk"><button type="button" class="hot" data-kupz="${i}">Kup booster</button>${d?`<button type="button" data-kupz="${i}" data-typ="${d}">Kup box</button>`:''}</div>`}
+  const t=T.includes(gkTyp)?gkTyp:T[0],L=Oferty.dla(p.id,t),m=Oferty.min30(p.id,t);
+  return`<section class="gk" aria-label="Gdzie kupić"><div class="h"><h3>Gdzie kupić</h3><small class="mut">ceny ${kiedyC()}</small></div><div class="gtyp">${T.map(x=>`<button type="button" data-gt="${x}" data-gz="${i}" aria-pressed="${x===t}">${Oferty.TYPY[x][0]}<b class="num">od ${zl(Oferty.od(p.id,x))}</b></button>`).join('')}</div>${opisR(L.slice(0,3))}<ul class="of">${L.slice(0,3).map(o=>wierszO(o,t,p.id+'-'+t+'-zestaw')).join('')}</ul>${m?`<p class="mut mal">Najniższa cena z 30 dni: ${zl(m)}</p>`:''}<button type="button" data-kupz="${i}" data-typ="${t}">${L.length>3?`Wszystkie sklepy (${L.length}) i Allegro`:'Szukaj też na Allegro i Ceneo'}</button></section>`}
 let zak=null; // {zestaw, typ} albo {akc}
-function rysujKup(){const a=zak.akc&&Sklepy.AKCESORIA[zak.akc],p=a?null:kup1(zak.zestaw);let L;
+function rysujKup(){const a=zak.akc&&Sklepy.AKCESORIA[zak.akc],p=a?null:kup1(zak.zestaw),T0=p?typyKup(p):[],O=p?Oferty.dla(p.id,zak.typ):[];let L;
   if(a){$('kup-t').textContent=a[0];$('kup-s').textContent=a[1];L=Sklepy.sklepy(a[2])}
-  else{const T=Sklepy.PRODUKTY[zak.typ];$('kup-t').textContent=p.nazwa;$('kup-s').textContent=p.stary?'Zestaw wycofany ze sprzedaży':'Wybierz produkt i sklep';L=Sklepy.sklepy(Sklepy.szukajZestawu(p.nazwa,zak.typ),p.stary?0:T[2],ls.get('azja')!==true)}
-  $('kup-b').innerHTML=(p&&p.typy.length>1?`<div class="seg">${p.typy.map(t=>`<button type="button" data-kt="${t}" aria-pressed="${t===zak.typ}">${Sklepy.PRODUKTY[t][0]}</button>`).join('')}</div>`:'')
+  else{const T=Sklepy.PRODUKTY[zak.typ];$('kup-t').textContent=p.nazwa;$('kup-s').textContent=O.length?`Ceny z ${ile(Oferty.ileSklepow(),'sklepu','sklepów','sklepów')}, ${kiedyC()}, bez dostawy`:p.stary?'Zestaw wycofany ze sprzedaży':'Wybierz produkt i sklep';L=Sklepy.sklepy(Sklepy.szukajZestawu(p.nazwa,zak.typ),p.stary?0:T[2],ls.get('azja')!==true)}
+  $('kup-b').innerHTML=(T0.length>1?`<div class="seg">${T0.map(t=>`<button type="button" data-kt="${t}" aria-pressed="${t===zak.typ}">${Sklepy.PRODUKTY[t][0]}</button>`).join('')}</div>`:'')
     +(p?.stary?'<p class="hint">Stare boostery bywają podrabiane albo ważone, żeby wybrać te bez rzadkich kart. Kupuj tylko od sprzedawców z dobrą historią.</p>':'')
-    +`<ul class="sklepy">${L.map(([n,u,o])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener"><b>${n}</b><small>${o}</small></a></li>`).join('')}${p?`<li class="por"><a href="${esc(Sklepy.cardmarket(p.nazwa,zak.typ))}" target="_blank" rel="noopener"><b>Cardmarket</b><small>ceny w Europie, dla porównania</small></a></li>`:''}</ul>${p?`<label class="tak"><input type="checkbox" id="kup-azja"${ls.get('azja')===true?'':' checked'}><span>Pomiń wersje azjatyckie<small>Są zwykle najtańsze. Filtr działa tylko w Allegro.</small></span></label>`:''}<p class="mut" style="margin:0">Allegro pokazuje najpierw oferty promowane, potem zwykłe. Obie listy są od najtańszej, więc sprawdź początek każdej.</p><p class="mut" style="margin:0">Ceny zobaczysz w sklepie. To zwykłe linki, strona na nich nie zarabia.</p>`}
-function otworzKup(o){zak=o;rysujKup();if(!$('kup').open)$('kup').showModal();$('kup').scrollTop=0}
-function rysujSklep(){const o=$('sklep');if(!kat){o.innerHTML='<p>Wczytuję katalog…</p>';return}
+    +(O.length?`${opisR(O)}<ul class="of">${O.map(o=>wierszO(o,zak.typ,p.id+'-'+zak.typ+'-okno')).join('')}</ul><h3 style="margin:8px 0 -4px">Szukaj też w</h3>`:'')
+    +`<ul class="sklepy${O.length?' male':''}">${[...L,...(p?[['Cardmarket',Sklepy.cardmarket(p.nazwa,zak.typ),'ceny w Europie, dla porównania','por']]:[])].map(([n,u,o,k])=>{const l=Partner.link(u,(p?p.id+'-'+zak.typ:zak.akc)+'-szukaj');return`<li class="${k||''}"><a href="${esc(l.href)}" target="_blank" rel="${l.reklama?'sponsored noopener':'noopener'}"><b>${n}</b><small>${o}${l.reklama?REK:''}</small></a></li>`}).join('')}</ul>`
+    +(p?`<label class="tak"><input type="checkbox" id="kup-azja"${ls.get('azja')===true?'':' checked'}><span>Pomiń wersje azjatyckie<small>Są zwykle najtańsze. Filtr działa tylko w Allegro.</small></span></label>`:'')
+    +(O.length?`<details class="skad"><summary>Skąd są te ceny?</summary><p>Program czyta je z publicznych stron ${ile(Oferty.ileSklepow(),'polskiego sklepu','polskich sklepów','polskich sklepów')}, więc nie są to wszystkie sklepy w Polsce. Kolejność zależy tylko od ceny, od najniższej. Cena nie zawiera dostawy i mogła się zmienić, dlatego sprawdź ją w sklepie.</p></details>`:'')
+    +'<p class="mut" style="margin:0">Allegro pokazuje najpierw oferty promowane, potem zwykłe. Obie listy są od najtańszej, więc sprawdź początek każdej.</p>'}
+function otworzKup(o){zak=o;noweOferty();rysujKup();if(!$('kup').open)$('kup').showModal();$('kup').scrollTop=0}
+async function noweOferty(){if(await Oferty.wczytaj(ls)){poZmianie();if($('kup').open)rysujKup();if($('kd').open)rysujKarte()}}
+function rysujSklep(){const o=$('sklep');noweOferty();if(!kat){o.innerHTML='<p>Wczytuję katalog…</p>';return}
   const{z}=moje(),mm=mamTeraz(),n=mm.length,D=mm.filter(r=>(wartosc(r)?.zl||0)>=50).length,ile_=Sklepy.naAlbum(n),nz=(a,b)=>slo.zestawy[b].d.localeCompare(slo.zestawy[a].d);
-  const w=(i,opis)=>`<li><button type="button" class="zest" data-kupz="${i}"><span class="skr">${esc(skrot(slo.zestawy[i]))}</span><span><b>${esc(slo.zestawy[i].n)}</b><small>${opis}</small></span><span class="kupb">Kup</span></button></li>`;
+  const w=(i,opis)=>{const id=kup1(i).id,c=[['booster','booster'],['box','box'],['etb','ETB']].map(([t,n])=>[n,Oferty.od(id,t)]).filter(x=>x[1]).slice(0,2);return`<li><button type="button" class="zest" data-kupz="${i}"><span class="skr">${esc(skrot(slo.zestawy[i]))}</span><span><b>${esc(slo.zestawy[i].n)}</b><small class="num">${c.length?c.map(([n,x])=>`${n} od ${zl(x)}`).join(', '):opis}</small></span><span class="kupb">Kup</span></button></li>`};
+  const ok=Oferty.okazje().map(x=>({...x,i:slo.zestawy.findIndex(z=>z.id===x.id)})).filter(x=>x.i>=0);
   const naz=new Set,tw=[...z.keys()].filter(i=>z.get(i)<ilZ[i]&&kup1(i)&&!kup1(i).stary).sort((a,b)=>z.get(b)-z.get(a)).filter(i=>{const n=kup1(i).nazwa;return!naz.has(n)&&naz.add(n)}).slice(0,6),no=slo.zestawy.map((x,i)=>i).filter(i=>{const p=kup1(i);if(!p||p.stary||p.nazwa!==slo.zestawy[i].n||naz.has(p.nazwa))return false;return true}).sort(nz).slice(0,6);
   o.innerHTML=`<div class="h"><h2>Zakupy</h2>${wroc}</div>`
+    +(ok.length?`<div class="h"><h2>Okazje</h2><small class="mut">ceny ${kiedyC()}</small></div><ul class="ok">${ok.map(x=>`<li><button type="button" data-kupz="${x.i}" data-typ="${x.typ}"><span class="proc num">−${Math.round(x.taniej*100)}%</span><span><b>${esc(slo.zestawy[x.i].n)}, ${Oferty.TYPY[x.typ][0]}</b><small>${esc(x.sklep)}, w innych sklepach zwykle ${zl(x.reszta)}</small></span><strong class="num">${zl(x.cena)}</strong></button></li>`).join('')}</ul>`:'')
     +(tw.length?`<div class="h"><h2>Do Twoich zestawów</h2></div><ul class="zl">${tw.map(i=>w(i,`brakuje Ci ${ile(ilZ[i]-z.get(i),'karty','kart','kart')}`)).join('')}</ul>`:'')
     +`<div class="h"><h2>Najnowsze zestawy</h2></div><ul class="zl">${no.map(i=>w(i,new Date(slo.zestawy[i].d+'T12:00').toLocaleDateString('pl-PL',{month:'long',year:'numeric'}))).join('')}</ul>`
     +`<div class="h"><h2>Akcesoria</h2></div>${n?`<p style="margin:0 0 10px">Na ${ile(n,'kartę','karty','kart')} wystarczy ${ile_.koszulki} koszulek i ${ile(ile_.strony,'strona','strony','stron')} po 18 kart.${D?` Toploader przyda się do ${ile(D,'karty wartej','kart wartych','kart wartych')} ponad 50 zł.`:''}</p>`:''}<div class="tiles">${Object.entries(Sklepy.AKCESORIA).map(([k,a])=>`<button type="button" data-akc="${k}"><b>${a[0]}</b><small>${a[1]}</small></button>`).join('')}</div>`}
@@ -575,7 +595,9 @@ async function polacz(){try{db=await otworzMagazyn()}catch{stanA='brak';return}
   db.sluchaj('ceny',()=>{poZmianie();if($('kd').open)rysujKarte();if($('scan').open)cenySk();if(F)przelicz()});
   db.sluchaj('karty',a=>{album=a;stanA='jest';poZmianie();if(por&&$('imp').open)rysujPor()})}
 let plan=0;const poZmianie=()=>{if(!plan)plan=requestAnimationFrame(()=>{plan=0;rysuj()})};
-async function rusz(){const t=location.hash.slice(1);tab=WID.includes(t)?t:'start';rysuj();
+function stopka(){if(!slo)return;const A=Partner.aktywni();$('foot').textContent='Katalog: otwarta baza TCGdex, stan z '+new Date(slo.stan+'T12:00').toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric'})+'. Nazwy i obrazy kart należą do Nintendo, Creatures, GAME FREAK i The Pokémon Company. Ta strona nie jest z nimi powiązana.'+(A.length?' Linki oznaczone „reklama” są partnerskie: za zakup możemy dostać prowizję.'+(A.some(n=>/amazon/i.test(n))?' Jako Partner Amazon zarabiam na kwalifikujących się zakupach.':''):'')}
+async function partnerzy(){try{const r=await fetch('partnerzy.json');if(r.ok&&Partner.ustaw(await r.json())){stopka();poZmianie()}}catch{}}
+async function rusz(){Oferty.zPamieci(ls);partnerzy();const t=location.hash.slice(1);tab=WID.includes(t)?t:'start';rysuj();
   await Promise.all([wczytajKatalog(),polacz()]);rysuj();zLinku();zKatalogu();odswiezKurs();
   const pr=/^proba-skanera(?:=(\d+))?$/.exec(t);if(pr&&kat)(await import('./proba.js')).proba({kat,slo,karta,adresObrazu,album,ile:+pr[1]||20});
   if(album.length)utrwal();await odswiezCeny(mojeKarty());zapiszDzien()}
