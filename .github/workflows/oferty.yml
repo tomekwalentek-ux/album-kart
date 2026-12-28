@@ -1,0 +1,42 @@
+# Zbiera ceny boosterów i boxów z polskich sklepów i zapisuje je w gałęzi "dane".
+# Wyłączenie: zakładka Actions, "Ceny ze sklepów", trzy kropki, Disable workflow.
+name: Ceny ze sklepów
+on:
+  push:
+    branches: [main]
+    paths: ['narzedzia/oferty/**', '.github/workflows/oferty.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: oferty
+  cancel-in-progress: true
+jobs:
+  zbierz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Poprzednie ceny
+        run: |
+          mkdir -p /tmp/wynik
+          git fetch -q --depth 1 origin dane && git show FETCH_HEAD:oferty.json > /tmp/poprzednie.json || echo '{}' > /tmp/poprzednie.json
+      - name: Zbieranie
+        id: zbior
+        continue-on-error: true
+        env:
+          # adresy plików produktowych z sieci partnerskich: [{"id":"","nazwa":"","adres":"","url":""}]
+          FEEDY: ${{ secrets.FEEDY || '[]' }}
+        run: node narzedzia/oferty/zbierz.mjs --wynik /tmp/wynik --poprzednie /tmp/poprzednie.json
+      - name: Zapis w gałęzi dane
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd /tmp/wynik
+          [ -f oferty.json ] || cp /tmp/poprzednie.json oferty.json
+          git init -q -b dane
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -qm "Ceny z $(TZ=Europe/Warsaw date '+%F %H:%M')"
+          git push -q --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" dane

@@ -1,0 +1,153 @@
+#!/usr/bin/env node
+// Zbiera ceny zafoliowanych produktów Pokémon z polskich sklepów i zapisuje oferty.json oraz raport.json.
+// Źródła: (1) strony produktów wskazane w mapie strony sklepu, tylko gdy pozwala na to robots.txt,
+//         (2) pliki produktowe (XML) z sieci partnerskich albo wprost ze sklepu; adresy z kluczami podaje się w zmiennej FEEDY.
+// Użycie: node zbierz.mjs --wynik katalog [--poprzednie oferty.json] [--tylko id,id]
+import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib'; import { fileURLToPath } from 'node:url';
+import { dopasuj, przygotujZestawy, ZAKRESY, norm, odkoduj } from './dopasuj.mjs';
+
+const TU = path.dirname(fileURLToPath(import.meta.url)), arg = n => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : ''; };
+const WYNIK = arg('wynik') || '.', TYLKO = arg('tylko').split(',').filter(Boolean);
+const BOT = 'AlbumKartBot', UA = `${BOT}/1.0 (+https://github.com/tomekwalentek-ux/album-kart; porownanie cen)`;
+const LIMIT_STRON = 70, PRZERWA = +(process.env.PRZERWA ?? 900), RAZEM = 10, KONIEC = Date.now() + (+(process.env.MINUTY || 14)) * 6e4;
+const spij = ms => new Promise(f => setTimeout(f, ms));
+
+/* ---------- pobieranie ---------- */
+async function pobierz(url, { typ = 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.5', limit = 12e6 } = {}) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 25e3);
+  try {
+    const r = await fetch(url, { headers: { 'user-agent': UA, accept: typ, 'accept-language': 'pl,en;q=0.5' }, redirect: 'follow', signal: c.signal });
+    if (!r.ok) { await r.body?.cancel(); return { stan: r.status, url: r.url }; }
+    let b = Buffer.from(await r.arrayBuffer());
+    if (b.length > limit) return { stan: 'za duży plik', url: r.url };
+    if (b[0] === 0x1f && b[1] === 0x8b) b = zlib.gunzipSync(b);
+    const k = /charset=["']?([\w-]+)/i.exec(r.headers.get('content-type') || '')?.[1] || /<(?:meta[^>]+charset=|\?xml[^>]+encoding=)["']?([\w-]+)/i.exec(b.subarray(0, 1500).toString('latin1'))?.[1] || 'utf-8';
+    let s; try { s = new TextDecoder(k).decode(b); } catch { s = b.toString('utf8'); }
+    return { stan: 200, tekst: s, url: r.url };
+  } catch (e) { return { stan: e.name === 'AbortError' ? 'za długo' : (e.cause?.code || e.message), url }; } finally { clearTimeout(t); }
+}
+
+/* ---------- robots.txt ---------- */
+export function robots(txt) {
+  const G = []; let g = null, zaczete = false; const mapy = [];
+  for (const l0 of (txt || '').split(/\r?\n/)) {
+    const l = l0.replace(/#.*/, '').trim(), i = l.indexOf(':'); if (i < 0) continue;
+    const k = l.slice(0, i).trim().toLowerCase(), v = l.slice(i + 1).trim();
+    if (k === 'sitemap') mapy.push(v);
+    else if (k === 'user-agent') { if (!g || zaczete) { g = { ua: [], r: [], przerwa: 0 }; G.push(g); zaczete = false; } g.ua.push(v.toLowerCase()); }
+    else if (g) { zaczete = true; if (k === 'allow' || k === 'disallow') { if (v) g.r.push([k === 'allow', v]); } else if (k === 'crawl-delay') g.przerwa = parseFloat(v) || 0; }
+  }
+  const moje = G.filter(x => x.ua.some(u => u !== '*' && BOT.toLowerCase().includes(u))), w = moje.length ? moje : G.filter(x => x.ua.includes('*'));
+  const R = w.flatMap(x => x.r).map(([ok, p]) => [ok, p.length, new RegExp('^' + p.replace(/[.+?^{}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\$$/, '$').replace(/\$(?!$)/g, '\\$'))]);
+  return { mapy, przerwa: Math.max(0, ...w.map(x => x.przerwa)), wolno(url) { const u = new URL(url), p = u.pathname + u.search; let n = -1, ok = true; for (const [o, d, r] of R) if (r.test(p) && (d > n || d === n && o)) { n = d; ok = o; } return ok; } };
+}
+
+/* ---------- strona produktu: dane schema.org, które sklepy podają wyszukiwarkom ---------- */
+const liczba = x => { if (typeof x === 'number') return x; let s = String(x ?? '').replace(/[^\d.,]/g, ''); if (/,\d{1,2}$/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); else s = s.replace(/,/g, ''); const n = parseFloat(s); return isFinite(n) ? n : null; };
+const DOSTEP = s => { s = String(s || '').toLowerCase(); return /preorder|presale/.test(s) ? 2 : /instock|limitedavailability|onlineonly|instoreonly/.test(s) ? 1 : /outofstock|soldout|discontinued|backorder/.test(s) ? 0 : null; };
+export function produkt(html) {
+  const P = [];
+  for (const m of html.matchAll(/<script[^>]*type\s*=\s*["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script>/gi)) {
+    let d; const t = m[1].replace(/^\s*(<!--|\/\/<!\[CDATA\[|\/\*<!\[CDATA\[\*\/)/, '').replace(/(-->|\/\/\]\]>|\/\*\]\]>\*\/)\s*$/, '');
+    try { d = JSON.parse(t); } catch { try { d = JSON.parse(t.replace(/[\u0000-\u001f]+/g, ' ').replace(/,\s*([}\]])/g, '$1')); } catch { continue; } }
+    const idz = (x, g = 0) => { if (!x || typeof x !== 'object' || g > 6) return; if (Array.isArray(x)) return x.forEach(y => idz(y, g + 1)); const T = [].concat(x['@type'] || []); if (T.some(y => /^(https?:\/\/schema.org\/)?(Product|ProductGroup)$/.test(y))) P.push(x); for (const k of ['@graph', 'mainEntity', 'hasVariant']) if (x[k]) idz(x[k], g + 1); };
+    idz(d);
+  }
+  const og = n => { const m = new RegExp(`<meta[^>]+(?:property|name|itemprop)=["']${n}["'][^>]*content=["']([^"']*)["']`, 'i').exec(html) || new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]*(?:property|name|itemprop)=["']${n}["']`, 'i').exec(html); return m ? odkoduj(m[1]) : ''; };
+  for (const p of P) {
+    const O = [].concat(p.offers || []).flatMap(o => o?.offers ? [].concat(o.offers) : [o]).filter(Boolean);
+    const c = O.map(o => { const s = [].concat(o.priceSpecification || [])[0] || {}; return { cena: liczba(o.price ?? s.price ?? o.lowPrice), wal: o.priceCurrency || s.priceCurrency || 'PLN', d: DOSTEP(o.availability) }; }).filter(x => x.cena > 0);
+    if (!c.length) continue;
+    const dost = c.filter(x => x.d), w = (dost.length ? dost : c).sort((a, b) => a.cena - b.cena)[0];
+    return { nazwa: odkoduj([].concat(p.name || og('og:title'))[0]), cena: w.cena, wal: w.wal, d: w.d ?? DOSTEP(og('product:availability')), ean: String(p.gtin13 || p.gtin || p.gtin12 || p.gtin14 || p.gtin8 || '').replace(/\D/g, '') };
+  }
+  const ip = n => { const m = new RegExp(`itemprop=["']${n}["'][^>]*?(?:content|href)=["']([^"']+)["']`, 'i').exec(html) || new RegExp(`(?:content|href)=["']([^"']+)["'][^>]*?itemprop=["']${n}["']`, 'i').exec(html); return m ? odkoduj(m[1]) : ''; };
+  const cena = liczba(ip('price') || og('product:price:amount') || og('og:price:amount'));
+  if (!(cena > 0)) return null;
+  const h1 = odkoduj((/<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(html)?.[1] || '').replace(/<[^>]+>/g, ' ')).trim();
+  return { nazwa: h1 || og('og:title') || odkoduj(/<title[^>]*>([^<]*)/i.exec(html)?.[1] || '').split(' | ')[0], cena, wal: ip('priceCurrency') || og('product:price:currency') || 'PLN', d: DOSTEP(ip('availability') || og('product:availability')), ean: ip('gtin13').replace(/\D/g, '') };
+}
+
+/* ---------- pliki produktowe: format Ceneo i Google Merchant ---------- */
+export function zPliku(xml) {
+  const o = [], cd = s => odkoduj(String(s ?? '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')).trim(), pole = (b, n) => cd(new RegExp(`<(?:g:)?${n}[^>]*>([\\s\\S]*?)</(?:g:)?${n}>`, 'i').exec(b)?.[1]);
+  for (const m of xml.matchAll(/<o\s([^>]*)>([\s\S]*?)<\/o>/g)) { const a = n => cd(new RegExp(`\\b${n}\\s*=\\s*"([^"]*)"`).exec(m[1])?.[1]), ean = cd(/<a name="EAN">([\s\S]*?)<\/a>/i.exec(m[2])?.[1]); o.push({ nazwa: pole(m[2], 'name'), cena: liczba(a('price')), url: a('url'), d: ['1', '3', '7', '14'].includes(a('avail')) || +a('stock') > 0 ? 1 : a('avail') === '110' ? 2 : 0, ean }); }
+  if (!o.length) for (const m of xml.matchAll(/<(item|entry|product|offer)[\s>]([\s\S]*?)<\/\1>/g)) { const b = m[2]; o.push({ nazwa: pole(b, 'title') || pole(b, 'name'), cena: liczba(pole(b, 'sale_price') || pole(b, 'price')), url: pole(b, 'link') || pole(b, 'url') || pole(b, 'deeplink'), d: DOSTEP(pole(b, 'availability').replace(/[ _]/g, '')) ?? 1, ean: pole(b, 'gtin') || pole(b, 'ean') }); }
+  return o.filter(x => x.nazwa && x.cena > 0 && /^https?:/.test(x.url));
+}
+
+/* ---------- jeden sklep ---------- */
+const slug = u => { try { return norm(decodeURIComponent(new URL(u).pathname.replace(/\.(html?|php)$/, '').replace(/\/\d+$/, ''))); } catch { return ''; } };
+async function sklep(S, Z, znane) {
+  const R = { id: S.id, nazwa: S.nazwa, adres: S.adres, stron: 0, kandydatow: 0, ofert: 0, odrzucone: {}, przyklady: [] }, O = [], start = Date.now(), baza = S.baza || 'https://' + S.adres;
+  const rb = await pobierz(baza + '/robots.txt', { typ: 'text/plain' });
+  if (rb.stan !== 200 && rb.stan !== 404) { R.blad = 'robots.txt: ' + rb.stan; return { R, O }; }
+  const rob = robots(rb.stan === 200 && !/<html/i.test(rb.tekst) ? rb.tekst : ''), czekaj = Math.min(20e3, Math.max(PRZERWA, rob.przerwa * 1e3));
+  // mapa strony
+  const kolejka = [...new Set([...(S.mapa ? [].concat(S.mapa) : rob.mapy.length ? rob.mapy : [baza + '/sitemap.xml'])])].map(u => new URL(u, baza).href), byly = new Set, adresy = new Set; let map = 0;
+  while (kolejka.length && map < 30 && Date.now() < KONIEC) {
+    const u = kolejka.shift(); if (byly.has(u)) continue; byly.add(u); if (!rob.wolno(u) && !rob.mapy.includes(u)) continue;
+    const m = await pobierz(u, { limit: 60e6 }); map++; if (m.stan !== 200) { R.mapa = `${m.stan}`; await spij(czekaj); continue; }
+    const L = [...m.tekst.matchAll(/<loc>\s*([\s\S]*?)\s*<\/loc>/g)].map(x => odkoduj(x[1].replace(/<!\[CDATA\[|\]\]>/g, '')).trim());
+    if (/<sitemapindex/i.test(m.tekst)) { const w = L.filter(x => !/blog|post-sitemap|page-sitemap|image|author|tag|categor|kategor|manufactur|supplier|cms|news|artyk/i.test(x)), pr = w.filter(x => /product|produkt|towar|offer|item/i.test(x)); kolejka.unshift(...(pr.length ? pr : w)); }
+    else for (const x of L) if (/^https?:/.test(x)) adresy.add(x);
+    await spij(czekaj);
+  }
+  R.adresow = adresy.size; R.map = map;
+  // adresy produktów, które z nazwy pasują do zestawu i rodzaju; najnowsze zestawy najpierw
+  const K = []; for (const u of adresy) { const n = slug(u), d = dopasuj(n, Z); if (!d.nie && rob.wolno(u)) K.push([u, d]); }
+  R.kandydatow = K.length; const kol = new Map(Z.map((z, i) => [z[1], i])), data = id => Z.daty.get(id) || '';
+  K.sort((a, b) => data(b[1].zestaw).localeCompare(data(a[1].zestaw)));
+  for (const [u] of K.slice(0, S.limit || LIMIT_STRON)) {
+    if (Date.now() > KONIEC) { R.blad = 'koniec czasu'; break; }
+    await spij(czekaj); const s = await pobierz(u); R.stron++;
+    if (s.stan !== 200) { R.odrzucone['strona ' + s.stan] = (R.odrzucone['strona ' + s.stan] || 0) + 1; if ([401, 403, 429, 503].includes(s.stan) && (R.odmowy = (R.odmowy || 0) + 1) >= 2) { R.blad = 'sklep odmawia: ' + s.stan; break; } continue; }
+    const p = produkt(s.tekst); if (!p) { R.odrzucone['brak ceny'] = (R.odrzucone['brak ceny'] || 0) + 1; continue; }
+    dodaj(p, s.url || u);
+  }
+  function dodaj(p, u) {
+    let d = dopasuj(p.nazwa, Z); if (d.nie === 'zestaw' || d.nie === 'rodzaj') { const e = dopasuj(p.nazwa + ' ' + slug(u), Z); if (!e.nie) d = e; } // krótka nazwa, pełna w adresie
+    const nie = t => { R.odrzucone[t] = (R.odrzucone[t] || 0) + 1; if (R.przyklady.length < 6) R.przyklady.push(`${t}: ${p.nazwa.slice(0, 90)} (${p.cena})`); };
+    if (d.nie) return nie(d.nie); if (p.wal !== 'PLN') return nie('waluta ' + p.wal);
+    const [a, b] = ZAKRESY[d.typ]; if (p.cena < a || p.cena > b) return nie('cena spoza zakresu');
+    if (p.d === 0) { R.odrzucone.niedostępne = (R.odrzucone.niedostępne || 0) + 1; return; }
+    O.push({ s: S.id, z: d.zestaw, t: d.typ, c: Math.round(p.cena * 100) / 100, u, d: p.d === null ? 0 : p.d, ean: p.ean, n: p.nazwa }); R.ofert++;
+  }
+  R.sekundy = Math.round((Date.now() - start) / 1e3); return { R, O, dodaj };
+}
+
+/* ---------- całość ---------- */
+export async function zbierz({ sklepy, zestawy, feedy = [], poprzednie = null, teraz = new Date() }) {
+  const Z = przygotujZestawy(zestawy); Z.daty = new Map(zestawy.map(z => [z.id, z.d]));
+  const W = [], kol = [...sklepy]; await Promise.all(Array.from({ length: RAZEM }, async () => { while (kol.length) { const S = kol.shift(); try { W.push(await sklep(S, Z)); } catch (e) { W.push({ R: { id: S.id, nazwa: S.nazwa, adres: S.adres, blad: String(e.message || e) }, O: [] }); } const r = W.at(-1).R; console.log(`${r.nazwa}: ${r.blad || ''} adresów ${r.adresow ?? 0}, kandydatów ${r.kandydatow ?? 0}, ofert ${r.ofert ?? 0}`); } }));
+  for (const f of feedy) { const x = await pobierz(f.url, { limit: 400e6 }), R = { id: f.id, nazwa: f.nazwa, adres: f.adres || '', plik: true, ofert: 0, odrzucone: {}, przyklady: [] }, O = []; if (x.stan !== 200) R.blad = 'plik: ' + x.stan; else for (const p of zPliku(x.tekst)) { const d = dopasuj(p.nazwa, Z); if (d.nie || p.d === 0) continue; const [a, b] = ZAKRESY[d.typ]; if (p.cena < a || p.cena > b) continue; O.push({ s: f.id, z: d.zestaw, t: d.typ, c: p.cena, u: p.url, d: p.d, ean: p.ean, n: p.nazwa, r: 1 }); R.ofert++; } W.push({ R, O }); }
+  return zloz(W, poprzednie, teraz);
+}
+
+// Składa wynik: najtańsza oferta sklepu na produkt, odrzucenie cen podejrzanie niskich, historia najniższych cen.
+export function zloz(W, poprzednie, teraz) {
+  const naj = new Map; for (const { O } of W) for (const o of O) { const k = `${o.z}|${o.t}|${o.s}`; if (!naj.has(k) || naj.get(k).c > o.c) naj.set(k, o); }
+  const G = new Map; for (const o of naj.values()) { const k = o.z + '|' + o.t; (G.get(k) || G.set(k, []).get(k)).push(o); }
+  const o = {}, podejrzane = [], h = { ...(poprzednie?.h || {}) }, dzien = teraz.toISOString().slice(0, 10), uzyte = new Set;
+  for (const [k, L] of G) {
+    const [z, t] = k.split('|'), C = L.map(x => x.c).sort((a, b) => a - b), med = C[C.length >> 1];
+    // przy co najmniej czterech sklepach cena o połowę niższa od środkowej to prawie zawsze inny produkt albo zaliczka
+    const dobre = L.filter(x => L.length < 4 || x.c >= med * .5 || (podejrzane.push(`${x.s}: ${x.n} (${x.c}, środek ${med})`), false)).sort((a, b) => a.c - b.c);
+    if (!dobre.length) continue; (o[z] ??= {})[t] = dobre.map(x => { uzyte.add(x.s); return x.r ? [x.s, x.c, x.u, x.d, 1] : [x.s, x.c, x.u, x.d]; });
+    const H = (h[z + '.' + t] ||= []), min = dobre[0].c; if (H.at(-1)?.[0] === dzien) H.at(-1)[1] = Math.min(H.at(-1)[1], min); else H.push([dzien, min]); while (H.length > 400) H.shift();
+  }
+  const s = {}; for (const { R } of W) if (uzyte.has(R.id)) s[R.id] = [R.nazwa, R.adres];
+  return { dane: { v: 1, t: teraz.toISOString(), s, o, h }, raport: { t: teraz.toISOString(), sklepy: W.map(x => x.R), podejrzane, oferty: W.flatMap(x => x.O).map(x => [x.s, x.z, x.t, x.c, x.d, x.ean, x.n]) } };
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  const czyt = p => JSON.parse(fs.readFileSync(p, 'utf8')), sklepy = czyt(path.join(TU, 'sklepy.json')).filter(s => !s.wylaczony && (!TYLKO.length || TYLKO.includes(s.id)));
+  let poprzednie = null; try { poprzednie = czyt(arg('poprzednie')); } catch { }
+  const { dane, raport } = await zbierz({ sklepy, zestawy: czyt(path.join(TU, '../../slowniki.json')).zestawy, feedy: JSON.parse(process.env.FEEDY || '[]'), poprzednie });
+  const ile = Object.values(dane.o).reduce((a, t) => a + Object.values(t).reduce((b, l) => b + l.length, 0), 0); console.log(`Razem ofert: ${ile}, sklepów: ${Object.keys(dane.s).length}`);
+  fs.mkdirSync(WYNIK, { recursive: true }); fs.writeFileSync(path.join(WYNIK, 'raport.json'), JSON.stringify(raport, null, 1));
+  // gdy prawie nic się nie zebrało, zostają poprzednie ceny, zamiast pustej strony
+  const bylo = poprzednie ? Object.values(poprzednie.o || {}).reduce((a, t) => a + Object.values(t).reduce((b, l) => b + l.length, 0), 0) : 0;
+  if (ile < Math.max(1, bylo * .3)) { console.error(`Za mało ofert (${ile}, poprzednio ${bylo}), nie nadpisuję.`); process.exit(2); }
+  fs.writeFileSync(path.join(WYNIK, 'oferty.json'), JSON.stringify(dane));
+}
