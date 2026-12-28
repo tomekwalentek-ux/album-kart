@@ -84,12 +84,13 @@ async function przegladaj(S, rob, baza, czekaj, Z, R) {
   while (kol.length && n < (S.przeglad || 22) && Date.now() < KONIEC) {
     kol.sort((a, b) => b[1] - a[1]); const [u] = kol.shift(); if (byly.has(u) || !rob.wolno(u)) continue; byly.add(u);
     const s = await pobierz(u); n++; await spij(czekaj);
-    if (s.stan !== 200) { R.mapa = 'przegląd ' + s.stan; if ([401, 403, 429, 503].includes(s.stan)) { R.blad = 'sklep odmawia: ' + s.stan; break; } continue; }
+    if (s.stan !== 200) { R.mapa = 'przegląd ' + s.stan + ' ' + u; if ([401, 403, 429, 503].includes(s.stan)) { R.blad = 'sklep odmawia: ' + s.stan; break; } continue; }
     for (const m of s.tekst.matchAll(/<a\b([^>]*?)href=["']([^"'#]+)["']([^>]*)>([\s\S]{0,600}?)<\/a>/gi)) {
       let h; try { h = new URL(odkoduj(m[2]), s.url); } catch { continue; } if (!/^https?:$/.test(h.protocol) || host(h.host) !== H) continue; h.hash = '';
       const op = (m[1] + m[3]).match(/(?:title|aria-label)=["']([^"']+)["']/)?.[1] || '', t = slug(h.href) + norm(m[4].replace(/<img[^>]*alt=["']([^"']*)["'][^>]*>/gi, ' $1 ').replace(/<[^>]+>/g, ' ') + ' ' + op), d = dopasuj(slug(h.href), Z), e = d.nie ? dopasuj(t, Z) : d;
+      if (/\.(jpe?g|png|webp|gif|pdf|svg|avif)$/i.test(h.pathname) || / hurt\w* /.test(slug(h.href))) continue;
       if (!e.nie && !h.search) { if (!prod.has(h.href)) prod.set(h.href, e); continue; }
-      if (byly.has(h.href) || h.search && !/[?&](page|strona|p|str)=\d/.test(h.search) || /\.(jpe?g|png|webp|gif|pdf|svg)$/i.test(h.pathname)) continue;
+      if (byly.has(h.href) || h.search && !/[?&](page|strona|p|str)=\d/.test(h.search)) continue;
       if (/ (koszyk|cart|login|logowanie|konto|account|rejestr\w*|regulamin|blog|kontakt|polityka|wishlist|ulubione|porownaj|dostawa|zwroty|faq|aktualnosci|opinie) /.test(t)) continue;
       const zs = Z.find(z => !/ (mega evolution|scarlet violet|sword shield|sun moon) /.test(z[0]) && t.includes(z[0])), lata = zs ? (Date.now() - new Date(Z.daty.get(zs[1]))) / 3.15e10 : 9;
       const w = (/ (pokemon|pokemony) /.test(t) ? 3 : 0) + (zs ? 6 - Math.min(5, lata) : 0) + (/ (booster\w*|etb|elite trainer|box\w*|bundle|angielsk\w*|eng|tcg|karcian\w*|kolekcjonersk\w*) /.test(t) ? 2 : 0) - (/ (akcesori\w*|koszulk\w*|sleeves|japon\w*|jap|chin\w*|korean\w*|single|pojedyncz\w*|magic|mtg|lorcana|one piece|yu gi oh|planszow\w*|figurk\w*|gradow\w*) /.test(t) ? 7 : 0) - (h.search ? 1 : 0);
@@ -120,14 +121,14 @@ async function sklep(S, Z, znane) {
   if (!adresy.size && !R.blad) for (const u of await przegladaj(S, rob, baza, czekaj, Z, R)) adresy.add(u);
   R.adresow = adresy.size;
   // adresy produktów, które z nazwy pasują do zestawu i rodzaju; najnowsze zestawy najpierw
-  const K = []; for (const u of adresy) { const n = slug(u), d = dopasuj(n, Z); if ((!d.nie || R.przeglad) && rob.wolno(u)) K.push([u, d]); }
+  const K = []; for (const u of adresy) { const n = slug(u), d = / hurt\w* /.test(n) ? { nie: 'hurt' } : dopasuj(n, Z); if ((!d.nie || R.przeglad) && rob.wolno(u)) K.push([u, d]); }
   R.kandydatow = K.length; const kol = new Map(Z.map((z, i) => [z[1], i])), data = id => Z.daty.get(id) || '';
   K.sort((a, b) => data(b[1].zestaw).localeCompare(data(a[1].zestaw)));
   for (const [u] of K.slice(0, S.limit || LIMIT_STRON)) {
     if (Date.now() > KONIEC) { R.blad = 'koniec czasu'; break; }
     await spij(czekaj); const s = await pobierz(u); R.stron++;
     if (s.stan !== 200) { R.odrzucone['strona ' + s.stan] = (R.odrzucone['strona ' + s.stan] || 0) + 1; if ([401, 403, 429, 503].includes(s.stan) && (R.odmowy = (R.odmowy || 0) + 1) >= 2) { R.blad = 'sklep odmawia: ' + s.stan; break; } continue; }
-    const p = produkt(s.tekst); if (!p) { R.odrzucone['brak ceny'] = (R.odrzucone['brak ceny'] || 0) + 1; R.podglad ??= [u, ...[...s.tekst.matchAll(/.{0,90}(?:itemprop=["']price|"price"|main-price|product-price|current-price|ld\+json).{0,160}/g)].slice(0, 5).map(x => x[0])]; continue; }
+    const p = produkt(s.tekst); if (!p) { R.odrzucone['brak ceny'] = (R.odrzucone['brak ceny'] || 0) + 1; R.podglad ??= [u, ...[...s.tekst.matchAll(/<script[^>]*ld\+json[^>]*>([\s\S]*?)<\/script>/gi)].map(x => x[1].trim()).filter(x => !/BreadcrumbList|"WebSite"|"Organization"/.test(x.slice(0, 300))).slice(0, 3).map(x => x.length > 2600 ? x.slice(0, 700) + ' [...] ' + x.slice(-1800) : x)]; continue; }
     dodaj(p, s.url || u);
   }
   function dodaj(p, u) {
