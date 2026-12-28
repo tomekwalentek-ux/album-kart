@@ -27,6 +27,13 @@ Każdy link do sklepu przechodzi przez `partnerzy.js`. Jeden wpis w `partnerzy.j
 
 Nowy program: `node narzedzia/partner.mjs "Nazwa" "dowolny link skopiowany z panelu"`. Skrypt sam rozpoznaje w nim identyfikator partnera.
 
+## Nazwa, domena i dane prowadzącego
+
+Wszystko jest w jednym pliku `strona.json`. Po zmianie uruchom `python3 narzedzia/wydaj.py`. Skrypt wpisze nazwę do nagłówka, opisu dla wyszukiwarek i ikony na telefonie, a dane prowadzącego do stron `zasady.html` i `prywatnosc.html` (ich teksty są w `narzedzia/strony/`).
+
+- Bez domeny strona jest ukryta przed wyszukiwarkami, a oba teksty mają napis „Projekt”.
+- Z domeną skrypt dodaje mapę strony i otwiera ją dla wyszukiwarek. Nie pozwoli na to, gdy brakuje nazwy, adresu albo e-maila prowadzącego.
+
 ## Skanowanie
 
 Skaner działa w całości w telefonie. Zdjęcia nigdzie nie wychodzą i nigdzie się nie zapisują.
@@ -52,6 +59,8 @@ Czytnik tekstu ma około 9,5 MB i pobiera się przy pierwszym skanowaniu.
 | `oferty.js` | ceny ze sklepów, okazje |
 | `partnerzy.js`, `partnerzy.json` | linki partnerskie |
 | `katalog.js` | katalog dla znajomego zapisany w adresie strony |
+| `strona.json`, `zasady.html`, `prywatnosc.html` | nazwa i dane prowadzącego, teksty o stronie |
+| `_headers` | ustawienia dla Cloudflare Pages |
 | `sw.js` | praca bez internetu |
 | `karty.json`, `slowniki.json` | katalog kart zbudowany z bazy TCGdex |
 | `narzedzia/` | zbieranie cen, dodawanie programu partnerskiego, numer wersji (`wydaj.py`) |

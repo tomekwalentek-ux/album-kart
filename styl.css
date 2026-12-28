@@ -169,3 +169,9 @@ dialog::backdrop{background:#1d1514aa}
 .sklepy.male{grid-template-columns:1fr 1fr}.sklepy.male a{background:var(--sheet);color:var(--ink);padding:10px 12px;height:100%}.sklepy.male b{font-size:19px}.sklepy.male small{color:var(--mut)}
 .skad summary{cursor:pointer;padding-block:10px;font-weight:600}.skad p{margin:0 0 6px}
 @media(max-width:380px){.of a{gap:8px;padding-left:10px}.of .kupb{padding:10px 9px}}
+/* stopka i strony z tekstem: zasady, prywatność */
+#foot nav{display:flex;flex-wrap:wrap;gap:0 18px}#foot nav a{display:inline-flex;align-items:center;min-height:44px}
+.dok{padding-bottom:0}.dok .cover .wrap{padding-block:14px}.dok .cover a{color:#fff;text-decoration:none;font:700 26px/1.1 "Cabin Condensed",sans-serif}
+.dok main{max-width:760px;padding-block:24px 48px}.dok main h1{font-size:clamp(32px,8vw,46px);margin-bottom:14px}.dok main h2{font-size:23px;margin:30px 0 8px}
+.dok p,.dok li{max-width:66ch}.dok p{margin:0 0 12px}.dok ul{margin:0 0 12px;padding-left:22px}.dok li{margin-bottom:5px}.dok .wstep{font-size:18px}.dok .projekt{margin-bottom:22px}
+.dok mark{background:var(--hot);color:#1d1514;padding:1px 6px;border-radius:4px}.dok nav{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:26px;border-top:1px solid var(--line);padding-top:8px}.dok nav a{display:inline-flex;align-items:center;min-height:44px}
