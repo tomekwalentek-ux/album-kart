@@ -140,7 +140,7 @@ async function sklep(S, Z, znane) {
     if (d.nie) return nie(d.nie); if (p.wal !== 'PLN') return nie('waluta ' + p.wal);
     const [a, b] = ZAKRESY[d.typ]; if (p.cena < a || p.cena > b) return nie('cena spoza zakresu');
     if (p.d === 0) { R.odrzucone.niedostępne = (R.odrzucone.niedostępne || 0) + 1; return; }
-    if (p.d === null) { R.odrzucone['nieznana dostępność'] = (R.odrzucone['nieznana dostępność'] || 0) + 1; R.podgladD ??= [u, ...[...p.html.matchAll(/<script[^>]*ld\+json[^>]*>([\s\S]*?)<\/script>/gi)].map(x => x[1].trim()).filter(x => /offers|price/i.test(x)).map(x => x.slice(0, 900)), ...[...p.html.matchAll(/.{0,160}(?:do koszyka|add-to-basket|addtobasket|basket-btn|buy-btn|product-avail|availability-|niedost[eę]pn|data-stock|\bstock\b).{0,220}/gi)].slice(0, 26).map(x => x[0].trim())]; return; }
+    if (p.d === null) { R.odrzucone['nieznana dostępność'] = (R.odrzucone['nieznana dostępność'] || 0) + 1; if (S.id === 'mrpuggy' && (R.podgladD ||= []).length < 6) { const q = p.html.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/\s+/g, ' '), g = q.search(/class="product-actions/), a = q.search(/shippingDetails/); R.podgladD.push([u, q.slice(Math.max(0, g - 1800), g + 2200), R.podgladD.length ? '' : q.slice(q.indexOf('</script>', a) - 500, q.indexOf('</script>', a))]); } return; }
     O.push({ s: S.id, z: d.zestaw, t: d.typ, c: Math.round(p.cena * 100) / 100, u, d: p.d, ean: p.ean.replace(/^0+/, ''), n: p.nazwa }); R.ofert++;
   }
   R.sekundy = Math.round((Date.now() - start) / 1e3); return { R, O, dodaj };
@@ -154,23 +154,24 @@ export async function zbierz({ sklepy, zestawy, feedy = [], poprzednie = null, t
   return zloz(W, poprzednie, teraz);
 }
 
+const HISTORIA = 2; // zwiększenie zaczyna historię cen od nowa (po poprawce, która zmienia dopasowanie)
 // Składa wynik: najtańsza oferta sklepu na produkt, odrzucenie cen podejrzanie niskich, historia najniższych cen.
 export function zloz(W, poprzednie, teraz) {
   // kod EAN: gdy większość sklepów widzi ten sam kod jako inny produkt, poprawiam pojedynczą złą nazwę
   const E = new Map; for (const { O } of W) for (const o of O) if (o.ean?.length > 10) { const m = E.get(o.ean) || E.set(o.ean, new Map).get(o.ean), k = o.z + '|' + o.t; m.set(k, (m.get(k) || new Set).add(o.s)); }
-  for (const { O } of W) for (const o of O) { const m = E.get(o.ean); if (!m || m.size < 2) continue; const [k, sk] = [...m].sort((a, b) => b[1].size - a[1].size)[0]; if (sk.size > 1 && k !== o.z + '|' + o.t) [o.z, o.t] = k.split('|'); }
+  for (const { O } of W) for (const o of O) { const m = E.get(o.ean); if (!m || m.size < 2) continue; const [k, sk] = [...m].sort((a, b) => b[1].size - a[1].size)[0]; const [z, t] = k.split('|'), [a, b] = ZAKRESY[t]; if (sk.size > 1 && k !== o.z + '|' + o.t && o.c >= a && o.c <= b) [o.z, o.t] = [z, t]; } // sklep mógł wpisać zły kod: cena musi pasować do nowego rodzaju
   const naj = new Map; for (const { O } of W) for (const o of O) { const k = `${o.z}|${o.t}|${o.s}`; if (!naj.has(k) || naj.get(k).c > o.c) naj.set(k, o); }
   const G = new Map; for (const o of naj.values()) { const k = o.z + '|' + o.t; (G.get(k) || G.set(k, []).get(k)).push(o); }
-  const o = {}, podejrzane = [], h = { ...(poprzednie?.h || {}) }, dzien = teraz.toISOString().slice(0, 10), uzyte = new Set;
+  const o = {}, podejrzane = [], h = poprzednie?.w === HISTORIA ? { ...poprzednie.h } : {}, dzien = teraz.toISOString().slice(0, 10), uzyte = new Set;
   for (const [k, L] of G) {
     const [z, t] = k.split('|'), C = L.map(x => x.c).sort((a, b) => a - b), med = C[C.length >> 1];
-    // przy co najmniej czterech sklepach cena o połowę niższa od środkowej to prawie zawsze inny produkt albo zaliczka
-    const dobre = L.filter(x => L.length < 4 || x.c >= med * .5 || (podejrzane.push(`${x.s}: ${x.n} (${x.c}, środek ${med})`), false)).sort((a, b) => a.c - b.c);
+    // przy co najmniej trzech sklepach cena o połowę niższa od środkowej to prawie zawsze inny produkt albo zaliczka
+    const dobre = L.filter(x => L.length < 3 || x.c >= med * .5 || (podejrzane.push(`${x.s}: ${x.n} (${x.c}, środek ${med})`), false)).sort((a, b) => a.c - b.c);
     if (!dobre.length) continue; (o[z] ??= {})[t] = dobre.map(x => { uzyte.add(x.s); return x.r ? [x.s, x.c, x.u, x.d, 1] : [x.s, x.c, x.u, x.d]; });
     const H = (h[z + '.' + t] ||= []), min = dobre[0].c; if (H.at(-1)?.[0] === dzien) H.at(-1)[1] = Math.min(H.at(-1)[1], min); else H.push([dzien, min]); while (H.length > 400) H.shift();
   }
   const s = {}; for (const { R } of W) if (uzyte.has(R.id)) s[R.id] = [R.nazwa, R.adres];
-  return { dane: { v: 1, t: teraz.toISOString(), s, o, h }, raport: { t: teraz.toISOString(), sklepy: W.map(x => x.R), podejrzane, oferty: W.flatMap(x => x.O).map(x => [x.s, x.z, x.t, x.c, x.d, x.ean, x.n]) } };
+  return { dane: { v: 1, w: HISTORIA, t: teraz.toISOString(), s, o, h }, raport: { t: teraz.toISOString(), sklepy: W.map(x => x.R), podejrzane, oferty: W.flatMap(x => x.O).map(x => [x.s, x.z, x.t, x.c, x.d, x.ean, x.n]) } };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
