@@ -131,7 +131,7 @@
 <dialog id="pow" aria-label="Obraz karty"><img id="pow-i" alt=""><button type="button" class="x">Zamknij</button></dialog>
 <dialog id="imp" aria-labelledby="imp-t"><div class="dlg">
   <div class="dhead" style="grid-template-columns:1fr"><h2 id="imp-t"></h2></div>
-  <div class="body" style="align-content:start"><ul class="own" id="imp-l"></ul><p style="margin:0" id="imp-u"></p></div>
+  <div class="body" style="align-content:start" id="imp-b"></div>
   <div class="foot"><button type="button" class="hot" id="imp-ok">Dodaj karty</button><button type="button" id="imp-nie">Anuluj</button></div></div></dialog>
 <dialog id="sgd" aria-labelledby="sg-t"><form class="dlg" id="sg-f" autocomplete="off"><div class="dhead" style="grid-template-columns:1fr auto"><h2 id="sg-t">Nowy segregator</h2><button type="button" class="x" id="sg-x">Zamknij</button></div>
   <div class="body" style="align-content:start"><label>Nazwa<input id="sg-n" maxlength="60" placeholder="np. Do sprzedania na targach"></label></div><div class="foot"><p class="err" id="sg-e" role="alert" hidden></p><button type="submit" class="hot">Zapisz</button></div></form></dialog>
@@ -141,6 +141,7 @@
     <div id="m-inst" hidden><h3>Ikona na telefonie</h3><p>Aplikacja otworzy się bez paska przeglądarki.</p><button type="button" class="hot" id="m-instal">Dodaj do ekranu głównego</button></div>
     <div><h3>Kopia zapasowa</h3><p><span id="m-kiedy"></span> Wyślij ją sobie na Dysk Google albo mailem.</p><div class="sk-acts"><button type="button" class="main" id="m-share">Wyślij kopię</button><button type="button" id="m-json">Zapisz w telefonie</button></div></div>
     <div><h3>Wczytaj kopię</h3><p>Doda karty, których brakuje w albumie. Istniejących nie zmieni.</p><label class="photo" style="min-height:64px"><span id="m-imp">Wybierz plik kopii</span><input type="file" id="m-file" accept=".json,.txt,application/json,text/plain"></label></div>
+    <div id="m-lista" hidden><h3>Porównaj z drugą listą</h3><p id="m-listatxt"></p><button type="button" id="m-por">Pokaż, czego brakuje</button></div>
     <div><h3>Ceny</h3><p>Aktualizują się same, najwyżej dwa razy dziennie.</p><button type="button" id="m-ceny">Pobierz ceny teraz</button></div>
     <div><h3>Excel</h3><p>Lista wszystkich egzemplarzy z wartością, kosztami i sprzedażą.</p><button type="button" id="m-xlsx">Pobierz plik Excel</button></div>
     <div id="m-sold" hidden><h3>Sprzedane karty</h3><p id="m-soldtxt" class="num"></p></div>

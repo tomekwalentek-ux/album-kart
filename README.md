@@ -5,6 +5,7 @@ Prywatny album kart kolekcjonerskich Pokémon: katalog, kolekcja, oryginalne obr
 - **Album** zapisuje się tylko w przeglądarce, w której go używasz. W repozytorium nie ma niczyjej kolekcji. Kopię do pliku robi menu „Więcej”.
 - **Obrazy i ceny** wczytują się prosto z otwartej bazy [TCGdex](https://tcgdex.dev). Ceny pochodzą z Cardmarket, kurs euro z NBP.
 - **Wartość** karty to mediana trendu oraz średnich z 7 i 30 dni, z poprawką na stan. Poprawki na stan to założenia, nie notowania.
+- **Porównanie z inną listą** (np. z PokéCardex): adres z dopiskiem `#porownaj=` pokazuje, czego brakuje w albumie i co jest tylko w nim. Lista zostaje w Twojej przeglądarce.
 
 ## Skanowanie
 

@@ -439,7 +439,7 @@ async function import_(f){const e=$('m-imp');let d;try{d=JSON.parse(await f.text
   if(!db){e.textContent='Przeglądarka blokuje zapis.';return}
   const ok=(a,ist,pole)=>(Array.isArray(a)?a:[]).filter(r=>r&&/^[\w.~:@+-]{1,160}$/.test(r.id)&&typeof r[pole]==='string'&&!ist.some(x=>x.id===r.id)),n=ok(d.karty,album,'nazwa'),W=[['segregatory',ok(d.segregatory,segr,'nazwa')],['karty',n],['zyczenia',ok(d.zyczenia,zycz,'karta')]],Z=W.flatMap(([kn,a])=>a.map(({id,...r})=>['zapisz',kn,id,r]));
   try{await db.wsad(Z);e.textContent=`Dodano ${ile(n.length,'egzemplarz','egzemplarze','egzemplarzy')}, pominięto ${d.karty.length-n.length}.`;odswiezCeny(mojeKarty())}catch(x){e.textContent=opisBledu(x)}}
-async function menu(){const s=album.filter(r=>r.status==='sprzedana');$('m-sold').hidden=!s.length;$('m-soldtxt').textContent=`${ile(s.length,'karta','karty','kart')}, zysk przed podatkiem ${zl(s.reduce((a,r)=>a+zysk(r),0))}`;$('m-imp').textContent='Wybierz plik kopii';stanKopii();$('menu').showModal()}
+async function menu(){const s=album.filter(r=>r.status==='sprzedana');$('m-sold').hidden=!s.length;$('m-soldtxt').textContent=`${ile(s.length,'karta','karty','kart')}, zysk przed podatkiem ${zl(s.reduce((a,r)=>a+zysk(r),0))}`;$('m-imp').textContent='Wybierz plik kopii';stanKopii();const l=ls.get('lista');$('m-lista').hidden=!l;if(l&&kat){const z=zListy(l.l);$('m-listatxt').textContent=`${SKAD[z.p]||'Lista z linku'}, ${ile(z.L.size,'karta','karty','kart')}, stan z ${dzien(new Date(l.t).toISOString())}.`}$('menu').showModal()}
 
 /* ---------- zdarzenia ---------- */
 const op=(o,f)=>Object.entries(o).map(([k,v])=>`<option value="${k}">${f(k,v)}</option>`).join('');
@@ -462,20 +462,30 @@ $('more').addEventListener('click',menu);$('m-x').addEventListener('click',()=>$
 $('m-xlsx').addEventListener('click',excel);$('m-json').addEventListener('click',zapiszKopie);$('m-share').addEventListener('click',wyslijKopie);$('m-ceny').addEventListener('click',()=>{$('menu').close();idz('start');odswiezKurs();odswiezCeny(mojeKarty(),true)});
 $('m-file').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)import_(f)});
 
-/* ---------- karty z linku ---------- */
-// Adres #dodaj=pcx/me06:067,076;30th:001 dopisuje karty po potwierdzeniu (pcx = skąd pochodzą, od tego zależy numer wpisu).
-let doDodania=null;
-function zLinku(){const m=/^#dodaj=(?:(\w+)\/)?([\w.:,;~-]+)$/.exec(decodeURIComponent(location.hash));if(!m||!kat||!db)return;
-  const p=m[1]||'link',L=[],zle=[];for(const g of m[2].split(';')){const[z,l]=g.split(':');for(const n of(l||'').split(',').filter(Boolean)){const i=poKluczu.get(z+'-'+n);i===undefined?zle.push(z+'-'+n):L.push(i)}}
-  history.replaceState(null,'',location.pathname+location.search);
-  const nowe=L.filter(i=>!db.daj('karty',p+'-'+klucz(i))),g=new Map;nowe.forEach(i=>g.set(slo.zestawy[kat[i][0]].n,(g.get(slo.zestawy[kat[i][0]].n)||0)+1));
-  if(!L.length)return toast('W linku nie ma kart z katalogu.');if(!nowe.length)return toast('Karty z linku są już w albumie.');
-  doDodania={p,nowe};$('imp-t').textContent=`Dodać ${ile(nowe.length,'kartę','karty','kart')} do albumu?`;
-  $('imp-l').innerHTML=[...g].map(([n,x])=>`<li><span>${esc(n)}</span><b class="num">${x}</b></li>`).join('');$('imp-u').textContent=[L.length>nowe.length&&`Pomijam ${L.length-nowe.length}, które już masz.`,zle.length&&`Nie znam: ${zle.slice(0,5).join(', ')}.`,'Stan i język ustawisz potem dla wszystkich naraz.'].filter(Boolean).join(' ');$('imp').showModal()}
-async function dodajZLinku(){const{p,nowe}=doDodania,t=Date.now(),b=$('imp-ok');b.disabled=true;
-  try{await db.wsad(nowe.map((i,n)=>{const k=karta(i),v=k.warianty[0]||['',0],d=new Date(t-n*1e3).toISOString();return['zapisz','karty',p+'-'+k.karta,{...pusteK(),karta:k.karta,nazwa:k.nazwa,numer:k.numer,zestaw:k.zestaw,zestawId:k.zestawId,rok:k.rok,rzadkosc:k.rzadkosc,typ:k.typ,ilustrator:k.ilustrator,wariant:v[0],cm:v[1]||0,waluta:'PLN',status:'kolekcja',notatki:p==='pcx'?'Przeniesiona z PokéCardex':'',dodano:d,zmieniono:d}]}));
-    $('imp').close();idz('start');toast(`${ile(nowe.length,'karta jest','karty są','kart jest')} w albumie`);utrwal();odswiezCeny(mojeKarty())}catch(e){toast(opisBledu(e))}b.disabled=false}
-$('imp-ok').addEventListener('click',dodajZLinku);$('imp-nie').addEventListener('click',()=>$('imp').close());
+/* ---------- porównanie z inną listą kart ---------- */
+// Adres #porownaj=pcx/me06:067,076x2;30th:001 pokazuje, czego brakuje w albumie i co jest tylko w nim (x2 = dwie sztuki, pcx = PokéCardex).
+// Adres #dodaj=… działa tak samo, ale pokazuje tylko braki. Listę pamięta ta przeglądarka, więc porównanie można powtórzyć z menu.
+const SKAD={pcx:'PokéCardex'};let por=null;
+const zListy=t=>{const m=/^(?:(\w+)\/)?([\w.:,;~-]+)$/.exec(t),L=new Map,zle=[];if(m)for(const g of m[2].split(';')){const[z,l]=g.split(':');for(const x of(l||'').split(',').filter(Boolean)){const[,n,ileS]=/^(.+?)(?:x(\d{1,2}))?$/.exec(x),i=poKluczu.get(z+'-'+n);i===undefined?zle.push(z+'-'+n):L.set(i,(L.get(i)||0)+(+ileS||1))}}return{p:m?.[1]||'link',L,zle}};
+function zLinku(){const m=/^#(dodaj|porownaj)=(.+)$/.exec(decodeURIComponent(location.hash));if(!m||!kat||!db)return;
+  history.replaceState(null,'',location.pathname+location.search);const z=zListy(m[2]);if(!z.L.size)return toast('W linku nie ma kart z katalogu.');
+  if(m[1]==='porownaj')ls.set('lista',{l:m[2],t:Date.now()});otworzPor(z,m[1]==='porownaj')}
+function otworzPor(z,obie){por={...z,obie,bez:new Set};rysujPor();$('imp').showModal();$('imp').scrollTop=0}
+function rysujPor(){const M=mam(),{L}=por,k=[...L],bylo=k.filter(([i])=>M.has(klucz(i))).length,co=SKAD[por.p]||'liście z linku';
+  por.br=k.map(([i,n])=>[i,n-(M.get(klucz(i))||0)]).filter(x=>x[1]>0);const wyb=por.br.filter(([i])=>!por.bez.has(i)),szt=wyb.reduce((s,x)=>s+x[1],0),tylko=por.obie?mamTeraz().filter(r=>{const i=poKluczu.get(r.karta);return i===undefined||!L.has(i)}):[];
+  $('imp-t').textContent=por.br.length?`Brakuje ${ile(por.br.length,'karty','kart','kart')}`:'Masz już wszystkie karty';
+  $('imp-b').innerHTML=`<p style="margin:0">${por.obie?`${esc(co)}: <b>${ile(k.length,'karta','karty','kart')}</b>. W albumie masz z nich <b>${bylo}</b>.`:`W linku ${ile(k.length,'jest karta','są karty','jest kart')}, masz już ${bylo}.`}</p>`
+    +(por.br.length?`<div><h3>Do dodania</h3><p class="mut" style="margin:0 0 8px">Naciśnij kartę, której nie chcesz dodać.</p><div class="sk-siatka">${por.br.map(([i,n])=>{const x=karta(i);return`<button type="button" class="pocket" data-br="${i}" aria-pressed="${!por.bez.has(i)}" aria-label="${esc(x.nazwa+' '+x.numer+' '+x.zestaw)}"><span class="pic">${mini(x)}${obraz(x)}</span><span><b>${esc(x.nazwa)}</b><small>${esc(x.nr)}, ${esc(x.zestaw)}</small></span>${n>1?`<span class="tag">${n} szt.</span>`:''}</button>`}).join('')}</div></div>`:'')
+    +(tylko.length?`<div><h3>Tylko w albumie: ${tylko.length}</h3><p class="mut" style="margin:0 0 8px">Tych kart nie ma w ${co==='PokéCardex'?'PokéCardex':'tej liście'}. Sprawdź, czy to nowe karty, czy pomyłki skanera.</p><ul class="own por">${tylko.map(r=>{const x=zAlbumu(r);return`<li><span class="chip" style="--c:${kolor(r)}">${esc(String(r.numer).split('/')[0])}${obraz(x,{jez:r.jezyk})}</span><span>${esc(r.nazwa)} ${esc(r.numer)}<small>${esc(r.zestaw)}</small></span><button type="button" data-id="${esc(r.id)}">Edytuj</button></li>`}).join('')}</ul></div>`:'')
+    +(por.zle.length?`<p style="margin:0">Nie znam numerów: ${esc(por.zle.slice(0,8).join(', '))}.</p>`:'');
+  $('imp-ok').hidden=!por.br.length;$('imp-ok').disabled=!szt;$('imp-ok').textContent=szt?`Dodaj ${ile(szt,'kartę','karty','kart')}`:'Nic nie zaznaczono';$('imp-nie').textContent='Zamknij'}
+async function dodajZListy(){const{p}=por,b=$('imp-ok'),t=Date.now(),Z=[];b.disabled=true;let n=0;
+  for(const[i,szt]of por.br)if(!por.bez.has(i))for(let q=0;q<szt;q++){const k=karta(i),v=k.warianty[0]||['',0],d=new Date(t-n++*1e3).toISOString(),id=p+'-'+k.karta;
+    Z.push(['zapisz','karty',q||db.daj('karty',id)?db.noweId():id,{...pusteK(),karta:k.karta,nazwa:k.nazwa,numer:k.numer,zestaw:k.zestaw,zestawId:k.zestawId,rok:k.rok,rzadkosc:k.rzadkosc,typ:k.typ,ilustrator:k.ilustrator,wariant:v[0],cm:v[1]||0,waluta:'PLN',status:'kolekcja',notatki:p==='pcx'?'Przeniesiona z PokéCardex':'',dodano:d,zmieniono:d}])}
+  try{await db.wsad(Z);utrwal();odswiezCeny(mojeKarty());toast(`Dodano ${ile(n,'kartę','karty','kart')}`);await new Promise(f=>setTimeout(f));rysujPor();$('imp').scrollTop=0;if(!por.obie){$('imp').close();idz('start')}}catch(e){toast(opisBledu(e));b.disabled=false}}
+$('imp-ok').addEventListener('click',dodajZListy);$('imp-nie').addEventListener('click',()=>$('imp').close());$('imp').addEventListener('close',()=>{if(!$('imp').open)por=null});
+$('imp-b').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.id)return edytuj(b.dataset.id);const i=+b.dataset.br;por.bez.has(i)?por.bez.delete(i):por.bez.add(i);b.setAttribute('aria-pressed',!por.bez.has(i));const y=$('imp').scrollTop;rysujPor();$('imp').scrollTop=y});
+$('m-por').addEventListener('click',()=>{const l=ls.get('lista');if(!l||!kat)return;$('menu').close();otworzPor(zListy(l.l),true)});
 
 /* ---------- start ---------- */
 let instal=null;
@@ -485,7 +495,7 @@ async function polacz(){try{db=await otworzMagazyn()}catch{stanA='brak';return}
   db.sluchaj('segregatory',a=>{segr=a.sort((x,y)=>x.nazwa.localeCompare(y.nazwa,'pl'));if(sf&&!segr.some(x=>x.id===sf))sf='';poZmianie()});
   db.sluchaj('zyczenia',a=>{zycz=a.sort((x,y)=>String(y.dodano).localeCompare(String(x.dodano)));poZmianie()});
   db.sluchaj('ceny',()=>{poZmianie();if($('kd').open)rysujKarte();if($('scan').open)cenySk();if(F)przelicz()});
-  db.sluchaj('karty',a=>{album=a;stanA='jest';poZmianie()})}
+  db.sluchaj('karty',a=>{album=a;stanA='jest';poZmianie();if(por&&$('imp').open)rysujPor()})}
 let plan=0;const poZmianie=()=>{if(!plan)plan=requestAnimationFrame(()=>{plan=0;rysuj()})};
 async function rusz(){const t=location.hash.slice(1);tab=WID.includes(t)?t:'start';rysuj();
   await Promise.all([wczytajKatalog(),polacz()]);rysuj();zLinku();odswiezKurs();
