@@ -108,6 +108,7 @@ async function sklep(S, Z, znane) {
   const R = { id: S.id, nazwa: S.nazwa, adres: S.adres, stron: 0, kandydatow: 0, ofert: 0, odrzucone: {}, przyklady: [] }, O = [], start = Date.now(), baza = S.baza || 'https://' + S.adres;
   const rb = await pobierz(baza + '/robots.txt', { typ: 'text/plain' });
   if (rb.stan !== 200 && rb.stan !== 404) { R.blad = 'robots.txt: ' + rb.stan; return { R, O }; }
+  R.robots = String(rb.tekst || rb.stan).slice(0, 2600);
   const rob = robots(rb.stan === 200 && !/<html/i.test(rb.tekst) ? rb.tekst : ''), czekaj = Math.min(20e3, Math.max(PRZERWA, rob.przerwa * 1e3));
   // mapa strony
   const kolejka = [...new Set([...(S.mapa ? [].concat(S.mapa) : rob.mapy.length ? rob.mapy : [baza + '/sitemap.xml'])])].map(u => new URL(u, baza).href), byly = new Set, adresy = new Set; let map = 0;
@@ -139,7 +140,7 @@ async function sklep(S, Z, znane) {
     if (d.nie) return nie(d.nie); if (p.wal !== 'PLN') return nie('waluta ' + p.wal);
     const [a, b] = ZAKRESY[d.typ]; if (p.cena < a || p.cena > b) return nie('cena spoza zakresu');
     if (p.d === 0) { R.odrzucone.niedostępne = (R.odrzucone.niedostępne || 0) + 1; return; }
-    if (p.d === null) { R.odrzucone['nieznana dostępność'] = (R.odrzucone['nieznana dostępność'] || 0) + 1; R.podgladD ??= [u, ...(p.html || '').matchAll(/.{0,120}(?:availab|dost[eę]pn).{0,160}/gi)].slice(0, 7).map(x => Array.isArray(x) ? x[0] : x); return; }
+    if (p.d === null) { R.odrzucone['nieznana dostępność'] = (R.odrzucone['nieznana dostępność'] || 0) + 1; R.podgladD ??= [u, ...[...p.html.matchAll(/<script[^>]*ld\+json[^>]*>([\s\S]*?)<\/script>/gi)].map(x => x[1].trim()).filter(x => /offers|price/i.test(x)).map(x => x.slice(0, 900)), ...[...p.html.matchAll(/.{0,160}(?:do koszyka|add-to-basket|addtobasket|basket-btn|buy-btn|product-avail|availability-|niedost[eę]pn|data-stock|\bstock\b).{0,220}/gi)].slice(0, 26).map(x => x[0].trim())]; return; }
     O.push({ s: S.id, z: d.zestaw, t: d.typ, c: Math.round(p.cena * 100) / 100, u, d: p.d, ean: p.ean.replace(/^0+/, ''), n: p.nazwa }); R.ofert++;
   }
   R.sekundy = Math.round((Date.now() - start) / 1e3); return { R, O, dodaj };
