@@ -37,13 +37,16 @@ export function doKupienia(z, dzis = new Date()) {
   return { nazwa, stary, typy: ['booster', ...(BEZ_BOXU.has(id) ? [] : ['box']), ...(z.d > '2013-10' ? ['etb'] : []), ...(stary ? [] : ['inne'])] };
 }
 
+// Najtańsze boostery to zwykle wydania azjatyckie. Allegro pomija oferty ze słowem poprzedzonym minusem, Ceneo i Amazon tego nie mają.
+const AZJA = ['chinese', 'chn', 'chiński', 'chińska', 'japanese', 'jap', 'jp', 'japoński', 'japońska', 'korean', 'kor', 'koreański', 'koreańska'];
+
 const fraza = s => s.replace(/['’]/g, '').replace(/[^\p{L}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim();
 
 // [nazwa sklepu, adres, co się otworzy]
-export function sklepy(tekst, od = 0) {
-  const q = fraza(tekst), u = encodeURIComponent(q);
+export function sklepy(tekst, od = 0, bezAzji = false) {
+  const q = fraza(tekst), u = encodeURIComponent(q), a = bezAzji ? encodeURIComponent(AZJA.map(x => ' -' + x).join('')) : '';
   return [
-    ['Allegro', `https://allegro.pl/listing?string=${u}&order=d${od ? '&price_from=' + od : ''}`, 'od najniższej ceny z dostawą'],
+    ['Allegro', `https://allegro.pl/listing?string=${u}${a}&order=d${od ? '&price_from=' + od : ''}`, 'od najniższej ceny z dostawą'],
     ['Ceneo', 'https://www.ceneo.pl/;szukaj-' + q.split(' ').map(encodeURIComponent).join('+'), 'porównanie cen w sklepach'],
     ['Amazon.pl', 'https://www.amazon.pl/s?k=' + u, 'oferty Amazona i sprzedawców'],
   ];
