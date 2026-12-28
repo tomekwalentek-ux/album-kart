@@ -5,7 +5,7 @@ export const norm = s => ' ' + odkoduj(s).replace(/ł/g, 'l').replace(/Ł/g, 'L'
 
 // nazwy, które są też nazwami całych serii, więc liczą się tylko wtedy, gdy w tytule nie ma innego zestawu
 const SERIE = new Set(['me01', 'sv01', 'swsh1', 'sm1']);
-const INNE_NAZWY = { '30th': ['30th anniversary'], 'sv03.5': ['scarlet violet 151', 'pokemon 151', 'mew 151'], 'swsh10.5': ['pokemon go'], 'swsh12.5': ['crown zenith'] };
+const INNE_NAZWY = { '30th': ['30th anniversary', '30th celebrations'], 'sv03.5': ['scarlet violet 151', 'pokemon 151', 'mew 151'], 'swsh10.5': ['pokemon go'], 'swsh12.5': ['crown zenith'] };
 // bez własnych boosterów albo części innych zestawów
 const POMIN = /^(mcd|20\d\d|mep|mee|svp|sve|swshp|smp|mfb|fut|tk-|sma$|det1)|cc$|gg$|tg$|sv$|-c$/;
 
@@ -49,11 +49,11 @@ function typ(T) {
   if (/ (tin|tins|puszka|mini tin|premium collection|collection|kolekcja|ex box|v box|vmax box|vstar box|gift|calendar|kalendarz|trainers toolkit|league battle|battle deck|deck|talia|poster|figure|pin|upc|ultra premium|super premium|surprise box|special) /.test(T)) return null;
   const pol = / (half|polowa|pol|polowka) /.test(T) || / 18 /.test(T);
   if (/^ (36|18) (pokemon|x) /.test(T) || / (booster box|boosterbox|booster display|boosters display|display box|display|booster boxy|box boosterow|36 booster\w*|booster 36|box 36|36 szt\w*|36 saszetek|half box|box 18) /.test(T)) return wiele && !/ 36 | 18 /.test(T) || / (case|karton|6 booster box|blister) /.test(T) ? null : pol ? 'pol' : 'box';
-  if (/ (blister\w*|checklane) /.test(T)) return / (3 ?pack|3pack|three|trojpak|3 booster\w*|3x|3 x|3 pak|3 szt) /.test(T) ? 'blister3' : / (2 ?pack|2 booster\w*|display|case) /.test(T) ? null : 'blister';
-  if (/ (3 ?pack|3pack|three pack|trojpak) /.test(T)) return 'blister3';
+  if (/ (blister\w*|checklane) /.test(T)) return / (3 ?pack|3pack|3 ?pk|three|trojpak|3 booster\w*|3x|3 x|3 pak|3 szt) /.test(T) ? 'blister3' : / (2 ?pack|2 booster\w*|display|case) /.test(T) ? null : 'blister';
+  if (/ (3 ?pack|3pack|3 ?pk|three pack|trojpak) /.test(T)) return 'blister3';
   if (/ (booster\w*|saszetk\w*) /.test(T)) return wiele || / (\d+ booster\w*|booster\w* \d+ szt\w*|2 ?pack|4 ?pack|6 ?pack|box|zestaw|komplet|pakiet|wszystkie|4 art|set) /.test(T.replace(/^ zestaw kart /, ' ').replace(/ 1 (booster|saszetka|szt|paczka)/g, ' $1').replace(/ \d+ kart/g, '')) ? null : 'booster';
   return null;
 }
 
 // Zakres cen, w którym oferta jest wiarygodna. Poza nim to zwykle zaliczka, błąd albo inny produkt.
-export const ZAKRESY = { booster: [12, 250], box: [350, 9000], pol: [180, 4500], etb: [130, 5000], etbpc: [250, 9000], bundle: [90, 2500], blister: [18, 350], blister3: [50, 700], bnb: [60, 1500] };
+export const ZAKRESY = { booster: [12, 250], box: [350, 9000], pol: [180, 4500], etb: [130, 5000], etbpc: [250, 9000], bundle: [90, 2500], blister: [18, 75], blister3: [50, 700], bnb: [60, 1500] };

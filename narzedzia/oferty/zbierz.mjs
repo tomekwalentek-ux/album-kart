@@ -123,7 +123,7 @@ async function sklep(S, Z, znane) {
   if (!adresy.size && !R.blad) for (const u of await przegladaj(S, rob, baza, czekaj, Z, R)) adresy.add(u);
   R.adresow = adresy.size; if (R.blad) return { R, O }; // odmowa podczas przeglądania: niczego więcej nie pobieram
   // adresy produktów, które z nazwy pasują do zestawu i rodzaju; najnowsze zestawy najpierw
-  const K = []; for (const u of adresy) { const n = slug(u), d = / hurt\w* /.test(n) ? { nie: 'hurt' } : dopasuj(n, Z); if ((!d.nie || R.przeglad) && rob.wolno(u)) K.push([u, d]); }
+  const K = [], koncowki = new Set; for (const u of adresy) { const kon = new URL(u).pathname.split('/').filter(Boolean).at(-1); if (kon?.length > 14 && koncowki.has(kon)) continue; koncowki.add(kon); const n = slug(u), d = / hurt\w* /.test(n) ? { nie: 'hurt' } : dopasuj(n, Z); if ((!d.nie || R.przeglad) && rob.wolno(u)) K.push([u, d]); }
   R.kandydatow = K.length; const kol = new Map(Z.map((z, i) => [z[1], i])), data = id => Z.daty.get(id) || '';
   K.sort((a, b) => data(b[1].zestaw).localeCompare(data(a[1].zestaw)));
   for (const [u] of K.slice(0, S.limit || LIMIT_STRON)) {
@@ -131,7 +131,7 @@ async function sklep(S, Z, znane) {
     await spij(czekaj); const s = await pobierz(u); R.stron++;
     if (s.stan !== 200) { R.odrzucone['strona ' + s.stan] = (R.odrzucone['strona ' + s.stan] || 0) + 1; if ([401, 403, 429, 503].includes(s.stan) && (R.odmowy = (R.odmowy || 0) + 1) >= 2) { R.blad = 'sklep odmawia: ' + s.stan; break; } continue; }
     const p = produkt(s.tekst); if (!p) { R.odrzucone['brak ceny'] = (R.odrzucone['brak ceny'] || 0) + 1; R.podglad ??= [u, ...[...s.tekst.matchAll(/<script[^>]*ld\+json[^>]*>([\s\S]*?)<\/script>/gi)].map(x => x[1].trim()).filter(x => /offers|price/i.test(x)).slice(0, 3).map(x => x.length > 2600 ? x.slice(0, 700) + ' [...] ' + x.slice(-1800) : x)]; continue; }
-    dodaj(p, s.url || u);
+    p.html = p.d === null ? s.tekst : ''; dodaj(p, s.url || u);
   }
   function dodaj(p, u) {
     let d = dopasuj(p.nazwa, Z); if (d.nie === 'zestaw' || d.nie === 'rodzaj') { const e = dopasuj(p.nazwa + ' ' + slug(u), Z); if (!e.nie) d = e; } // krótka nazwa, pełna w adresie
@@ -139,7 +139,8 @@ async function sklep(S, Z, znane) {
     if (d.nie) return nie(d.nie); if (p.wal !== 'PLN') return nie('waluta ' + p.wal);
     const [a, b] = ZAKRESY[d.typ]; if (p.cena < a || p.cena > b) return nie('cena spoza zakresu');
     if (p.d === 0) { R.odrzucone.niedostępne = (R.odrzucone.niedostępne || 0) + 1; return; }
-    O.push({ s: S.id, z: d.zestaw, t: d.typ, c: Math.round(p.cena * 100) / 100, u, d: p.d === null ? 0 : p.d, ean: p.ean, n: p.nazwa }); R.ofert++;
+    if (p.d === null) { R.odrzucone['nieznana dostępność'] = (R.odrzucone['nieznana dostępność'] || 0) + 1; R.podgladD ??= [u, ...(p.html || '').matchAll(/.{0,120}(?:availab|dost[eę]pn).{0,160}/gi)].slice(0, 7).map(x => Array.isArray(x) ? x[0] : x); return; }
+    O.push({ s: S.id, z: d.zestaw, t: d.typ, c: Math.round(p.cena * 100) / 100, u, d: p.d, ean: p.ean.replace(/^0+/, ''), n: p.nazwa }); R.ofert++;
   }
   R.sekundy = Math.round((Date.now() - start) / 1e3); return { R, O, dodaj };
 }
@@ -154,6 +155,9 @@ export async function zbierz({ sklepy, zestawy, feedy = [], poprzednie = null, t
 
 // Składa wynik: najtańsza oferta sklepu na produkt, odrzucenie cen podejrzanie niskich, historia najniższych cen.
 export function zloz(W, poprzednie, teraz) {
+  // kod EAN: gdy większość sklepów widzi ten sam kod jako inny produkt, poprawiam pojedynczą złą nazwę
+  const E = new Map; for (const { O } of W) for (const o of O) if (o.ean?.length > 10) { const m = E.get(o.ean) || E.set(o.ean, new Map).get(o.ean), k = o.z + '|' + o.t; m.set(k, (m.get(k) || new Set).add(o.s)); }
+  for (const { O } of W) for (const o of O) { const m = E.get(o.ean); if (!m || m.size < 2) continue; const [k, sk] = [...m].sort((a, b) => b[1].size - a[1].size)[0]; if (sk.size > 1 && k !== o.z + '|' + o.t) [o.z, o.t] = k.split('|'); }
   const naj = new Map; for (const { O } of W) for (const o of O) { const k = `${o.z}|${o.t}|${o.s}`; if (!naj.has(k) || naj.get(k).c > o.c) naj.set(k, o); }
   const G = new Map; for (const o of naj.values()) { const k = o.z + '|' + o.t; (G.get(k) || G.set(k, []).get(k)).push(o); }
   const o = {}, podejrzane = [], h = { ...(poprzednie?.h || {}) }, dzien = teraz.toISOString().slice(0, 10), uzyte = new Set;
