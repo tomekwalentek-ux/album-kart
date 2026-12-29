@@ -8,8 +8,8 @@ let D = null, pobrano = 0, proba = 0, trwa = null;
 const dobre = d => d?.v === 1 && d.o && d.s ? d : null;
 export function zPamieci(ls) { const x = ls.get('oferty'); if (dobre(x?.d)) { D = x.d; pobrano = x.t; } }
 // Zwraca true, gdy przyszły nowe ceny.
-export function wczytaj(ls, teraz = Date.now()) {
-  if (trwa) return trwa; if (D && teraz - pobrano < WAZNE || teraz - proba < 6e4) return Promise.resolve(false); proba = teraz;
+export function wczytaj(ls, wymus = false, teraz = Date.now()) {
+  if (trwa) return trwa; if (!wymus && (D && teraz - pobrano < WAZNE || teraz - proba < 6e4)) return Promise.resolve(false); proba = teraz;
   trwa = (async () => { try { const r = await fetch(ADRES, { cache: 'no-cache' }); if (!r.ok) return false; const d = dobre(await r.json()); if (!d) return false; const nowe = d.t !== D?.t; D = d; pobrano = Date.now(); ls.set('oferty', { t: pobrano, d }); return nowe; } catch { return false; } finally { trwa = null; } })();
   return trwa;
 }
@@ -25,6 +25,12 @@ export function okazje(ile = 6, prog = .12) {
   const O = []; if (!D) return O;
   for (const [id, T] of Object.entries(D.o)) for (const [t, L] of Object.entries(T)) { const d = L.filter(x => x[3] !== 2); if (d.length < 4 || d[0][3] !== 1) continue; const reszta = srodek(d.slice(1).map(x => x[1])), taniej = 1 - d[0][1] / reszta; if (taniej >= prog && taniej <= .5) O.push({ id, typ: t, sklep: D.s[d[0][0]]?.[0], cena: d[0][1], reszta, taniej, sklepow: d.length }); }
   return O.sort((a, b) => b.taniej - a.taniej).slice(0, ile);
+}
+// Najtańsza dostępna oferta z datą zebrania cen, do pilnowania spadków
+export function najtaniej(id, t) {
+  const x = (D?.o[id]?.[t] || []).find(x => x[3] === 1); if (!x) return null;
+  const k = okazje(1e3).find(o => o.id === id && o.typ === t);
+  return { c: x[1], zl: x[1], s: D.s[x[0]]?.[0] || x[0], okazja: k ? { reszta: k.reszta } : null, t: Date.parse(D.t) || 0 };
 }
 // Najniższa cena z ostatnich 30 dni, gdy historia ma co najmniej 7 dni
 export function min30(id, t, teraz = new Date()) { const g = new Date(teraz - 30 * 864e5).toISOString().slice(0, 10), h = (D?.h?.[id + '.' + t] || []).filter(x => x[0] >= g); return h.length >= 7 ? Math.min(...h.map(x => x[1])) : null; }

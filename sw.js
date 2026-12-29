@@ -1,10 +1,11 @@
 // Praca bez internetu: powłoka aplikacji i katalog w pamięci telefonu, obrazy kart w miarę oglądania.
-const WERSJA = '6d991f5b0d';
+importScripts('tlo.js');
+const WERSJA = 'ef3d234e06';
 // Duże pliki skanera (ok. 9,5 MB) mają osobną pamięć i osobny numer, żeby nowa wersja strony nie pobierała ich od nowa.
 const CZYTNIK = 'czytnik-d0b1248d57';
 const POWLOKA = 'powloka-' + WERSJA, OBRAZY = 'obrazy-1', LIMIT = 4000;
 const DUZE = ["skaner/ort.wasm.min.mjs", "skaner/ort-wasm-simd-threaded.mjs", "skaner/ort-wasm-simd-threaded.wasm.gz", "skaner/czytnik.onnx.gz", "skaner/wykrywacz.onnx.gz"];
-const PLIKI = ["./", "styl.css", "wyglad.js", "app.js", "folia.js", "magazyn.js", "ceny.js", "skaner.js", "sklepy.js", "katalog.js", "oferty.js", "partnerzy.js", "partnerzy.json", "karty.json", "slowniki.json", "manifest.webmanifest", "zasady.html", "prywatnosc.html", "ikony/ikona-192.png", "skaner/pracownik.js", "skaner/decyzja.js", "skaner/odcisk.wasm", "skaner/odciski.bin", "skaner/znaki.json", "czcionki/cabin-condensed-latin-600-normal.woff2", "czcionki/cabin-condensed-latin-700-normal.woff2", "czcionki/cabin-condensed-latin-ext-600-normal.woff2", "czcionki/cabin-condensed-latin-ext-700-normal.woff2", "czcionki/cabin-latin-400-normal.woff2", "czcionki/cabin-latin-600-normal.woff2", "czcionki/cabin-latin-ext-400-normal.woff2", "czcionki/cabin-latin-ext-600-normal.woff2"];
+const PLIKI = ["./", "styl.css", "wyglad.js", "app.js", "folia.js", "alerty.js", "tlo.js", "magazyn.js", "ceny.js", "skaner.js", "sklepy.js", "katalog.js", "oferty.js", "partnerzy.js", "partnerzy.json", "karty.json", "slowniki.json", "manifest.webmanifest", "zasady.html", "prywatnosc.html", "ikony/ikona-192.png", "ikony/znak-96.png", "skaner/pracownik.js", "skaner/decyzja.js", "skaner/odcisk.wasm", "skaner/odciski.bin", "skaner/znaki.json", "czcionki/cabin-condensed-latin-600-normal.woff2", "czcionki/cabin-condensed-latin-700-normal.woff2", "czcionki/cabin-condensed-latin-ext-600-normal.woff2", "czcionki/cabin-condensed-latin-ext-700-normal.woff2", "czcionki/cabin-latin-400-normal.woff2", "czcionki/cabin-latin-600-normal.woff2", "czcionki/cabin-latin-ext-400-normal.woff2", "czcionki/cabin-latin-ext-600-normal.woff2"];
 
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(POWLOKA);
@@ -45,5 +46,47 @@ self.addEventListener('fetch', e => {
     const r = await fetch(e.request);
     if (r.ok && (duzy || u.pathname.includes('/lib/'))) c.put(e.request, r.clone()).catch(() => { });
     return r;
+  })());
+});
+
+/* ---------- powiadomienia o cenach ---------- */
+// Telefon budzi ten plik najwyżej dwa razy na dobę. Lista życzeń nie opuszcza telefonu: pobieram ceny i porównuję je tutaj.
+const magazyn = () => new Promise((ok, no) => { const q = indexedDB.open('album-kart'); q.onupgradeneeded = () => q.transaction.abort(); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+const wynik = q => new Promise((ok, no) => { q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+async function sprawdzCeny() {
+  let b; try { b = await magazyn(); } catch { return []; }
+  try {
+    const t0 = b.transaction(['zyczenia', 'karty', 'ceny']), [ids, dane, karty, stareId, stare] = await Promise.all([wynik(t0.objectStore('zyczenia').getAllKeys()), wynik(t0.objectStore('zyczenia').getAll()), wynik(t0.objectStore('karty').getAll()), wynik(t0.objectStore('ceny').getAllKeys()), wynik(t0.objectStore('ceny').getAll())]);
+    const mam = new Set(karty.filter(r => r.status !== 'sprzedana').map(r => r.karta)), L = dane.map((w, i) => ({ ...w, id: ids[i] })).filter(w => !mam.has(w.karta)), K = L.filter(w => !Alerty.zKlucza(w.karta) && w.cm).slice(0, 60), C = new Map();
+    if (!L.length) return [];
+    let kurs = null;
+    await Promise.all([K.length < L.length && Oferty.wczytaj({ get() { }, set() { } }, true), K.length && Ceny.kursEuro().then(k => { kurs = k; })]);
+    const st = new Map(stareId.map((id, i) => [id, stare[i]])), kolej = [...K];
+    await Promise.all(Array.from({ length: 4 }, async () => { for (let w; w = kolej.shift();) try { C.set(w.karta, Ceny.zHistoria(await Ceny.pobierz(w.karta), st.get(w.karta))); } catch { } }));
+    const Z = Alerty.przejrzyj(L, { produkt: Oferty.najtaniej, karta: w => { const p = C.get(w.karta), c = p && Ceny.rynek(p, w.cm); return c && kurs ? { c: c.eur, zl: c.eur * kurs.k, t: p.t } : null; } });
+    const t = b.transaction(['zyczenia', 'ceny'], 'readwrite'), s = t.objectStore('zyczenia'), gotowe = new Promise((ok, no) => { t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error); });
+    for (const [id, c] of C) t.objectStore('ceny').put(c, id);
+    for (const { id, zmiana } of Z) { const q = s.get(id); q.onsuccess = () => { if (q.result) s.put({ ...q.result, ...zmiana }, id); }; }
+    await gotowe;
+    if (typeof BroadcastChannel === 'function') { const k = new BroadcastChannel('album-kart'); k.postMessage('ceny'); k.postMessage('zyczenia'); k.close(); }
+    await (await caches.open('ustawienia')).put('tlo', new Response(JSON.stringify({ t: Date.now(), ile: L.length })));
+    const N = Z.filter(x => x.zmiana.alarm), nowe = N.length + L.filter(w => w.alarm?.nowy && !N.some(x => x.id === w.id)).length;
+    if (nowe) await self.navigator.setAppBadge?.(nowe).catch(() => { });
+    return N.map(x => ({ id: x.id, ...Alerty.powiadomienie(x.w, x.zmiana.alarm) }));
+  } finally { b.close(); }
+}
+const pokaz = (tytul, tresc, id) => self.registration.showNotification(tytul, { body: tresc, icon: 'ikony/ikona-192.png', badge: 'ikony/znak-96.png', lang: 'pl', tag: 'cena-' + id, data: { id } });
+async function wTle() {
+  const N = await sprawdzCeny();
+  if (N.length > 3) return pokaz(`Potaniało z Twojej listy: ${N.length}`, N.slice(0, 4).map(x => x.tytul).join('\n'), '');
+  for (const x of N) await pokaz(x.tytul, x.tresc, x.id);
+}
+self.addEventListener('periodicsync', e => { if (e.tag === 'ceny') e.waitUntil(wTle()); });
+self.addEventListener('notificationclick', e => {
+  const id = e.notification.data?.id || ''; e.notification.close();
+  e.waitUntil((async () => {
+    const o = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).find(c => new URL(c.url).pathname.startsWith(new URL(self.registration.scope).pathname));
+    if (o) { o.postMessage({ cena: id }); return o.focus(); }
+    return self.clients.openWindow('./#cena=' + encodeURIComponent(id));
   })());
 });

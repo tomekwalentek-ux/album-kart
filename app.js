@@ -5,6 +5,7 @@ import * as Sklepy from './sklepy.js';
 import { zakoduj, odkoduj } from './katalog.js';
 import * as Partner from './partnerzy.js';
 import * as Oferty from './oferty.js';
+import * as Alerty from './alerty.js';
 import './folia.js';
 
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -109,7 +110,7 @@ async function odswiezCeny(ids,wymus){
   await Promise.all(Array.from({length:5},async()=>{while(P.dalej.length&&P.zle<6){const id=P.dalej.shift();
     try{const c=await Ceny.pobierz(id);paczka.push(['zapisz','ceny',id,Ceny.zHistoria(c,db.daj('ceny',id))]);P.ok++}catch{P.zle++}
     stanCen();if(paczka.length>=20||Date.now()-ost>1500)await zapisz()}}));
-  await zapisz();pobieram=null;stanCen();zapiszDzien();if(P.zle)toast('Części cen nie udało się pobrać. Spróbuję później.')}
+  await zapisz();pobieram=null;stanCen();zapiszDzien();pilnujCen();if(P.zle)toast('Części cen nie udało się pobrać. Spróbuję później.')}
 const mojeKarty=()=>[...mamTeraz().map(r=>r.karta),...zycz.map(z=>z.karta)].filter(id=>id&&poKluczu.has(id)&&slo.zestawy[kat[poKluczu.get(id)][0]].sid);
 function dataCen(){let u='';for(const r of album){const c=r.karta&&db.daj('ceny',r.karta);if(c?.u>u)u=c.u}return u}
 function stanCen(){const e=$('w-stan');if(e)e.textContent=pobieram?`Pobieram ceny: ${pobieram.ok} z ${pobieram.wsz.size}…`:opisCen()}
@@ -152,13 +153,13 @@ function naglowekK(M){const z=$('kf-zestaw').value;let idx,t,p='';
   else if(fx.il>=0){idx=kat.flatMap((c,i)=>c[7]===fx.il?[i]:[]);t=slo.ilustratorzy[fx.il];p='Ilustrator'}
   else return'';
   const ma=idx.filter(i=>M.has(klucz(i))).length,R=new Map;for(const i of idx){const k=kat[i][4]||'Bez oznaczenia',v=R.get(k)||[0,0];v[1]++;if(M.has(klucz(i)))v[0]++;R.set(k,v)}
-  const w=$('kf-mam').value;return okladkaH(zKat(ladne(idx,5)),`<div class="kt"><div><h2>${esc(t)}</h2><p>${esc(p)}</p></div><button type="button" class="x" data-reset>Zamknij</button></div><p class="num"><b>${ma} z ${ile(idx.length,'karty','kart','kart')}</b>, ${esc(proc(ma,idx.length))}%</p>${pasek(ma,idx.length)}`,'nis')+`<div class="zhead">${z!==''?gdzieKupic(+z):''}<ul class="rz">${[...R].sort((a,b)=>b[1][1]-a[1][1]).map(([k,v])=>`<li>${esc(k)} <b>${v[0]}/${v[1]}</b></li>`).join('')}</ul><div class="seg" style="background:var(--bg)">${[['','Wszystkie'],['nie','Brakuje'],['tak','Mam']].map(([v,l])=>`<button type="button" data-mam="${v}" aria-pressed="${w===v}">${l}</button>`).join('')}</div></div>`}
+  const w=$('kf-mam').value;return okladkaH(zKat(ladne(idx,5)),`<div class="kt"><div><h2>${esc(t)}</h2><p>${esc(p)}</p></div><button type="button" class="x" data-reset>Zamknij</button></div><div class="kt"><p class="num"><b>${ma} z ${ile(idx.length,'karty','kart','kart')}</b>, ${esc(proc(ma,idx.length))}%</p>${z!==''&&kup1(+z)?`<button type="button" class="x num" data-kupz="${z}" data-skad="postep">${odZ(+z)?'Booster'+odZ(+z):'Ceny boosterów'}</button>`:''}</div>${pasek(ma,idx.length)}`,'nis')+`<div class="zhead"><ul class="rz">${[...R].sort((a,b)=>b[1][1]-a[1][1]).map(([k,v])=>`<li>${esc(k)} <b>${v[0]}/${v[1]}</b></li>`).join('')}</ul><div class="seg" style="background:var(--bg)">${[['','Wszystkie'],['nie','Brakuje'],['tak','Mam']].map(([v,l])=>`<button type="button" data-mam="${v}" aria-pressed="${w===v}">${l}</button>`).join('')}</div></div>`}
 // serie dodatkowe (zestawy z restauracji i promocji) idą na koniec katalogu
 const dodatkowa=s=>/McDonald|POP|Trainer kit|Miscellaneous/i.test(s);
 function rysujKatalog(){
   if(!kat){if(katErr)$('k-info').textContent=katErr;return}
   const{M,z}=moje(),q=$('q').value.trim(),start0=!q&&!fx.dex&&fx.il<0&&!['zestaw','rzadkosc','typ','mam','sort'].some(x=>$('kf-'+x).value);
-  $('k-head').innerHTML=naglowekK(M);$('k-more').hidden=true;
+  $('k-head').innerHTML=naglowekK(M);$('k-more').hidden=true;{const g=$('kf-zestaw').value!==''?gdzieKupic(+$('kf-zestaw').value):'';$('k-kup').innerHTML=g&&`<div class="zhead">${g}</div>`}
   if(start0){$('k-info').innerHTML=`<b>${slo.zestawy.length} zestawów</b>${z.size?`, masz karty z ${z.size}`:''}`;$('k-out').innerHTML='';
     if(!$('k-sets')._z||$('k-sets')._z!==zestSig(z)){const g=new Map;slo.zestawy.map((x,i)=>i).sort((a,b)=>slo.zestawy[b].d.localeCompare(slo.zestawy[a].d)).forEach(i=>{const s=slo.zestawy[i].serie;g.has(s)?g.get(s).push(i):g.set(s,[i])});let n=0;const ot=new Set([...document.querySelectorAll('.ser[open]')].map(d=>d.dataset.s));
       $('k-sets').innerHTML=[...g].sort((a,b)=>dodatkowa(a[0])-dodatkowa(b[0])).map(([s,a])=>`<details class="ser" data-s="${esc(s)}" ${ot.size?ot.has(s)?'open':'':n++<2||a.some(i=>z.has(i))?'open':''}><summary>${esc(s)}<small>${ile(a.length,'zestaw','zestawy','zestawów')}</small></summary><ul class="zk">${a.map(i=>zestaw(i,z.get(i)||0,M)).join('')}</ul></details>`).join('');$('k-sets')._z=zestSig(z)}return}
@@ -171,7 +172,7 @@ function resetK(){fx={dex:0,il:-1};$('q').value='';$('k-filters').querySelectorA
 function pokazK(f){resetK();Object.assign(fx,f);if(f.z!==undefined)$('kf-zestaw').value=f.z;for(const d of['kd','dlg','kup'])if($(d).open)$(d).close();tab==='katalog'?rysuj():idz('katalog');scrollTo(0,0)}
 
 /* ---------- album ---------- */
-let db=null,album=[],zycz=[],segr=[],sf='',zazn=null,stanA='czeka',widok=ls.get('widok')||'kieszenie',tab='start';
+let db=null,album=[],zycz=[],obs=[],segr=[],sf='',zazn=null,stanA='czeka',widok=ls.get('widok')||'kieszenie',tab='start';
 const WID=['start','album','katalog','zyczenia','statystyki','pokedex','sklep','gosc'];const maZycz=k=>zycz.some(z=>z.karta===k);const nazwaS=id=>segr.find(x=>x.id===id)?.nazwa||'';
 const hA=r=>{const i=poKluczu.get(r.karta),[a,b]=String(r.numer||'').split('/');return{n:slowa(r.nazwa),a:i!==undefined&&H[i]?H[i].a:' ',s:slowa([r.zestaw,r.miejsce,r.notatki,r.firma].join(' '))+(i!==undefined&&H[i]?H[i].s:''),no:nr(a),t:b?Number(b):0}};
 function szukajAlbum(){const tk=zapytanie($('q').value),v=i=>$('af-'+i).value,od=lb(v('od')),dd=lb(v('do'));
@@ -219,18 +220,20 @@ function rysujStart(){const O=$('start');if(O.children.length!==2)O.innerHTML='<
   const zs=kat?(z.size?[...z.keys()].sort((a,b)=>z.get(b)/ilZ[b]-z.get(a)/ilZ[a]):slo.zestawy.map((s,i)=>i).filter(i=>!dodatkowa(slo.zestawy[i].serie)).sort((a,b)=>slo.zestawy[b].d.localeCompare(slo.zestawy[a].d))).slice(0,6):[];
   const dod=[...mm].sort((a,b)=>String(b.dodano).localeCompare(String(a.dodano))).slice(0,15),dx=kat?mojeDex().size:0,sp=album.filter(r=>r.status==='sprzedam'||r.status==='wystawiona').length;
   const top=mm.map(r=>[r,wartosc(r)?.zl||0]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,12).map(x=>x[0]),bez=mm.filter(r=>!wartosc(r)).length,ok=kat?Oferty.okazje():[],odB=kat&&Math.min(...slo.zestawy.map(z=>Oferty.od(z.id,'booster')||1e9));noweOferty();
+  const noweAl=potaniale().filter(w=>w.alarm.nowy),nZ=zycz.length+obs.length;
   if(mm.length)okladkaStart(O.firstElementChild,mm);else if(stanA!=='czeka')okladkaPusta(O.firstElementChild);
   o.innerHTML=brakA()+(stanA==='jest'&&!album.length?'<p class="mut" style="margin:14px 0 0">Masz kopię albumu? Wczytasz ją w menu Więcej.</p>':'')
     +(mm.length?`<p class="mut stanc"><span id="w-stan" role="status">${pobieram?`Pobieram ceny: ${pobieram.ok} z ${pobieram.wsz.size}…`:opisCen().replace(/\.?$/,'.')}</span>${bez&&!pobieram?` Bez ceny: ${ile(bez,'karta','karty','kart')}.`:''}</p>`:'')
+    +(noweAl.length?`<div class="h"><h2>Potaniało z Twojej listy</h2></div><ul class="ok">${noweAl.slice(0,3).map(wierszAl).join('')}</ul>`:'')
     +(top.length>2?`<div class="h"><h2>Najcenniejsze</h2><button type="button" class="wiec" data-naj>Cała lista</button></div><div class="reel">${top.map(kieszen).join('')}</div>`:'')
     +(dod.length?`<div class="h"><h2>Ostatnio dodane</h2><button type="button" class="wiec" data-tab="album">Cały album</button></div>${mies?`<p class="mut" style="margin:-4px 0 8px">W tym miesiącu ${ile(mies,'nowa karta','nowe karty','nowych kart')}</p>`:''}<div class="reel">${dod.map(kieszen).join('')}</div>`:'')
     +`<div class="h"><h2>${z.size?'Twoje zestawy':'Najnowsze zestawy'}</h2><button type="button" class="wiec" data-tab="katalog">Wszystkie</button></div>`+(kat?`<ul class="zk">${zs.map(i=>zestaw(i,z.get(i)||0)).join('')}</ul>`:`<p>${katErr||'Wczytuję katalog…'}</p>`)
-    +znajomiHtml()+`<div class="h"><h2>Przeglądaj</h2></div><div class="tiles prz"><button type="button" class="cal" data-tab="sklep"><b>Zakupy</b><small>${odB<1e9?`Booster od ${zl(odB)}${ok.length?`, ${ile(ok.length,'okazja','okazje','okazji')} do ${Math.round(ok[0].taniej*100)}% taniej`:''}`:'Boostery, boxy i koszulki'}</small></button><button type="button" data-tab="statystyki"><b>Statystyki</b><small>${ile(mm.length,'sztuka','sztuki','sztuk')} w albumie</small></button><button type="button" data-tab="pokedex"><b>Pokédex</b><small>${dx} z 1025 Pokémonów</small></button><button type="button" data-tab="album"><b>Segregatory</b><small>${segr.length?ile(segr.length,'segregator','segregatory','segregatorów'):'załóż pierwszy'}</small></button><button type="button" data-sprz><b>Do sprzedania</b><small>${ile(sp,'karta','karty','kart')}</small></button><button type="button" class="cal" data-wyglad><b>Dopasuj wygląd</b><small>Kolor okładki, wielkość kart, nazwa albumu</small><span class="kropki" aria-hidden="true">${Object.keys(Wyglad.OKLADKI).map(k=>`<i data-okladka="${k}"></i>`).join('')}</span></button></div>`;
+    +znajomiHtml()+`<div class="h"><h2>Przeglądaj</h2></div><div class="tiles prz"><button type="button" data-tab="sklep"><b>Zakupy</b><small>${odB<1e9?`Booster od ${zl(odB)}${ok.length?`, ${ile(ok.length,'okazja','okazje','okazji')} do ${Math.round(ok[0].taniej*100)}% taniej`:''}`:'Boostery, boxy i koszulki'}</small></button><button type="button" data-tab="zyczenia"><b>Lista życzeń</b><small>${nZ?`${ile(nZ,'rzecz','rzeczy','rzeczy')}, pilnuję ich cen`:'Dam znać, gdy coś potanieje'}</small></button><button type="button" data-tab="statystyki"><b>Statystyki</b><small>${ile(mm.length,'sztuka','sztuki','sztuk')} w albumie</small></button><button type="button" data-tab="pokedex"><b>Pokédex</b><small>${dx} z 1025 Pokémonów</small></button><button type="button" data-tab="album"><b>Segregatory</b><small>${segr.length?ile(segr.length,'segregator','segregatory','segregatorów'):'załóż pierwszy'}</small></button><button type="button" data-sprz><b>Do sprzedania</b><small>${ile(sp,'karta','karty','kart')}</small></button><button type="button" class="cal" data-wyglad><b>Dopasuj wygląd</b><small>Kolor okładki, wielkość kart, nazwa albumu</small><span class="kropki" aria-hidden="true">${Object.keys(Wyglad.OKLADKI).map(k=>`<i data-okladka="${k}"></i>`).join('')}</span></button></div>`;
   o.querySelectorAll('.reel').forEach((e,i)=>e.scrollLeft=x[i]||0)}
 const cenaZ=z=>{const c=cenaKarty(z.karta,z.cm);if(!c||!kurs)return'';const w=naZl(c.eur);return`<small class="cena num">teraz ${zl(w)}${z.maks&&w<=z.maks?', <b style="display:inline;font-size:14px;color:var(--ink)">w Twoim limicie</b>':''}</small>`};
-function rysujZyczenia(){const o=$('zyczenia');if(o.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
+function rysujZyczenia(){const o=$('zyczenia');if(o.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;if(potaniale().length)przeczytane();
   const M=mam(),tk=zapytanie($('q').value),w=zycz.filter(z=>!tk.length||pkt(hA(z),tk)),s=zycz.reduce((a,z)=>a+(M.has(z.karta)?0:z.maks||0),0);
-  o.innerHTML=brakA()+`<div class="h"><h2>Lista życzeń</h2></div>`+(zycz.length?`<p style="margin:0 0 10px"><b>${ile(w.length,'karta','karty','kart')}</b>${s?`, budżet na brakujące ${zl(s)}`:''}</p><ul class="list">${w.map(z=>`<li class="row wish"><span class="chip" style="--c:${kolor(z)}">${esc(z.nr)}${obraz(zAlbumu(z))}</span><button type="button" class="txt" data-k="${esc(z.karta)}"><b>${esc(z.nazwa)}</b><small>${esc([z.numer,z.zestaw,z.rok].filter(Boolean).join(', '))}</small><small>${M.has(z.karta)?'<b style="font-size:14px;color:var(--ink)">już masz tę kartę</b>':esc(z.rzadkosc||'')}</small>${cenaZ(z)}</button><span class="acts"><label>Zapłacę do<input inputmode="decimal" data-mx="${esc(z.id)}" value="${z.maks==null?'':String(z.maks).replace('.',',')}" placeholder="zł" aria-label="Maksymalna cena: ${esc(z.nazwa)}"></label>${z.cm?`<a href="https://www.cardmarket.com/en/Pokemon/Products?idProduct=${Number(z.cm)}" target="_blank" rel="noopener">Cardmarket</a>`:''}<button type="button" class="hot" data-kup="${esc(z.karta)}">Mam ją</button><button type="button" data-zu="${esc(z.id)}">Usuń</button></span></li>`).join('')}</ul>`:stanA==='jest'?'<div class="note"><p>Naciśnij serce przy karcie w katalogu, a trafi tutaj. Możesz wpisać, ile najwyżej za nią zapłacisz.</p><button type="button" class="hot" data-tab="katalog">Otwórz katalog</button></div>':'')}
+  o.innerHTML=brakA()+naglZak()+(stanA==='jest'?panelPow():'')+(obs.length?`<div class="h"><h2>Boostery i boxy</h2></div><ul class="list">${obs.map(wierszP).join('')}</ul>`:'')+(zycz.length&&obs.length?'<div class="h"><h2>Karty</h2></div>':'')+(zycz.length?`<p style="margin:0 0 10px"><b>${ile(w.length,'karta','karty','kart')}</b>${s?`, budżet na brakujące ${zl(s)}`:''}</p><ul class="list">${w.map(z=>`<li class="row wish"><span class="chip" style="--c:${kolor(z)}">${esc(z.nr)}${obraz(zAlbumu(z))}</span><button type="button" class="txt" data-k="${esc(z.karta)}"><b>${esc(z.nazwa)}</b><small>${esc([z.numer,z.zestaw,z.rok].filter(Boolean).join(', '))}</small><small>${M.has(z.karta)?'<b style="font-size:14px;color:var(--ink)">już masz tę kartę</b>':esc(z.rzadkosc||'')}</small>${cenaZ(z)}${z.alarm&&!M.has(z.karta)?`<small class="tan">${esc(Alerty.opis(z))}</small>`:''}</button><span class="acts"><label>Zapłacę do<input inputmode="decimal" data-mx="${esc(z.id)}" value="${z.maks==null?'':String(z.maks).replace('.',',')}" placeholder="zł" aria-label="Maksymalna cena: ${esc(z.nazwa)}"></label>${z.cm?`<a href="https://www.cardmarket.com/en/Pokemon/Products?idProduct=${Number(z.cm)}" target="_blank" rel="noopener">Cardmarket</a>`:''}<button type="button" class="hot" data-kup="${esc(z.karta)}">Mam ją</button><button type="button" data-zu="${esc(z.id)}">Usuń</button></span></li>`).join('')}</ul>`:stanA==='jest'&&!obs.length?'<div class="note"><p>Naciśnij serce przy karcie w katalogu albo „Obserwuj cenę” przy boosterze. Trafią tutaj, a ja dam znać, gdy potanieją.</p><div class="sk-acts"><button type="button" class="main" data-tab="katalog">Otwórz katalog</button><button type="button" class="main" data-tab="sklep">Boostery i boxy</button></div></div>':'')}
 const mojeDex=()=>{const m=new Map;for(const[k,n]of mam()){const i=poKluczu.get(k);if(i!==undefined)for(const d of kat[i][9]||[])m.set(d,(m.get(d)||0)+n)}return m};
 function rysujDex(){const o=$('pokedex');if(!kat){o.innerHTML='<p>Wczytuję katalog…</p>';return}const D=mojeDex(),q=slowa($('q').value).trim(),N=slo.pokedex,typ=rysujDex.t??=(()=>{const t=[];for(const c of kat)for(const d of c[9]||[])t[d]??=c[6];return t})();
   const kom=d=>`<button type="button" class="pk ${D.has(d)?'on':''}" style="--c:${KOL[typ[d]]||KOL.Colorless}" data-d="${d}"><span>${esc(N[d-1])}</span><small>nr ${d}${D.has(d)?', masz '+D.get(d):''}</small></button>`;
@@ -274,7 +277,7 @@ function powieksz(){const k=karta(kdI),u=adresObrazu(k,true);if(!u)return;$('pow
 async function zyczenie(k){if(!db)return toast('Lista życzeń nie działa, gdy przeglądarka blokuje zapis.');
   const id=k.karta;
   try{if(maZycz(id)){await db.usun('zyczenia',zycz.find(z=>z.karta===id).id);toast(k.nazwa+': usunięto z listy życzeń')}
-    else{const{karta:a,nazwa,numer,nr,zestaw,zestawId,rok,rzadkosc,typ}=k;await db.zapisz('zyczenia',id,{karta:a,nazwa,numer,nr,zestaw,zestawId,rok,rzadkosc,typ,cm:k.warianty?.find(v=>v[1])?.[1]||0,maks:null,dodano:new Date().toISOString()});toast(k.nazwa+': na liście życzeń');if(k.sid)odswiezCeny([id])}}
+    else{const{karta:a,nazwa,numer,nr,zestaw,zestawId,rok,rzadkosc,typ}=k;await db.zapisz('zyczenia',id,{karta:a,nazwa,numer,nr,zestaw,zestawId,rok,rzadkosc,typ,cm:k.warianty?.find(v=>v[1])?.[1]||0,maks:null,dodano:new Date().toISOString()});toast(k.nazwa+': na liście życzeń. Dam znać, gdy potanieje.');if(k.sid)odswiezCeny([id]);pilnujCen()}}
   catch(e){toast(opisBledu(e))}}
 let sgId=null;
 function oknoS(id){sgId=id;$('sg-t').textContent=id?'Zmień nazwę':'Nowy segregator';$('sg-n').value=id?nazwaS(id):'';$('sg-e').hidden=true;$('sgd').showModal();$('sg-n').focus()}
@@ -283,15 +286,17 @@ async function zapiszS(e){e.preventDefault();const n=$('sg-n').value.trim(),b=(t
 async function przenies(){const pole=$('z-co').value,v=$('z-sel').value,L=[...zazn];
   try{await db.wsad(L.map(x=>['zmien','karty',x,{[pole]:v}]));toast(`${ile(L.length,'karta','karty','kart')}: ${pole==='segregator'?v?nazwaS(v):'bez segregatora':pole==='stan'?'stan '+v:'język '+JEZ[v]}`);zazn=null;rysuj()}
   catch(e){toast(opisBledu(e))}}
-function rysuj(){document.body.dataset.tab=tab;for(const t of WID)$(t).hidden=t!==tab;document.querySelectorAll('.dock [data-tab]').forEach(b=>b.dataset.tab===tab||b.dataset.tab==='start'&&['statystyki','pokedex','sklep','gosc'].includes(tab)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  liczby();({start:rysujStart,album:rysujAlbum,katalog:rysujKatalog,zyczenia:rysujZyczenia,statystyki:rysujStat,pokedex:rysujDex,sklep:rysujSklep,gosc:rysujGosc})[tab]()}
+function rysuj(){document.body.dataset.tab=tab;for(const t of WID)$(t).hidden=t!==tab;document.querySelectorAll('.dock [data-tab]').forEach(b=>b.dataset.tab===tab||b.dataset.tab==='sklep'&&tab==='zyczenia'||b.dataset.tab==='start'&&['statystyki','pokedex','gosc'].includes(tab)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  liczby();znakZ();({start:rysujStart,album:rysujAlbum,katalog:rysujKatalog,zyczenia:rysujZyczenia,statystyki:rysujStat,pokedex:rysujDex,sklep:rysujSklep,gosc:rysujGosc})[tab]()}
 function idz(t){if(t!==tab){if(tab==='pokedex')reg=-1;tab=t;ileK=40;zazn=null;try{location.hash=t}catch{}scrollTo(0,0)}rysuj()}
 // jeden słuchacz dla wszystkich przycisków z atrybutem data-
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!b.closest('main,.dock,.find,#kd'))return;if(b.id==='kd-ob')return powieksz();const d=b.dataset,h=k=>k in d;
   if(h('scan'))return otworzSkaner();
   if(h('wyglad'))return otworzWyglad();
   if(h('wyslij'))return otworzWys();
-  if(h('kupz')){const p=kup1(+d.kupz);return p&&otworzKup({zestaw:+d.kupz,typ:typyKup(p).includes(d.typ)?d.typ:p.typy[0]})}
+  if(h('kupz')){const p=kup1(+d.kupz);return p&&otworzKup({zestaw:+d.kupz,typ:typyKup(p).includes(d.typ)?d.typ:p.typy[0],skad:d.skad})}
+  if(h('al'))return otworzAl(d.al);
+  if(h('pow'))return d.pow==='nie'?wylaczPow():wlaczPow();
   if(h('gt')){gkTyp=d.gt;const e=b.closest('.gk'),x=e?.querySelector('.gtyp')?.scrollLeft||0;if(e){const o=document.createElement('div');o.innerHTML=gdzieKupic(+d.gz);const n=o.firstElementChild;e.replaceWith(n);n.querySelector('.gtyp').scrollLeft=x;n.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})}return}
   if(h('akc'))return otworzKup({akc:d.akc});
   if(h('gf')){goscF=d.gf;ileG=90;return rysujGosc()}
@@ -322,10 +327,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(h('id')){if(zazn&&tab==='album'&&b.closest('#a-out')){zazn.has(d.id)?zazn.delete(d.id):zazn.add(d.id);return rysujAlbum()}const r=album.find(x=>x.id===d.id),i=kat&&r&&r.status!=='sprzedana'?poKluczu.get(r.karta):undefined;
     // dotknięcie karty pokazuje jej stronę, a „Edytuj” na niej otwiera dane egzemplarza
     if(!$('kd').open&&i!==undefined&&b.matches('.pocket,.fk,.txt'))return pokazKarte(i);if($('kd').open)$('kd').close();return edytuj(d.id)}});
-$('zyczenia').addEventListener('change',async e=>{const id=e.target.dataset?.mx;if(!id)return;const n=lb(e.target.value);if(Number.isNaN(n))return toast('Wpisz kwotę cyframi, np. 12,50.');try{await db.zmien('zyczenia',id,{maks:n});toast('Zapisano')}catch(x){toast(opisBledu(x))}});
+$('zyczenia').addEventListener('change',async e=>{const id=e.target.dataset?.mx;if(!id)return;const n=lb(e.target.value);if(Number.isNaN(n))return toast('Wpisz kwotę cyframi, np. 12,50.');try{await limit(id,n);toast('Zapisano')}catch(x){toast(opisBledu(x))}});
 $('pow').addEventListener('click',()=>$('pow').close());$('kd-x').addEventListener('click',()=>$('kd').close());$('kd-add').addEventListener('click',()=>{$('kd').close();otworz(karta(kdI))});
 $('kd-h').addEventListener('click',async()=>{await zyczenie(karta(kdI));$('kd-h').textContent=maZycz(karta(kdI).karta)?'Usuń z życzeń':'Do listy życzeń'});
-$('kup-x').addEventListener('click',()=>$('kup').close());$('kup-b').addEventListener('click',e=>{const b=e.target.closest('[data-kt]');if(b){zak.typ=b.dataset.kt;rysujKup()}});$('kup-b').addEventListener('change',e=>{if(e.target.id!=='kup-azja')return;ls.set('azja',!e.target.checked);rysujKup();$('kup-azja').focus()});
+$('kup-x').addEventListener('click',()=>$('kup').close());$('kup-b').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.kt){zak.typ=b.dataset.kt;rysujKup()}else if('ob'in b.dataset)obserwuj();else if('pow'in b.dataset)wlaczPow()});$('kup-b').addEventListener('change',async e=>{if(e.target.dataset.mx){const n=lb(e.target.value);if(Number.isNaN(n))return toast('Wpisz kwotę cyframi, np. 12,50.');try{await limit(e.target.dataset.mx,n);toast('Zapisano')}catch(x){toast(opisBledu(x))}return}if(e.target.id!=='kup-azja')return;ls.set('azja',!e.target.checked);rysujKup();$('kup-azja').focus()});
 $('wy-x').addEventListener('click',()=>$('wys').close());$('wy-b').addEventListener('input',rysujWys);for(const[b,j]of[['wy-ok','wyslij'],['wy-kop','kopiuj'],['wy-pod','podglad']])$(b).addEventListener('click',()=>wyslijKat(j));
 $('sg-x').addEventListener('click',()=>$('sgd').close());$('sg-f').addEventListener('submit',zapiszS);
 $('a-zazn').addEventListener('click',()=>{zazn=zazn?null:new Set;if(zazn&&widok==='lista'){widok='kieszenie'}rysujAlbum()});$('z-nie').addEventListener('click',()=>{zazn=null;rysujAlbum()});$('z-ok').addEventListener('click',przenies);$('z-co').addEventListener('change',()=>rysujAlbum());$('z-wsz').addEventListener('click',()=>{const w=szukajAlbum().map(r=>r.id);zazn=zazn.size>=w.length?new Set:new Set(w);rysujAlbum()});
@@ -340,6 +345,7 @@ function otworzWyglad(){wg=Wyglad.wczytaj();$('wg-nazwa').value=wg.nazwa;rysujWy
 const zapiszWyglad=()=>{Wyglad.zapisz(wg);rysuj()};
 $('wyg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='wg-x'||b.id==='wg-ok')return $('wyg').close();if(!b.dataset.wg)return;const[n,v]=b.dataset.wg.split(':');wg[n]=v;zapiszWyglad();rysujWyglad();$('wyg').querySelector(`[data-wg="${n}:${v}"]`)?.focus({preventScroll:true})});
 $('wg-folia').addEventListener('change',e=>{wg.folia=e.target.checked;zapiszWyglad()});$('wg-nazwa').addEventListener('input',e=>{wg.nazwa=e.target.value.trim().slice(0,30);zapiszWyglad()});
+$('m-pow').addEventListener('click',()=>{$('menu').close();idz('zyczenia')});
 $('m-wyg').addEventListener('click',()=>{$('menu').close();otworzWyglad()});
 
 /* ---------- zakupy ---------- */
@@ -360,25 +366,69 @@ function rysujKup(){const a=zak.akc&&Sklepy.AKCESORIA[zak.akc],p=a?null:kup1(zak
   if(a){$('kup-t').textContent=a[0];$('kup-s').textContent=a[1];L=Sklepy.sklepy(a[2])}
   else{const T=Sklepy.PRODUKTY[zak.typ];$('kup-t').textContent=p.nazwa;$('kup-s').textContent=O.length?`Ceny z ${ile(Oferty.ileSklepow(),'sklepu','sklepów','sklepów')}, ${kiedyC()}, bez dostawy`:p.stary?'Zestaw wycofany ze sprzedaży':'Wybierz produkt i sklep';L=Sklepy.sklepy(Sklepy.szukajZestawu(p.nazwa,zak.typ),p.stary?0:T[2],ls.get('azja')!==true)}
   $('kup-b').innerHTML=(T0.length>1?`<div class="seg">${T0.map(t=>`<button type="button" data-kt="${t}" aria-pressed="${t===zak.typ}">${Sklepy.PRODUKTY[t][0]}</button>`).join('')}</div>`:'')
+    +(O.length?pasekObs(p):'')
     +(p?.stary?'<p class="hint">Stare boostery bywają podrabiane albo ważone, żeby wybrać te bez rzadkich kart. Kupuj tylko od sprzedawców z dobrą historią.</p>':'')
-    +(O.length?`${opisR(O)}<ul class="of">${O.map(o=>wierszO(o,zak.typ,p.id+'-'+zak.typ+'-okno')).join('')}</ul><h3 style="margin:8px 0 -4px">Szukaj też w</h3>`:'')
+    +(O.length?`${opisR(O)}<ul class="of">${O.map(o=>wierszO(o,zak.typ,p.id+'-'+zak.typ+'-'+(zak.skad||'okno'))).join('')}</ul><h3 style="margin:8px 0 -4px">Szukaj też w</h3>`:'')
     +`<ul class="sklepy${O.length?' male':''}">${[...L,...(p?[['Cardmarket',Sklepy.cardmarket(p.nazwa,zak.typ),'ceny w Europie, dla porównania','por']]:[])].map(([n,u,o,k])=>{const l=Partner.link(u,(p?p.id+'-'+zak.typ:zak.akc)+'-szukaj');return`<li class="${k||''}"><a href="${esc(l.href)}" target="_blank" rel="${l.reklama?'sponsored noopener':'noopener'}"><b>${n}</b><small>${o}${l.reklama?REK:''}</small></a></li>`}).join('')}</ul>`
     +(p?`<label class="tak"><input type="checkbox" id="kup-azja"${ls.get('azja')===true?'':' checked'}><span>Pomiń wersje azjatyckie<small>Są zwykle najtańsze. Filtr działa tylko w Allegro.</small></span></label>`:'')
     +(O.length?`<details class="skad"><summary>Skąd są te ceny?</summary><p>Program czyta je z publicznych stron ${ile(Oferty.ileSklepow(),'polskiego sklepu','polskich sklepów','polskich sklepów')}, więc nie są to wszystkie sklepy w Polsce. Kolejność zależy tylko od ceny, od najniższej. Cena nie zawiera dostawy i mogła się zmienić, dlatego sprawdź ją w sklepie.</p></details>`:'')
     +'<p class="mut" style="margin:0">Allegro pokazuje najpierw oferty promowane, potem zwykłe. Obie listy są od najtańszej, więc sprawdź początek każdej.</p>'}
 function otworzKup(o){zak=o;noweOferty();rysujKup();if(!$('kup').open)$('kup').showModal();$('kup').scrollTop=0}
-async function noweOferty(){if(await Oferty.wczytaj(ls)){poZmianie();if($('kup').open)rysujKup();if($('kd').open)rysujKarte()}}
+async function noweOferty(wymus){if(await Oferty.wczytaj(ls,wymus)){pilnujCen();poZmianie();if($('kup').open)rysujKup();if($('kd').open)rysujKarte()}}
 const obrZ=i=>{const x=naKafelek(i),k=x!==undefined&&karta(x);return`<span class="chip" style="--c:${k?kolor(k):KOL.Colorless}">${esc(skrot(slo.zestawy[i]))}${k?obraz(k):''}</span>`};
 function rysujSklep(){const o=$('sklep');noweOferty();if(!kat){o.innerHTML='<p>Wczytuję katalog…</p>';return}
   const{z}=moje(),mm=mamTeraz(),n=mm.length,D=mm.filter(r=>(wartosc(r)?.zl||0)>=50).length,ile_=Sklepy.naAlbum(n),nz=(a,b)=>slo.zestawy[b].d.localeCompare(slo.zestawy[a].d);
   const w=(i,opis)=>{const id=kup1(i).id,c=[['booster','booster'],['box','box'],['etb','ETB']].map(([t,n])=>[n,Oferty.od(id,t)]).filter(x=>x[1]).slice(0,2);return`<li><button type="button" class="zest" data-kupz="${i}">${obrZ(i)}<span><b>${esc(slo.zestawy[i].n)}</b><small class="num">${c.length?c.map(([n,x])=>`${n} od ${zl(x)}`).join(', '):opis}</small></span><span class="kupb">Ceny</span></button></li>`};
   const ok=Oferty.okazje().map(x=>({...x,i:slo.zestawy.findIndex(z=>z.id===x.id)})).filter(x=>x.i>=0);
   const naz=new Set,tw=[...z.keys()].filter(i=>z.get(i)<ilZ[i]&&kup1(i)&&!kup1(i).stary).sort((a,b)=>z.get(b)-z.get(a)).filter(i=>{const n=kup1(i).nazwa;return!naz.has(n)&&naz.add(n)}).slice(0,6),no=slo.zestawy.map((x,i)=>i).filter(i=>{const p=kup1(i);if(!p||p.stary||p.nazwa!==slo.zestawy[i].n||naz.has(p.nazwa))return false;return true}).sort(nz).slice(0,6);
-  o.innerHTML=`<div class="h"><h2>Zakupy</h2>${wroc}</div>`
-    +(ok.length?`<div class="h"><h2>Okazje</h2><small class="mut">ceny ${kiedyC()}</small></div><ul class="ok">${ok.map(x=>`<li><button type="button" data-kupz="${x.i}" data-typ="${x.typ}"><span class="okob">${obrZ(x.i)}<span class="proc num">−${Math.round(x.taniej*100)}%</span></span><span><b>${esc(slo.zestawy[x.i].n)}, ${Oferty.TYPY[x.typ][0]}</b><small>${esc(x.sklep)}, w innych sklepach zwykle ${zl(x.reszta)}</small></span><strong class="num">${zl(x.cena)}</strong></button></li>`).join('')}</ul>`:'')
+  const al=potaniale();if(al.length)przeczytane();
+  o.innerHTML=naglZak()+(al.length?`<div class="h"><h2>Potaniało z Twojej listy</h2></div><ul class="ok">${al.slice(0,5).map(wierszAl).join('')}</ul>`:'')
+    +(ok.length?`<div class="h"><h2>Okazje</h2><small class="mut">ceny ${kiedyC()}</small></div><ul class="ok">${ok.map(x=>`<li><button type="button" data-kupz="${x.i}" data-typ="${x.typ}" data-skad="okazja"><span class="okob">${obrZ(x.i)}<span class="proc num">−${Math.round(x.taniej*100)}%</span></span><span><b>${esc(slo.zestawy[x.i].n)}, ${Oferty.TYPY[x.typ][0]}</b><small>${esc(x.sklep)}, w innych sklepach zwykle ${zl(x.reszta)}</small></span><strong class="num">${zl(x.cena)}</strong></button></li>`).join('')}</ul>`:'')
     +(tw.length?`<div class="h"><h2>Do Twoich zestawów</h2></div><ul class="zl">${tw.map(i=>w(i,`brakuje Ci ${ile(ilZ[i]-z.get(i),'karty','kart','kart')}`)).join('')}</ul>`:'')
     +`<div class="h"><h2>Najnowsze zestawy</h2></div><ul class="zl">${no.map(i=>w(i,new Date(slo.zestawy[i].d+'T12:00').toLocaleDateString('pl-PL',{month:'long',year:'numeric'}))).join('')}</ul>`
     +`<div class="h"><h2>Akcesoria</h2></div>${n?`<p style="margin:0 0 10px">Na ${ile(n,'kartę','karty','kart')} wystarczy ${ile_.koszulki} koszulek i ${ile(ile_.strony,'strona','strony','stron')} po 18 kart.${D?` Toploader przyda się do ${ile(D,'karty wartej','kart wartych','kart wartych')} ponad 50 zł.`:''}</p>`:''}<div class="tiles">${Object.entries(Sklepy.AKCESORIA).map(([k,a])=>`<button type="button" data-akc="${k}"><b>${a[0]}</b><small>${a[1]}</small></button>`).join('')}</div>`}
+
+/* ---------- pilnowanie cen i powiadomienia ---------- */
+const naglZak=()=>{const n=zycz.length+obs.length;return`<div class="h"><h2>Zakupy</h2></div><div class="seg caly">${[['sklep','Boostery i boxy'],['zyczenia','Lista życzeń'+(n?` (${n})`:'')]].map(([t,l])=>`<button type="button" data-tab="${t}" aria-pressed="${tab===t}">${l}</button>`).join('')}</div>`};
+const potaniale=()=>{const M=mam();return[...obs,...zycz].filter(w=>w.alarm&&!M.has(w.karta)).sort((a,b)=>b.alarm.d.localeCompare(a.alarm.d))};
+const zestP=w=>slo?slo.zestawy.findIndex(z=>z.id===w.zestawId):-1;
+const obrW=w=>{if(Alerty.zKlucza(w.karta)){const i=zestP(w);return kat&&i>=0?obrZ(i):'<span class="chip"></span>'}return`<span class="chip" style="--c:${kolor(w)}">${esc(w.nr)}${obraz(zAlbumu(w))}</span>`};
+const wierszAl=w=>{const a=w.alarm,p=Alerty.procent(a);return`<li><button type="button" data-al="${esc(w.id)}"><span class="okob">${obrW(w)}${p?`<span class="proc num">−${p}%</span>`:''}</span><span><b>${esc(Alerty.nazwa(w))}</b><small>${esc([a.s,Alerty.opis(w)].filter(Boolean).join(', '))}</small></span><strong class="num">${zl(a.zl)}</strong></button></li>`};
+const wierszP=w=>{const[id,t]=Alerty.zKlucza(w.karta),n=Oferty.najtaniej(id,t);return`<li class="row wish">${obrW(w)}<button type="button" class="txt" data-al="${esc(w.id)}"><b>${esc(Alerty.nazwa(w))}</b><small class="cena num">${n?`teraz ${zl(n.zl)}, ${esc(n.s)}`:'teraz niedostępny w sklepach z listy'}</small><small${w.alarm?' class="tan"':''}>${esc(w.alarm?Alerty.opis(w):'obserwujesz od '+dzien(w.dodano))}</small></button><span class="acts"><label>Zapłacę do<input inputmode="decimal" data-mx="${esc(w.id)}" value="${w.maks==null?'':String(w.maks).replace('.',',')}" placeholder="zł" aria-label="Maksymalna cena: ${esc(Alerty.nazwa(w))}"></label><button type="button" class="hot" data-al="${esc(w.id)}">Ceny</button><button type="button" data-zu="${esc(w.id)}">Usuń</button></span></li>`};
+function otworzAl(id){const w=[...obs,...zycz].find(x=>x.id===id);if(!w||!kat)return idz('zyczenia');const p=Alerty.zKlucza(w.karta);
+  if(p){const i=zestP(w);return i>=0&&kup1(i)?otworzKup({zestaw:i,typ:p[1],skad:'lista'}):idz('zyczenia')}const i=poKluczu.get(w.karta);if(i!==undefined)pokazKarte(i)}
+const cenaTeraz=w=>{const p=Alerty.zKlucza(w.karta);if(p)return Oferty.najtaniej(...p);const c=cenaKarty(w.karta,w.cm);return c&&kurs?{c:c.eur,zl:naZl(c.eur),t:db.daj('ceny',w.karta)?.t||0}:null};
+// Porównuje dzisiejsze ceny z zapamiętanymi i zaznacza na liście to, co potaniało
+// praca w tle mogła już widzieć nowsze ceny ze sklepów niż ta strona
+let dog=0;
+async function pilnujCen(){if(!db||!kat||stanA!=='jest')return;const n=Math.max(0,...obs.map(w=>w.spr||0));if(n>(Oferty.kiedy()?.getTime()||0)&&n!==dog){dog=n;noweOferty(true)}
+  const M=mam(),Z=Alerty.przejrzyj([...obs,...zycz].filter(w=>!M.has(w.karta)),{produkt:Oferty.najtaniej,karta:cenaTeraz});if(Z.length)try{await db.wsad(Z.map(x=>['zmien','zyczenia',x.id,x.zmiana]))}catch{}}
+// Nowy limit porównuję od razu z dzisiejszą ceną, żeby powiadomienie przyszło dopiero po prawdziwym spadku
+async function limit(id,n){const w=[...obs,...zycz].find(x=>x.id===id),c=w&&cenaTeraz(w);await db.zmien('zyczenia',id,{maks:n,byl:{...w?.byl,l:n&&c?c.zl<=n:n?false:null}})}
+let czyt=0;function przeczytane(){if(czyt)return;czyt=setTimeout(async()=>{czyt=0;if(document.hidden||!['sklep','zyczenia'].includes(tab))return;const N=potaniale().filter(w=>w.alarm.nowy);if(N.length)try{await db.wsad(N.map(w=>['zmien','zyczenia',w.id,{alarm:{...w.alarm,nowy:false}}]))}catch{}},2500)}
+let znakB=-1;function znakZ(){const n=potaniale().filter(w=>w.alarm.nowy).length,e=$('z-znak');e.hidden=!n;e.textContent=n||'';e.setAttribute('aria-label',n?ile(n,'nowy spadek ceny','nowe spadki cen','nowych spadków cen'):'');if(stanA==='jest'&&n!==znakB){znakB=n;(n?navigator.setAppBadge?.(n):navigator.clearAppBadge?.())?.catch(()=>{})}}
+// Okno zakupów: obserwowanie wybranego produktu
+const pasekObs=p=>{const id=Alerty.klucz(p.id,zak.typ),w=obs.find(x=>x.karta===id);return`<div class="obs"><button type="button" data-ob aria-pressed="${!!w}">${SERCE}${w?'Obserwujesz':'Obserwuj cenę'}</button>${w?`<label>Zapłacę do<input inputmode="decimal" data-mx="${esc(w.id)}" value="${w.maks==null?'':String(w.maks).replace('.',',')}" placeholder="zł" aria-label="Maksymalna cena"></label>`:'<small class="mut">Dam znać, gdy potanieje.</small>'}${w&&powS==='zgoda'?'<button type="button" class="main" data-pow>Włącz powiadomienia</button>':''}</div>`};
+async function obserwuj(){if(!db)return toast('Lista życzeń nie działa, gdy przeglądarka blokuje zapis.');const p=kup1(zak.zestaw),id=Alerty.klucz(p.id,zak.typ),n=p.nazwa+', '+Oferty.TYPY[zak.typ][0];
+  try{if(obs.some(x=>x.karta===id)){await db.usun('zyczenia',id);toast(n+': już nie obserwujesz')}else{await db.zapisz('zyczenia',id,{karta:id,nazwa:p.nazwa,numer:Oferty.TYPY[zak.typ][0],zestaw:p.nazwa,zestawId:p.id,rok:'',maks:null,dodano:new Date().toISOString()});toast(n+': na liście życzeń');pilnujCen();utrwal()}$('kup-b').querySelector('[data-ob]')?.focus({preventScroll:true})}catch(e){toast(opisBledu(e))}}
+// Stan powiadomień: nie = przeglądarka nie umie, instaluj = brak ikony na ekranie, zgoda = można włączyć, zablokowane, dziala
+let powS='',powT=null;
+async function odczytPow(){let s='nie';const R=window.ServiceWorkerRegistration?.prototype;
+  if('Notification'in window&&navigator.serviceWorker&&R&&'periodicSync'in R){let z='';try{z=(await navigator.permissions.query({name:'periodic-background-sync'})).state}catch{}
+    s=Notification.permission==='denied'?'zablokowane':z!=='granted'?'instaluj':'zgoda';
+    if(s==='zgoda'&&Notification.permission==='granted')try{const r=await navigator.serviceWorker.getRegistration();if((await r.periodicSync.getTags()).includes('ceny'))s='dziala'}catch{}}
+  try{powT=await(await(await caches.open('ustawienia')).match('tlo'))?.json()}catch{}
+  if(s!==powS){powS=s;poZmianie();if($('kup').open&&zak&&!zak.akc)rysujKup()}}
+async function wlaczPow(){if(powS==='instaluj'){if(!instal)return toast('W menu przeglądarki wybierz „Dodaj do ekranu głównego”.');instal.prompt();await instal.userChoice;return}
+  if(await Notification.requestPermission()!=='granted'){await odczytPow();return toast('Bez zgody telefon nie pokaże powiadomień.')}
+  try{const r=await navigator.serviceWorker.ready;await r.periodicSync.register('ceny',{minInterval:12*36e5});await r.showNotification('Powiadomienia włączone',{body:'Dam znać, gdy coś z listy życzeń potanieje.',icon:'ikony/ikona-192.png',badge:'ikony/znak-96.png',lang:'pl',tag:'cena-',data:{id:''}});await odczytPow()}catch{toast('Nie udało się włączyć. Otwórz album z ikony na ekranie i spróbuj ponownie.')}}
+async function wylaczPow(){try{await(await navigator.serviceWorker.ready).periodicSync.unregister('ceny')}catch{}await odczytPow();toast('Powiadomienia wyłączone')}
+const panelPow=()=>{const g=t=>{const d=new Date(t);return(d.toDateString()===new Date().toDateString()?'dziś':dzien(d.toISOString()))+' o '+d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})};
+  const[t,o,b]={nie:['Ceny sprawdzam, gdy otwierasz album','Ta przeglądarka nie pozwala sprawdzać ich w tle, więc spadki zobaczysz tutaj.'],instaluj:['Powiadomienia o spadkach cen',instal?'Dodaj album do ekranu głównego, otwórz go z ikony i włącz je tutaj.':'W menu przeglądarki wybierz „Dodaj do ekranu głównego”, otwórz album z ikony i włącz je tutaj.',instal?'<button type="button" class="main" data-pow>Dodaj</button>':''],zgoda:['Powiadomienia o spadkach cen','Telefon da znać, gdy coś z tej listy potanieje.','<button type="button" class="main" data-pow>Włącz</button>'],zablokowane:['Powiadomienia są zablokowane','Odblokujesz je w ustawieniach telefonu, przy tej aplikacji.'],dziala:['Powiadomienia są włączone',powT?`Ostatnie sprawdzenie w tle: ${g(powT.t)}.`:'Telefon sam wybiera porę, najwyżej dwa razy na dobę.','<button type="button" data-pow="nie">Wyłącz</button>']}[powS]||[];
+  return t?`<div class="pow"><span><b>${t}</b><small>${o}</small></span>${b||''}</div>`:''};
+function zCeny(){const m=/^#cena=(.*)$/.exec(location.hash);if(!m||!kat||stanA!=='jest')return;const id=decodeURIComponent(m[1]);tab='';idz('zyczenia');if(id)otworzAl(id)}
+navigator.serviceWorker?.addEventListener('message',e=>{if(e.data&&'cena'in e.data){idz('zyczenia');if(e.data.cena)otworzAl(e.data.cena)}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)odczytPow()});odczytPow();
 
 /* ---------- katalog dla znajomego ---------- */
 // gosc = otwarty katalog: {imie, data, wartosc, karty:[{i,n}], szuka:Set, sprz:Map, kod, moj}
@@ -564,7 +614,7 @@ $('scan').addEventListener('close',()=>{skaner?.wylacz();wyn=null;zdj=null;$('sk
 
 /* ---------- pliki ---------- */
 function pobierz(nazwa,data,typ){const u=URL.createObjectURL(new Blob([data],{type:typ})),a=document.createElement('a');a.href=u;a.download=nazwa;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);toast('Zapisuję plik w pobranych')}
-const kopia=()=>JSON.stringify({wersja:1,utworzono:new Date().toISOString(),karty:album,segregatory:segr,zyczenia:zycz},null,1);
+const kopia=()=>JSON.stringify({wersja:1,utworzono:new Date().toISOString(),karty:album,segregatory:segr,zyczenia:[...zycz,...obs]},null,1);
 const poKopii=()=>{ls.set('kopia',{t:Date.now(),n:album.length});stanKopii()};
 function zapiszKopie(){if(!album.length)return toast('Album jest pusty.');pobierz('album-kart-kopia-'+dzis()+'.json',kopia(),'application/json');poKopii()}
 async function wyslijKopie(){if(!album.length)return toast('Album jest pusty.');const f=new File([kopia()],'album-kart-kopia-'+dzis()+'.json',{type:'application/json'}),t=new File([f],f.name.replace('.json','.txt'),{type:'text/plain'});
@@ -578,7 +628,7 @@ async function excel(){if(!album.length)return toast('Album jest pusty.');try{if
   const b=XLSX.utils.book_new();XLSX.utils.book_append_sheet(b,w,'Album');if(zycz.length)XLSX.utils.book_append_sheet(b,XLSX.utils.aoa_to_sheet([['Nazwa','Numer','Zestaw','Rok','Maksymalna cena (zł)'],...zycz.map(z=>[z.nazwa,z.numer,z.zestaw,Number(z.rok)||'',z.maks??''])]),'Życzenia');pobierz('album-kart-'+dzis()+'.xlsx',XLSX.write(b,{type:'array',bookType:'xlsx'}),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}
 async function import_(f){const e=$('m-imp');let d;try{d=JSON.parse(await f.text());if(!Array.isArray(d.karty))throw 0}catch{e.textContent='To nie jest plik kopii albumu. Wybierz inny.';return}
   if(!db){e.textContent='Przeglądarka blokuje zapis.';return}
-  const ok=(a,ist,pole)=>(Array.isArray(a)?a:[]).filter(r=>r&&/^[\w.~:@+-]{1,160}$/.test(r.id)&&typeof r[pole]==='string'&&!ist.some(x=>x.id===r.id)),n=ok(d.karty,album,'nazwa'),W=[['segregatory',ok(d.segregatory,segr,'nazwa')],['karty',n],['zyczenia',ok(d.zyczenia,zycz,'karta')]],Z=W.flatMap(([kn,a])=>a.map(({id,...r})=>['zapisz',kn,id,r]));
+  const ok=(a,ist,pole)=>(Array.isArray(a)?a:[]).filter(r=>r&&/^[\w.~:@+-]{1,160}$/.test(r.id)&&typeof r[pole]==='string'&&!ist.some(x=>x.id===r.id)),n=ok(d.karty,album,'nazwa'),W=[['segregatory',ok(d.segregatory,segr,'nazwa')],['karty',n],['zyczenia',ok(d.zyczenia,[...zycz,...obs],'karta')]],Z=W.flatMap(([kn,a])=>a.map(({id,...r})=>['zapisz',kn,id,r]));
   try{await db.wsad(Z);e.textContent=`Dodano ${ile(n.length,'egzemplarz','egzemplarze','egzemplarzy')}, pominięto ${d.karty.length-n.length}.`;odswiezCeny(mojeKarty())}catch(x){e.textContent=opisBledu(x)}}
 async function menu(){const s=album.filter(r=>r.status==='sprzedana');$('m-sold').hidden=!s.length;$('m-soldtxt').textContent=`${ile(s.length,'karta','karty','kart')}, zysk przed podatkiem ${zl(s.reduce((a,r)=>a+zysk(r),0))}`;$('m-imp').textContent='Wybierz plik kopii';stanKopii();const l=ls.get('lista');$('m-lista').hidden=!l;if(l&&kat){const z=zListy(l.l);$('m-listatxt').textContent=`${SKAD[z.p]||'Lista z linku'}, ${ile(z.L.size,'karta','karty','kart')}, stan z ${dzien(new Date(l.t).toISOString())}.`}$('menu').showModal()}
 
@@ -630,21 +680,21 @@ $('m-por').addEventListener('click',()=>{const l=ls.get('lista');if(!l||!kat)ret
 
 /* ---------- start ---------- */
 let instal=null;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();instal=e;$('m-inst').hidden=false});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instal=e;$('m-inst').hidden=false;if(tab==='zyczenia')poZmianie()});addEventListener('appinstalled',()=>{instal=null;$('m-inst').hidden=true;setTimeout(odczytPow,1500)});
 $('m-instal').addEventListener('click',async()=>{if(!instal)return;instal.prompt();await instal.userChoice;instal=null;$('m-inst').hidden=true});
 async function polacz(){try{db=await otworzMagazyn()}catch{stanA='brak';return}
   db.sluchaj('segregatory',a=>{segr=a.sort((x,y)=>x.nazwa.localeCompare(y.nazwa,'pl'));if(sf&&!segr.some(x=>x.id===sf))sf='';poZmianie()});
-  db.sluchaj('zyczenia',a=>{zycz=a.sort((x,y)=>String(y.dodano).localeCompare(String(x.dodano)));poZmianie()});
+  db.sluchaj('zyczenia',a=>{a.sort((x,y)=>String(y.dodano).localeCompare(String(x.dodano)));zycz=a.filter(z=>!Alerty.zKlucza(z.karta));obs=a.filter(z=>Alerty.zKlucza(z.karta));poZmianie();pilnujCen();if($('kup').open)rysujKup()});
   db.sluchaj('ceny',()=>{poZmianie();if($('kd').open)rysujKarte();if($('scan').open)cenySk();if(F)przelicz()});
   db.sluchaj('karty',a=>{album=a;stanA='jest';poZmianie();if(por&&$('imp').open)rysujPor()})}
 let plan=0;const poZmianie=()=>{if(!plan)plan=requestAnimationFrame(()=>{plan=0;rysuj()})};
 function stopka(){if(!slo)return;const A=Partner.aktywni();$('foot-t').textContent='Katalog: otwarta baza TCGdex, stan z '+new Date(slo.stan+'T12:00').toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric'})+'. Nazwy i obrazy kart należą do Nintendo, Creatures, GAME FREAK i The Pokémon Company. Ta strona nie jest z nimi powiązana.'+(A.length?' Linki oznaczone „reklama” są partnerskie: za zakup możemy dostać prowizję.'+(A.some(n=>/amazon/i.test(n))?' Jako Partner Amazon zarabiam na kwalifikujących się zakupach.':''):'')}
 async function partnerzy(){try{const r=await fetch('partnerzy.json');if(r.ok&&Partner.ustaw(await r.json())){stopka();poZmianie()}}catch{}}
 async function rusz(){Oferty.zPamieci(ls);partnerzy();const t=location.hash.slice(1);tab=WID.includes(t)?t:'start';rysuj();
-  await Promise.all([wczytajKatalog(),polacz()]);rysuj();zLinku();zKatalogu();odswiezKurs();
+  await Promise.all([wczytajKatalog(),polacz()]);rysuj();zLinku();zKatalogu();zCeny();odswiezKurs().then(pilnujCen);
   const pr=/^proba-skanera(?:=(\d+))?$/.exec(t);if(pr&&kat)(await import('./proba.js')).proba({kat,slo,karta,adresObrazu,album,ile:+pr[1]||20});
   if(album.length)utrwal();await odswiezCeny(mojeKarty());zapiszDzien()}
-addEventListener('hashchange',zLinku);addEventListener('hashchange',zKatalogu);addEventListener('online',()=>{odswiezKurs();odswiezCeny(mojeKarty())});
+addEventListener('hashchange',zLinku);addEventListener('hashchange',zCeny);addEventListener('hashchange',zKatalogu);addEventListener('online',()=>{odswiezKurs();odswiezCeny(mojeKarty())});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&kat){odswiezKurs();odswiezCeny(mojeKarty())}});
 rusz();
 if('serviceWorker'in navigator&&location.protocol==='https:'){const mial=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').catch(()=>{});const od=Date.now();navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!mial)return;if(Date.now()-od<2e4&&!document.querySelector('dialog[open]')&&!$('q').value)location.reload();else $('nowa').hidden=false});let spr=od;document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-spr>18e5){spr=Date.now();navigator.serviceWorker.getRegistration().then(r=>r?.update()).catch(()=>{})}})}

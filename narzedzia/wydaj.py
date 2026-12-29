@@ -39,7 +39,12 @@ def marka():
             if os.path.exists(R+f):os.remove(R+f)
     print('strona:',tyt,'|',baza,'|','kompletne dane' if not brak else 'brakuje: '+', '.join(brak))
 marka()
-PL=['./','styl.css','wyglad.js','app.js','folia.js','magazyn.js','ceny.js','skaner.js','sklepy.js','katalog.js','oferty.js','partnerzy.js','partnerzy.json','karty.json','slowniki.json','manifest.webmanifest','zasady.html','prywatnosc.html','ikony/ikona-192.png']+['skaner/'+f for f in('pracownik.js','decyzja.js','odcisk.wasm','odciski.bin','znaki.json')]+sorted('czcionki/'+f for f in os.listdir(R+'czcionki') if f.endswith('.woff2'))
+# tlo.js: service worker nie zawsze umie czytać moduły, więc składam je w zwykły skrypt
+def modul(n,plik,co):
+    k=re.sub(r'^export ','',open(R+plik,encoding='utf8').read(),flags=re.M);assert not re.search(r'^import ',k,re.M),plik
+    return f"const {n} = (() => {{\n{k}\nreturn {{ {co} }};\n}})();\n"
+open(R+'tlo.js','w',encoding='utf8').write("// Plik składany przez narzedzia/wydaj.py z ceny.js, oferty.js i alerty.js. Zmieniaj tamte pliki.\n'use strict';\n"+modul('Ceny','ceny.js','pobierz, rynek, kursEuro, zHistoria')+modul('Oferty','oferty.js','wczytaj, najtaniej')+modul('Alerty','alerty.js','przejrzyj, powiadomienie, zKlucza'))
+PL=['./','styl.css','wyglad.js','app.js','folia.js','alerty.js','tlo.js','magazyn.js','ceny.js','skaner.js','sklepy.js','katalog.js','oferty.js','partnerzy.js','partnerzy.json','karty.json','slowniki.json','manifest.webmanifest','zasady.html','prywatnosc.html','ikony/ikona-192.png','ikony/znak-96.png']+['skaner/'+f for f in('pracownik.js','decyzja.js','odcisk.wasm','odciski.bin','znaki.json')]+sorted('czcionki/'+f for f in os.listdir(R+'czcionki') if f.endswith('.woff2'))
 DU=['skaner/'+f for f in('ort.wasm.min.mjs','ort-wasm-simd-threaded.mjs','ort-wasm-simd-threaded.wasm.gz','czytnik.onnx.gz','wykrywacz.onnx.gz')]
 def skrot(l):
     h=hashlib.sha256()
