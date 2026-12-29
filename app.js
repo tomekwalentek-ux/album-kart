@@ -406,13 +406,13 @@ const KSZTALT={box:'box',pol:'pol',etb:'etb',etbpc:'etb',bundle:'bun',bnb:'pol'}
 const naPolke=(i,t,skad)=>{const p=kup1(i),c=p&&Oferty.od(p.id,t),x=naKafelek(i),k=x!==undefined&&karta(x);return c&&k?{id:p.id+t,rys:t==='booster'?'booster':/^blister/.test(t)?'blister':'bryla',ksztalt:KSZTALT[t],kolor:kolor(k),obraz:mini(k)+obraz(k),nazwa:p.nazwa,opis:Oferty.TYPY[t][0],cena:'od '+zl(c),a:`data-kupz="${i}" data-typ="${t}" data-skad="${skad}"`}:null};
 // Lewa półka: najpierw oglądany zestaw, potem to, co potaniało, okazje, zestawy w toku i najnowsze. Obok siebie stoją różne rodzaje opakowań.
 // Stoją na niej tylko rzeczy, których najniższą cenę ma sklep z linkiem, żeby cena z półki była tą samą, którą widać po kliknięciu.
-const zLinkiem=(id,t)=>{const L=Oferty.dla(id,t);return L.some(o=>o.cena===L[0].cena&&Partner.sklep(o.url).href)};
+const zLinkiem=(id,t)=>{const L=id?Oferty.dla(id,t):[];return L.some(o=>o.cena===L[0].cena&&Partner.sklep(o.url).href)};
 function polkaBox(skad){if(!kat||!Oferty.jest())return[];const L=[],byly=new Set,d=(i,t,kazda)=>{const p=i>=0&&kup1(i),x=p&&(kazda||zLinkiem(p.id,t))&&naPolke(i,t,skad);if(x&&!byly.has(x.id)){byly.add(x.id);L.push(x)}},f=tab==='katalog'&&$('kf-zestaw').value;
   if(f!==''&&f!==false&&kup1(+f)){const T=Oferty.typy(kup1(+f).id);for(const t of T)d(+f,t);for(const t of T)d(+f,t,true)}
   for(const w of potaniale())if(Alerty.zKlucza(w.karta))d(zestP(w),Alerty.zKlucza(w.karta)[1]);
   if(skad!=='polka-srodek')for(const x of okazje())d(slo.zestawy.findIndex(z=>z.id===x.id),x.typ);
   const{z}=moje(),tw=[...z.keys()].filter(i=>z.get(i)<ilZ[i]).sort((a,b)=>z.get(b)-z.get(a)).slice(0,5),no=slo.zestawy.map((x,i)=>i).filter(i=>kup1(i)&&!kup1(i).stary).sort((a,b)=>slo.zestawy[b].d.localeCompare(slo.zestawy[a].d)).slice(0,7),I=[...new Set([...tw,...no])];
-  ['booster','box','etb','bundle'].forEach((t,n)=>I.forEach((i,m)=>{const T=['booster','box','etb','bundle'];d(i,T[(n+m)%4])}));return L.slice(0,f?16:14)}
+  const G=['booster','etb','box','bundle'].map((t,n)=>{const J=I.filter(i=>zLinkiem(kup1(i)?.id,t)),k=J.length?n%J.length:0;return[t,[...J.slice(k),...J.slice(0,k)]]});for(let r=0;r<I.length;r++)for(const[t,J]of G)if(J[r]!==undefined)d(J[r],t);return L.slice(0,f?16:14)}
 // Prawa półka: akcesoria narysowane z kartami użytkownika
 function polkaAkc(skad){if(!kat)return[];const mm=mamTeraz(),T=mm.length?najcenniejsze(mm,9):[],K=T.length?T.map(r=>({k:zAlbumu(r),n:r.nazwa,c:wartosc(r)?.zl||0,o:mini(zAlbumu(r))+obraz(zAlbumu(r),{jez:r.jezyk})})):ladne(kat.map((c,i)=>i).slice(-600),9).map(i=>{const k=karta(i);return{k,n:k.nazwa,c:0,o:mini(k)+obraz(k)}});
   if(!K.length)return[];const nz=Wyglad.wczytaj().nazwa,n=mm.length;
