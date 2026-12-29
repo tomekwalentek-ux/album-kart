@@ -69,3 +69,4 @@ Czytnik tekstu ma około 9,5 MB i pobiera się przy pierwszym skanowaniu.
 
 Zobacz [LICENCJE.md](LICENCJE.md). Pokémon i nazwy postaci to znaki towarowe Nintendo, Creatures i GAME FREAK. Projekt nie jest z nimi związany, a obrazów kart nie przechowuje.
 - Powiadomienia o cenach działają bez serwera: `sw.js` budzi się w zainstalowanej aplikacji (Periodic Background Sync, Android), pobiera ceny i porównuje je z listą życzeń regułami z `alerty.js`. Plik `tlo.js` składa `narzedzia/wydaj.py`, więc go nie edytuj.
+- Które sklepy z listy cen mają link: `PROBA` w `partnerzy.js` (okres próbny, link z `utm_source=holoklaser`) oraz programy w `partnerzy.json`. Pozostałe pokazują samą cenę.

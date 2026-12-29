@@ -235,3 +235,7 @@ dialog::backdrop{background:#1d1514aa}
 .kt .num.x{white-space:nowrap}#k-kup .zhead{margin-top:20px}
 #k-kup section.gk{border:0;padding:0}
 @media(min-width:900px){.seg.caly{width:fit-content}}
+/* ---- zakupy: najniższa cena, dwa główne przyciski, sklepy ---- */
+.naj{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:2px 16px}.naj span{display:grid}.naj small{font-size:14px}.naj strong{font:700 38px/1.05 "Cabin Condensed",sans-serif}
+.glowne{display:grid;grid-template-columns:1fr 1fr;gap:8px}.glowne a{display:grid;align-content:center;gap:1px;min-height:64px;padding:10px 14px;border-radius:10px;background:var(--hot);color:#1b1817;text-decoration:none}.glowne b{font:700 23px/1.15 "Cabin Condensed",sans-serif}.glowne small{font-size:14px;line-height:1.25}
+.of .bez{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line)}.of .bez:last-child{border:0}.inne .of{gap:0}#kup h3{margin:8px 0 -4px}#kup .of .kupb{background:var(--ink);color:var(--bg)}.gk .of .kupb{background:var(--ink);color:var(--bg)}

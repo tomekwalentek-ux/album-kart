@@ -19,6 +19,15 @@ export function link(url, sub = '') {
   return p ? { href: wstaw(p.wzor, url, sub), reklama: p.nazwa } : { href: url, reklama: '' };
 }
 
+// Sklepy z kartami w okresie próbnym: mają link bez prowizji, ale z dopiskiem, dzięki któremu widzą w swoich statystykach ruch z tej strony.
+// Po umowie sklep dostaje wzór w partnerzy.json. Po odmowie wystarczy go stąd usunąć, wtedy zostaje sama cena bez linku.
+export const PROBA = ['lootquest.pl', 'strefamtg.pl', 'flamberg.com.pl', 'cardzhouse.pl'];
+// Link do sklepu z listy cen: { href, reklama }. Pusty href = pokazujemy tylko cenę.
+export function sklep(url, sub = '') {
+  const l = link(url, sub), h = host(url); if (l.reklama) return l;
+  return { href: PROBA.some(d => pasuje(h, d)) ? wstaw('{adres}utm_source=holoklaser&utm_medium=referral&utm_campaign={sub}', url, sub) : '', reklama: '' };
+}
+
 /* ---------- wzór z jednego przykładowego linku skopiowanego z panelu programu ---------- */
 const SUB = /^(epi2?|clickref|click_?ref|sub_?id\d?|customid|ascsubtag|aff_sub\d?|u1)$/i, SUB_PUSTY = /^(sid|s1|ref2|label|source)$/i; // te drugie tylko wtedy, gdy w przykładzie są puste
 const DOPISZ = [[/tradedoubler\.com$/, '&epi={sub}'], [/awin1\.com$/, '&clickref={sub}']];

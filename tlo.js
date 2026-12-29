@@ -100,7 +100,7 @@ const srodek = a => { a = [...a].sort((x, y) => x - y); const m = a.length >> 1;
 // Okazja: dostępny produkt wyraźnie tańszy niż w pozostałych sklepach (co najmniej trzy inne sklepy, od 12% do 50% poniżej środkowej ceny reszty; większa różnica to zwykle pomyłka w danych).
 function okazje(ile = 6, prog = .12) {
   const O = []; if (!D) return O;
-  for (const [id, T] of Object.entries(D.o)) for (const [t, L] of Object.entries(T)) { const d = L.filter(x => x[3] !== 2); if (d.length < 4 || d[0][3] !== 1) continue; const reszta = srodek(d.slice(1).map(x => x[1])), taniej = 1 - d[0][1] / reszta; if (taniej >= prog && taniej <= .5) O.push({ id, typ: t, sklep: D.s[d[0][0]]?.[0], cena: d[0][1], reszta, taniej, sklepow: d.length }); }
+  for (const [id, T] of Object.entries(D.o)) for (const [t, L] of Object.entries(T)) { const d = L.filter(x => x[3] !== 2); if (d.length < 4 || d[0][3] !== 1) continue; const reszta = srodek(d.slice(1).map(x => x[1])), taniej = 1 - d[0][1] / reszta; if (taniej >= prog && taniej <= .5) O.push({ id, typ: t, sklep: D.s[d[0][0]]?.[0], cena: d[0][1], url: d[0][2], reszta, taniej, sklepow: d.length }); }
   return O.sort((a, b) => b.taniej - a.taniej).slice(0, ile);
 }
 // Najtańsza dostępna oferta z datą zebrania cen, do pilnowania spadków
