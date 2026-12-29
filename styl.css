@@ -19,7 +19,7 @@
 [data-okladka=grafitowa]{--cover:light-dark(#403d3c,#3a3736);--deep:light-dark(#292726,#272524);--bar:light-dark(#5a5452,#d0c8c4)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Cabin,"Gill Sans",Verdana,sans-serif;overflow-x:clip}
+body{min-height:100vh;min-height:100dvh;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Cabin,"Gill Sans",Verdana,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Cabin Condensed","Gill Sans",sans-serif;font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-radius:8px;min-height:44px;padding:8px 16px;background:var(--sheet);font-weight:600}
