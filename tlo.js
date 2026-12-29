@@ -86,7 +86,7 @@ const dobre = d => d?.v === 1 && d.o && d.s ? d : null;
 function zPamieci(ls) { const x = ls.get('oferty'); if (dobre(x?.d)) { D = x.d; pobrano = x.t; } }
 // Zwraca true, gdy przyszły nowe ceny.
 function wczytaj(ls, wymus = false, teraz = Date.now()) {
-  if (trwa) return trwa; if (!wymus && (D && teraz - pobrano < WAZNE || teraz - proba < 6e4)) return Promise.resolve(false); proba = teraz;
+  if (trwa) return trwa; if (!wymus && (D?.a && teraz - pobrano < WAZNE || teraz - proba < 6e4)) return Promise.resolve(false); proba = teraz;
   trwa = (async () => { try { const r = await fetch(ADRES, { cache: 'no-cache' }); if (!r.ok) return false; const d = dobre(await r.json()); if (!d) return false; const nowe = d.t !== D?.t; D = d; pobrano = Date.now(); ls.set('oferty', { t: pobrano, d }); return nowe; } catch { return false; } finally { trwa = null; } })();
   return trwa;
 }
