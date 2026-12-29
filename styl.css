@@ -234,3 +234,4 @@ dialog::backdrop{background:#1d1514aa}
 .row .tan,.tan{color:var(--bar)!important;font-weight:600}
 .kt .num.x{white-space:nowrap}#k-kup .zhead{margin-top:20px}
 #k-kup section.gk{border:0;padding:0}
+@media(min-width:900px){.seg.caly{width:fit-content}}
