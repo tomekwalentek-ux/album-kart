@@ -5,6 +5,7 @@
 // Użycie: node zbierz.mjs --wynik katalog [--poprzednie oferty.json] [--tylko id,id]
 import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib'; import { fileURLToPath } from 'node:url';
 import { dopasuj, przygotujZestawy, ZAKRESY, norm, odkoduj } from './dopasuj.mjs';
+import { akcesorium, waga, ZAKRESY_AKC } from './akcesoria.mjs';
 
 const TU = path.dirname(fileURLToPath(import.meta.url)), arg = n => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : ''; };
 const WYNIK = arg('wynik') || '.', TYLKO = arg('tylko').split(',').filter(Boolean);
@@ -107,7 +108,7 @@ async function przegladaj(S, rob, baza, czekaj, Z, R) {
 /* ---------- jeden sklep ---------- */
 const slug = u => { try { return norm(decodeURIComponent(new URL(u).pathname.replace(/\.(html?|php)$/, '').replace(/\/\d+$/, ''))); } catch { return ''; } };
 async function sklep(S, Z, znane) {
-  const R = { id: S.id, nazwa: S.nazwa, adres: S.adres, stron: 0, kandydatow: 0, ofert: 0, odrzucone: {}, przyklady: [] }, O = [], start = Date.now(), baza = S.baza || 'https://' + S.adres;
+  const R = { id: S.id, nazwa: S.nazwa, adres: S.adres, stron: 0, kandydatow: 0, ofert: 0, odrzucone: {}, przyklady: [] }, O = [], A = [], start = Date.now(), baza = S.baza || 'https://' + S.adres;
   const rb = await pobierz(baza + '/robots.txt', { typ: 'text/plain' });
   if (rb.stan !== 200 && rb.stan !== 404) { R.blad = 'robots.txt: ' + rb.stan; return { R, O }; }
   const rob = robots(rb.stan === 200 && !/<html/i.test(rb.tekst) ? rb.tekst : ''), czekaj = Math.min(20e3, Math.max(PRZERWA, rob.przerwa * 1e3));
@@ -135,6 +136,16 @@ async function sklep(S, Z, znane) {
     const p = produkt(s.tekst); if (!p) { R.odrzucone['brak ceny'] = (R.odrzucone['brak ceny'] || 0) + 1; R.podglad ??= [u, ...[...s.tekst.matchAll(/<script[^>]*ld\+json[^>]*>([\s\S]*?)<\/script>/gi)].map(x => x[1].trim()).filter(x => /offers|price/i.test(x)).slice(0, 3).map(x => x.length > 2600 ? x.slice(0, 700) + ' [...] ' + x.slice(-1800) : x)]; continue; }
     dodaj(p, s.url || u);
   }
+  // akcesoria: tylko w sklepach, które mają na stronie link, po kilkanaście stron na rodzaj i najwyżej dwie minuty na sklep
+  if (S.akcesoria && !R.blad) {
+    const G = {}, stop = Date.now() + 12e4; R.akcesoria = {}; for (const u of adresy) { const n = slug(u), t = akcesorium(n); if (t && rob.wolno(u)) (G[t] ||= []).push([u, waga(n)]); }
+    const L = Object.values(G).flatMap(l => l.sort((a, b) => b[1] - a[1]).slice(0, 14).map((x, i) => [x[0], i])).sort((a, b) => a[1] - b[1]); R.akcStron = 0;
+    for (const [u] of L) {
+      if (Date.now() > Math.min(KONIEC, stop)) break; await spij(czekaj); const s = await pobierz(u); R.akcStron++; if ([401, 403, 429, 503].includes(s.stan)) break; if (s.stan !== 200) continue;
+      const p = produkt(s.tekst), t = p && (akcesorium(p.nazwa) || akcesorium(p.nazwa + ' ' + slug(u))); if (!t || p.wal !== 'PLN' || p.d !== 1) continue; const [a, b] = ZAKRESY_AKC[t]; if (p.cena < a || p.cena > b) continue;
+      A.push({ s: S.id, t, c: Math.round(p.cena * 100) / 100, u: s.url || u, n: p.nazwa.slice(0, 90) }); R.akcesoria[t] = (R.akcesoria[t] || 0) + 1;
+    }
+  }
   function dodaj(p, u) {
     let d = dopasuj(p.nazwa, Z); if (d.nie === 'zestaw' || d.nie === 'rodzaj') { const e = dopasuj(p.nazwa + ' ' + slug(u), Z); if (!e.nie) d = e; } // krótka nazwa, pełna w adresie
     const nie = t => { R.odrzucone[t] = (R.odrzucone[t] || 0) + 1; if (R.przyklady.length < 6) R.przyklady.push(`${t}: ${p.nazwa.slice(0, 90)} (${p.cena})`); };
@@ -144,7 +155,7 @@ async function sklep(S, Z, znane) {
     if (p.d === null) { R.odrzucone['nieznana dostępność'] = (R.odrzucone['nieznana dostępność'] || 0) + 1; return; }
     O.push({ s: S.id, z: d.zestaw, t: d.typ, c: Math.round(p.cena * 100) / 100, u, d: p.d, ean: p.ean.replace(/^0+/, ''), n: p.nazwa }); R.ofert++;
   }
-  R.sekundy = Math.round((Date.now() - start) / 1e3); return { R, O, dodaj };
+  R.sekundy = Math.round((Date.now() - start) / 1e3); return { R, O, A, dodaj };
 }
 
 /* ---------- całość ---------- */
@@ -171,8 +182,13 @@ export function zloz(W, poprzednie, teraz) {
     if (!dobre.length) continue; (o[z] ??= {})[t] = dobre.map(x => { uzyte.add(x.s); return x.r ? [x.s, x.c, x.u, x.d, 1] : [x.s, x.c, x.u, x.d]; });
     const H = (h[z + '.' + t] ||= []), min = dobre[0].c; if (H.at(-1)?.[0] === dzien) H.at(-1)[1] = Math.min(H.at(-1)[1], min); else H.push([dzien, min]); while (H.length > 400) H.shift();
   }
+  // akcesoria: najtańsze w każdym sklepie; rodzaj, którego dziś nikt nie podał, zostaje z poprzedniego razu, ale najwyżej trzy dni
+  const a = {}, nk = new Map; for (const { A } of W) for (const x of A || []) { const k = x.t + '|' + x.s; if (!nk.has(k) || nk.get(k).c > x.c) nk.set(k, x); }
+  for (const x of nk.values()) (a[x.t] ||= []).push([x.s, x.c, x.u, 1, x.n, dzien]); for (const L of Object.values(a)) L.sort((x, y) => x[1] - y[1]);
+  for (const [t, L] of Object.entries(poprzednie?.a || {})) if (!a[t]) { const w = L.filter(x => teraz - Date.parse(x[5]) < 3 * 864e5); if (w.length) a[t] = w; }
+  for (const L of Object.values(a)) for (const x of L) uzyte.add(x[0]);
   const s = {}; for (const { R } of W) if (uzyte.has(R.id)) s[R.id] = [R.nazwa, R.adres];
-  return { dane: { v: 1, w: HISTORIA, t: teraz.toISOString(), s, o, h }, raport: { t: teraz.toISOString(), sklepy: W.map(x => x.R), podejrzane, oferty: W.flatMap(x => x.O).map(x => [x.s, x.z, x.t, x.c, x.d, x.ean, x.n]) } };
+  return { dane: { v: 1, w: HISTORIA, t: teraz.toISOString(), s, o, a, h }, raport: { t: teraz.toISOString(), sklepy: W.map(x => x.R), podejrzane, akcesoria: W.flatMap(x => x.A || []).map(x => [x.s, x.t, x.c, x.n]), oferty: W.flatMap(x => x.O).map(x => [x.s, x.z, x.t, x.c, x.d, x.ean, x.n]) } };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
