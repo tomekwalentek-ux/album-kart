@@ -19,7 +19,12 @@ const RYS = {
   albumy: x => `<span class="ob3 bryla klas">${scianki(`<em>${esc(x.podpis || 'Holoklaser')}</em>`)}</span>`,
   pudelka: x => `<span class="ob3 bryla pude">${scianki(x.obraz)}</span>`,
 };
-const rzecz = x => `<span class="wrz" style="--k:${x.kolor}">${(RYS[x.rys] || RYS.bryla)(x)}</span>`;
+// Prawdziwe zdjęcie zastępuje rysunek tylko wtedy, gdy mamy do niego prawo. b = zdjęcie na białym tle, więc stoi na białej karcie.
+const foto = f => `<span class="ob3 foto${f.biale ? ' biale' : ''}"><img class="fot" data-fot="${esc(f.klucz)}" src="${esc(f.src)}" alt="" decoding="async"></span>`;
+const rzecz = x => `<span class="wrz" style="--k:${x.kolor}">${x.foto ? foto(x.foto) : (RYS[x.rys] || RYS.bryla)(x)}</span>`;
+export const rysunek = x => `<span class="scena" aria-hidden="true">${rzecz(x)}</span>`;
+// Podpis pod półką: skąd są obrazki
+export function przypis(L) { const zr = [...new Set(L.map(x => x.foto?.zrodlo).filter(Boolean))], t = [L.some(x => !x.foto) ? 'rysunki poglądowe' : '', zr.length ? 'zdjęcia: ' + zr.join(', ') : '', 'ceny bez dostawy'].filter(Boolean).join(', '); return `<small>${esc(t[0].toUpperCase() + t.slice(1))}</small>`; }
 const podpis = x => `<b>${esc(x.nazwa)}</b><small>${esc(x.opis)}</small><strong class="num">${esc(x.cena)}</strong>`;
 const nazwij = x => esc(`${x.nazwa}, ${x.opis}, ${x.cena}`);
 const miejsce = x => `<button type="button" class="slot" ${x.a} aria-label="${nazwij(x)}"><span class="scena">${rzecz(x)}</span><span class="deska"></span><span class="pod">${podpis(x)}</span></button>`;
@@ -43,7 +48,7 @@ function takt() { if (zajety()) return; const W = Object.values(E).filter(widac)
 
 /* ---------- półki po bokach ---------- */
 // ten sam zestaw rzeczy zostaje na miejscach, nawet gdy w tle dojdą nowe ceny
-const klucz = L => L.map(x => x.id + x.cena + x.opis + x.obraz.length + x.obraz.slice(-160, -60)).join('|');
+const klucz = L => L.map(x => x.id + x.cena + x.opis + x.obraz.length + x.obraz.slice(-160, -60) + (x.foto?.src || '')).join('|');
 function ustaw(nazwa, el, L, n) {
   const p = E[nazwa] ||= {}, k = klucz(L) + n; if (p.el === el && p.k === k) return; const stare = p.el === el && p.w?.length === n && p.L[0]?.id === L[0]?.id ? p.w.map(x => L.findIndex(y => y.id === x.id)) : []; Object.assign(p, { el, L, k }); el.hidden = !L.length; if (!L.length) return;
   postaw(p, n); if (stare.length && !stare.includes(-1)) { p.w = stare.map(i => L[i]); p.el.querySelector('.sloty').innerHTML = p.w.map(miejsce).join(''); }
@@ -60,14 +65,14 @@ export function odswiez() {
   for (const [s, t, L] of [['lewa', D.tytulL, D.lewa], ['prawa', D.tytulP, D.prawa]]) {
     let el = E[s]?.el; if (!el) { const pas = document.createElement('div'); pas.className = 'pas-b ' + s; el = document.createElement('aside'); el.className = 'polka bok'; el.innerHTML = '<div class="pnag"></div><div class="sloty"></div><div class="dol"></div>'; pas.append(el); document.body.append(pas); }
     const pas = el.parentNode; pas.style.cssText = `top:${gora}px;width:${W}px;${s === 'lewa' ? 'left' : 'right'}:${Math.round((wolne - W) / 2 - 5)}px`; el.style.cssText = `top:${bar + 16}px;height:${wys}px;--zo:${zo.toFixed(2)}`; el.setAttribute('aria-label', t);
-    wpisz(el.children[0], `<b>${esc(t)}${D.reklama ? ' <i class="rek">reklama</i>' : ''}</b>${s === 'lewa' && !spokoj.matches ? stopB() : ''}`); wpisz(el.children[2], s === 'lewa' ? ukryjB : '<small>Rysunki poglądowe, ceny bez dostawy</small>');
+    wpisz(el.children[0], `<b>${esc(t)}${D.reklama ? ' <i class="rek">reklama</i>' : ''}</b>${s === 'lewa' && !spokoj.matches ? stopB() : ''}`); wpisz(el.children[2], s === 'lewa' ? ukryjB : przypis([...(D.lewa || []), ...(D.prawa || [])]));
     ustaw(s, el, L || [], n);
   }
 }
 /* ---------- półka w Zakupach, gdy po bokach nie ma miejsca ---------- */
 export function wSrodku(el, L) {
   if (!el) return; if (szeroko() || tryb === 'nie' || !L.length) { el.hidden = true; delete E.srodek; return; }
-  if (!el.firstElementChild) el.innerHTML = '<div class="sloty"></div><div class="dol"></div>'; wpisz(el.lastElementChild, `<small>Rysunki poglądowe, ceny bez dostawy</small>${spokoj.matches ? '' : stopB()}${ukryjB}`);
+  if (!el.firstElementChild) el.innerHTML = '<div class="sloty"></div><div class="dol"></div>'; wpisz(el.lastElementChild, `${przypis(L)}${spokoj.matches ? '' : stopB()}${ukryjB}`);
   ustaw('srodek', el, L, innerWidth < 600 ? 2 : innerWidth < 900 ? 3 : 5);
 }
 export const ustawTryb = t => { tryb = t || 'ruch'; };

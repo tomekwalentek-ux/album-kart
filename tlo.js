@@ -97,6 +97,8 @@ const od = (id, t) => D?.o[id]?.[t]?.[0]?.[1] ?? null;
 const dla = (id, t) => (D?.o[id]?.[t] || []).map(([s, cena, url, stan]) => ({ sklep: D.s[s]?.[0] || s, cena, url, stan }));
 // akcesoria: najtańsza oferta każdego sklepu, z nazwą produktu
 const akc = r => (D?.a?.[r] || []).map(([s, cena, url, stan, nazwa]) => ({ sklep: D.s[s]?.[0] || s, cena, url, stan, nazwa }));
+// zdjęcie produktu od sklepu, który się na to zgodził (program zbiera je tylko z takich sklepów)
+const zdjecie = k => { const x = D?.f?.[k]; return x && /^https:/.test(x[0]) ? { p: x[0], z: D.s[x[1]]?.[0] || x[1], b: 1 } : null; };
 const zaBooster = (t, cena) => TYPY[t]?.[1] > 1 ? cena / TYPY[t][1] : 0;
 const srodek = a => { a = [...a].sort((x, y) => x - y); const m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
 // Okazja: dostępny produkt wyraźnie tańszy niż w pozostałych sklepach (co najmniej trzy inne sklepy, od 12% do 50% poniżej środkowej ceny reszty; większa różnica to zwykle pomyłka w danych).
