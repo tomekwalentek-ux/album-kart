@@ -1,5 +1,5 @@
 // Praca bez internetu: powłoka aplikacji i katalog w pamięci telefonu, obrazy kart w miarę oglądania.
-const WERSJA = 'f439ed5712';
+const WERSJA = 'ac0cb03ec6';
 // Duże pliki skanera (ok. 9,5 MB) mają osobną pamięć i osobny numer, żeby nowa wersja strony nie pobierała ich od nowa.
 const CZYTNIK = 'czytnik-d0b1248d57';
 const POWLOKA = 'powloka-' + WERSJA, OBRAZY = 'obrazy-1', LIMIT = 4000;

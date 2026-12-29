@@ -263,7 +263,7 @@ function blokCeny(k){const w=(k.warianty?.length?k.warianty:[['',0]]).map(v=>[wa
   return w.map(([n,c])=>`<div class="cn"><small>${esc(n)}</small><strong class="num">${kurs?zl(naZl(c.eur)):euro(c.eur)}</strong><small class="num">${kurs?euro(c.eur)+', ':''}${PEWN[c.pewnosc]}</small><small class="num">${[c.low&&'oferty od '+euro(c.low),c.a7&&'7 dni '+euro(c.a7),c.a30&&'30 dni '+euro(c.a30)].filter(Boolean).join(', ')}</small></div>`).join('')+`<small class="mut">Cardmarket z ${dzien(w[0][1].u)}, karta prawie idealna, wszystkie języki razem</small>`}
 function rysujKarte(){const k=karta(kdI),moj=album.filter(r=>r.karta===k.karta&&r.status!=='sprzedana'),cm=k.warianty.find(v=>v[1])?.[1],il=k.il>=0?kat.filter(c=>c[7]===k.il).length:0;
   $('kd-t').textContent=k.nazwa;$('kd-s').textContent=[k.numer,k.zestaw,k.rok].filter(Boolean).join(', ');
-  $('kd-h').textContent=maZycz(k.karta)?'Usuń z życzeń':'Do listy życzeń';$('kd-add').textContent=moj.length?'Dodaj następny egzemplarz':'Dodaj do albumu';
+  $('kd-h').textContent=maZycz(k.karta)?'Usuń z życzeń':'Do listy życzeń';$('kd-add').textContent=moj.length?'Dodaj kolejną':'Dodaj do albumu';
   $('kd-ceny').innerHTML=blokCeny(k);
   $('kd-b').innerHTML=(tab==='gosc'&&gosc&&!gosc.moj?`<div class="sk-acts"><button type="button" class="main" data-pytaj>Zapytaj o tę kartę</button></div>`:'')+(moj.length?`<div><h3>Masz w albumie</h3><ul class="own">${moj.map(r=>`<li><span>${esc([wariant(r.wariant),ocena(r),JEZ[r.jezyk],r.cena!=null?'kupiona za '+zl(koszt(r)):'',nazwaS(r.segregator)].filter(Boolean).join(', '))}</span><button type="button" data-id="${esc(r.id)}">Edytuj</button></li>`).join('')}</ul></div>`:'')
     +`<div><h3>Gdzie kupić i sprzedać</h3><div class="miejsca">${miejsca(k,cm)}${kup1(k.zi)?`<button type="button" data-kupz="${k.zi}">Boostery zestawu${odZ(k.zi)}</button>`:''}</div></div>`
@@ -319,7 +319,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(h('sgn'))return oknoS(null);if(h('sge'))return oknoS(sf);
   if(h('sgd')){if(b.textContent!=='Karty zostaną. Usunąć?'){b.textContent='Karty zostaną. Usunąć?';return}const x=sf;try{await db.wsad([['usun','segregatory',x],...album.filter(r=>r.segregator===x).map(r=>['zmien','karty',r.id,{segregator:''}])]);sf='';rysuj()}catch(y){toast(opisBledu(y))}return}
   if(h('clear')){$('a-filters').querySelectorAll('select,input').forEach(x=>x.tagName==='SELECT'?x.selectedIndex=0:x.value='');return rysujAlbum()}
-  if(h('id')){if(zazn&&tab==='album'&&b.closest('#a-out')){zazn.has(d.id)?zazn.delete(d.id):zazn.add(d.id);return rysujAlbum()}if($('kd').open)$('kd').close();return edytuj(d.id)}});
+  if(h('id')){if(zazn&&tab==='album'&&b.closest('#a-out')){zazn.has(d.id)?zazn.delete(d.id):zazn.add(d.id);return rysujAlbum()}const r=album.find(x=>x.id===d.id),i=kat&&r&&r.status!=='sprzedana'?poKluczu.get(r.karta):undefined;
+    // dotknięcie karty pokazuje jej stronę, a „Edytuj” na niej otwiera dane egzemplarza
+    if(!$('kd').open&&i!==undefined&&b.matches('.pocket,.fk,.txt'))return pokazKarte(i);if($('kd').open)$('kd').close();return edytuj(d.id)}});
 $('zyczenia').addEventListener('change',async e=>{const id=e.target.dataset?.mx;if(!id)return;const n=lb(e.target.value);if(Number.isNaN(n))return toast('Wpisz kwotę cyframi, np. 12,50.');try{await db.zmien('zyczenia',id,{maks:n});toast('Zapisano')}catch(x){toast(opisBledu(x))}});
 $('pow').addEventListener('click',()=>$('pow').close());$('kd-x').addEventListener('click',()=>$('kd').close());$('kd-add').addEventListener('click',()=>{$('kd').close();otworz(karta(kdI))});
 $('kd-h').addEventListener('click',async()=>{await zyczenie(karta(kdI));$('kd-h').textContent=maZycz(karta(kdI).karta)?'Usuń z życzeń':'Do listy życzeń'});
