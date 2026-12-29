@@ -1,4 +1,4 @@
-# Album kart
+# Holoklaser
 
 Prywatny album kart kolekcjonerskich Pokémon: katalog, kolekcja, oryginalne obrazy i ceny. Działa w przeglądarce telefonu, bez serwera.
 

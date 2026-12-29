@@ -1,7 +1,7 @@
 {
-  "name": "Album kart Pokémon",
-  "short_name": "Album kart",
-  "description": "Prywatny album kart kolekcjonerskich: katalog, kolekcja i ceny.",
+  "name": "Holoklaser",
+  "short_name": "Holoklaser",
+  "description": "Skanuj karty Pokémon, sprawdzaj ich ceny, prowadź własny album i porównuj ceny boosterów w polskich sklepach.",
   "lang": "pl",
   "start_url": "./",
   "scope": "./",

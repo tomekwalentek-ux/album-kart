@@ -1,0 +1,11 @@
+{
+  // Ustawienia dla Cloudflare. Każda zmiana w gałęzi main trafia na stronę bez budowania.
+  "name": "holoklaser",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./",
+    // Adresy zostają takie, jak nazwy plików. Przekierowanie zasady.html na /zasady psułoby pracę bez internetu.
+    "html_handling": "none",
+    "not_found_handling": "single-page-application"
+  }
+}

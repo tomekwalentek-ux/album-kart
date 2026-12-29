@@ -1,8 +1,8 @@
 {
- "nazwa": "Album kart Pokémon",
- "krotka": "Album kart",
- "haslo": "",
- "opis": "Prywatny album kart kolekcjonerskich: katalog, kolekcja i ceny.",
+ "nazwa": "Holoklaser",
+ "krotka": "Holoklaser",
+ "haslo": "ceny i album kart Pokémon",
+ "opis": "Skanuj karty Pokémon, sprawdzaj ich ceny, prowadź własny album i porównuj ceny boosterów w polskich sklepach.",
  "domena": "",
  "prowadzi": { "nazwa": "", "adres": "", "nip": "", "email": "" },
  "hosting": { "nazwa": "GitHub, Inc. (USA)", "polityka": "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" },
