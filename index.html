@@ -20,6 +20,7 @@
 <link rel="apple-touch-icon" href="ikony/ikona-192.png">
 <link rel="preconnect" href="https://assets.tcgdex.net">
 <link rel="stylesheet" href="styl.css">
+<script src="wyglad.js"></script>
 </head>
 <body>
 <div class="nowa" id="nowa" hidden><span>Jest nowa wersja aplikacji.</span><button type="button" class="hot" id="nowa-ok">Odśwież</button></div>
@@ -65,6 +66,7 @@
     <div id="zbar" hidden><b id="z-ile"></b><button type="button" id="z-wsz">Zaznacz wszystkie</button><select id="z-co" aria-label="Co zmienić"><option value="segregator">Segregator</option><option value="stan">Stan</option><option value="jezyk">Język</option></select><select id="z-sel" aria-label="Nowa wartość"></select><button type="button" class="hot" id="z-ok">Ustaw</button><button type="button" id="z-nie">Anuluj</button></div>
   </section>
   <section id="katalog" hidden>
+    <div id="k-head"></div>
     <div class="tools"><p id="k-info" role="status">Wczytuję katalog…</p>
       <button type="button" id="k-filt" aria-expanded="false">Filtry</button><button type="button" id="k-custom">Spoza katalogu</button></div>
     <div class="filters" id="k-filters" hidden>
@@ -74,7 +76,7 @@
       <label>Pokaż<select id="kf-mam"><option value="">Wszystkie karty</option><option value="nie">Których nie mam</option><option value="tak">Które mam</option></select></label>
       <label>Kolejność<select id="kf-sort"><option value="">Najlepsze dopasowanie</option><option value="nowe">Od najnowszych</option><option value="stare">Od najstarszych</option></select></label>
     </div>
-    <div id="k-head"></div><div id="k-sets"></div>
+    <div id="k-sets"></div>
     <ul class="list" id="k-out"></ul>
     <p class="center"><button type="button" id="k-more" hidden>Pokaż kolejne</button></p>
   </section>
@@ -131,7 +133,7 @@
 
 <dialog id="kd" aria-labelledby="kd-t"><div class="dlg">
   <div class="dhead" style="grid-template-columns:1fr auto"><div><h2 id="kd-t"></h2><p id="kd-s"></p></div><button type="button" class="x" id="kd-x">Zamknij</button></div>
-  <div class="karta"><button type="button" class="pic" id="kd-ob" aria-label="Powiększ obraz karty"></button><div class="ceny" id="kd-ceny" role="status"></div></div>
+  <div class="karta"><button type="button" class="pic blysk" id="kd-ob" aria-label="Powiększ obraz karty"></button><div class="ceny" id="kd-ceny" role="status"></div></div>
   <div class="body" id="kd-b" style="align-content:start"></div>
   <div class="foot"><button type="button" class="hot" id="kd-add">Dodaj do albumu</button><button type="button" id="kd-h"></button></div></div></dialog>
 <dialog id="pow" aria-label="Obraz karty"><img id="pow-i" alt=""><button type="button" class="x">Zamknij</button></dialog>
@@ -142,9 +144,10 @@
 <dialog id="sgd" aria-labelledby="sg-t"><form class="dlg" id="sg-f" autocomplete="off"><div class="dhead" style="grid-template-columns:1fr auto"><h2 id="sg-t">Nowy segregator</h2><button type="button" class="x" id="sg-x">Zamknij</button></div>
   <div class="body" style="align-content:start"><label>Nazwa<input id="sg-n" maxlength="60" placeholder="np. Do sprzedania na targach"></label></div><div class="foot"><p class="err" id="sg-e" role="alert" hidden></p><button type="submit" class="hot">Zapisz</button></div></form></dialog>
 <dialog id="menu" aria-labelledby="m-title"><div class="dlg">
-  <div class="dhead" style="grid-template-columns:1fr auto"><h2 id="m-title">Kopia i pliki</h2><button type="button" class="x" id="m-x">Zamknij</button></div>
+  <div class="dhead" style="grid-template-columns:1fr auto"><h2 id="m-title">Więcej</h2><button type="button" class="x" id="m-x">Zamknij</button></div>
   <div class="body" style="align-content:start">
     <div id="m-inst" hidden><h3>Ikona na telefonie</h3><p>Aplikacja otworzy się bez paska przeglądarki.</p><button type="button" class="hot" id="m-instal">Dodaj do ekranu głównego</button></div>
+    <div><h3>Wygląd</h3><p>Kolor okładki, jasny albo ciemny ekran, wielkość kart i nazwa albumu.</p><button type="button" id="m-wyg">Dopasuj wygląd</button></div>
     <div><h3>Kopia zapasowa</h3><p><span id="m-kiedy"></span> Wyślij ją sobie na Dysk Google albo mailem.</p><div class="sk-acts"><button type="button" class="main" id="m-share">Wyślij kopię</button><button type="button" id="m-json">Zapisz w telefonie</button></div></div>
     <div><h3>Wczytaj kopię</h3><p>Doda karty, których brakuje w albumie. Istniejących nie zmieni.</p><label class="photo" style="min-height:64px"><span id="m-imp">Wybierz plik kopii</span><input type="file" id="m-file" accept=".json,.txt,application/json,text/plain"></label></div>
     <div id="m-lista" hidden><h3>Porównaj z drugą listą</h3><p id="m-listatxt"></p><button type="button" id="m-por">Pokaż, czego brakuje</button></div>
@@ -152,6 +155,17 @@
     <div><h3>Excel</h3><p>Lista wszystkich egzemplarzy z wartością, kosztami i sprzedażą.</p><button type="button" id="m-xlsx">Pobierz plik Excel</button></div>
     <div id="m-sold" hidden><h3>Sprzedane karty</h3><p id="m-soldtxt" class="num"></p></div>
   </div></div></dialog>
+<dialog id="wyg" aria-labelledby="wg-t"><div class="dlg">
+  <div class="dhead" style="grid-template-columns:1fr auto"><h2 id="wg-t">Dopasuj wygląd</h2><button type="button" class="x" id="wg-x">Zamknij</button></div>
+  <div class="body" style="align-content:start">
+    <div id="wg-pod" aria-hidden="true"></div>
+    <div><h3 id="wg-l1">Kolor okładki</h3><div id="wg-okl" role="group" aria-labelledby="wg-l1"></div></div>
+    <div><h3 id="wg-l2">Wielkość kart</h3><div id="wg-karty" role="group" aria-labelledby="wg-l2"></div></div>
+    <div><h3 id="wg-l3">Jasny czy ciemny</h3><div id="wg-tryb" role="group" aria-labelledby="wg-l3"></div></div>
+    <label>Nazwa albumu<input id="wg-nazwa" maxlength="30" autocomplete="off" placeholder="np. Moja kolekcja"></label>
+    <label class="tak"><input type="checkbox" id="wg-folia"><span>Błysk folii<small>Rzadkie karty mienią się, gdy przechylasz telefon albo przesuwasz po nich palcem.</small></span></label>
+  </div>
+  <div class="foot"><button type="button" class="hot" id="wg-ok">Gotowe</button></div></div></dialog>
 <dialog id="scan" aria-labelledby="sk-title">
   <video id="sk-v" playsinline muted hidden></video><img id="sk-img" alt="Zdjęcie do rozpoznania" hidden>
   <div id="sk-ramka" hidden aria-hidden="true"></div>

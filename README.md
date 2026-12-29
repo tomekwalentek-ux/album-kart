@@ -15,7 +15,7 @@ Przycisk „Wyślij katalog” tworzy link, w którym zapisana jest lista kart. 
 
 Pod każdym zestawem jest lista polskich sklepów z ceną i linkiem.
 
-- Zadanie „Ceny ze sklepów” (`.github/workflows/oferty.yml`) dwa razy dziennie odwiedza sklepy z listy `narzedzia/oferty/sklepy.json` i zapisuje ceny w gałęzi `dane`. Strona czyta je stamtąd. Obok leży `raport.json` z wynikiem dla każdego sklepu.
+- Zadanie „Ceny ze sklepów” (`.github/workflows/oferty.yml`) zwykle dwa razy dziennie odwiedza sklepy z listy `narzedzia/oferty/sklepy.json` i zapisuje ceny w gałęzi `dane`. Strona czyta je stamtąd. Obok leży `raport.json` z wynikiem dla każdego sklepu.
 - Program przedstawia się jako AlbumKartBot, słucha pliku robots.txt, robi przerwy między stronami i omija sklepy, które odmawiają automatom.
 - Na listę trafiają tylko produkty angielskie, które można kupić, z ceną w rozsądnym zakresie. Ceny nie zawierają dostawy.
 - **Wyłączenie:** zakładka Actions, „Ceny ze sklepów”, trzy kropki, Disable workflow. GitHub sam wyłącza takie zadania po 60 dniach bez zmian w repozytorium; włącza się je w tym samym miejscu.

@@ -3,7 +3,8 @@
 name: Ceny ze sklepów
 on:
   schedule:
-    - cron: '17 5,15 * * *' # dwa razy dziennie: po 6 i 16 zimą, po 7 i 17 latem
+    # GitHub potrafi pominąć uruchomienie z harmonogramu, dlatego prób jest osiem na dobę. Pracuje tylko ta, która trafi na ceny starsze niż 10 godzin, czyli zwykle dwie na dobę.
+    - cron: '23 1,4,7,10,13,16,19,22 * * *'
   push:
     branches: [main]
     paths: ['narzedzia/oferty/**', '.github/workflows/oferty.yml']
@@ -23,14 +24,23 @@ jobs:
         run: |
           mkdir -p /tmp/wynik
           git fetch -q --depth 1 origin dane && git show FETCH_HEAD:oferty.json > /tmp/poprzednie.json || echo '{}' > /tmp/poprzednie.json
+      - name: Czy ceny są już stare
+        id: wiek
+        run: |
+          T=$(git log -1 --format=%ct FETCH_HEAD 2>/dev/null || echo 0)
+          H=$(( ($(date +%s) - T) / 3600 ))
+          echo "Ceny mają $H godz."
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$H" -lt 10 ]; then echo 'zbieraj=nie' >> "$GITHUB_OUTPUT"; else echo 'zbieraj=tak' >> "$GITHUB_OUTPUT"; fi
       - name: Zbieranie
         id: zbior
+        if: steps.wiek.outputs.zbieraj == 'tak'
         continue-on-error: true
         env:
           # adresy plików produktowych z sieci partnerskich: [{"id":"","nazwa":"","adres":"","url":""}]
           FEEDY: ${{ secrets.FEEDY || '[]' }}
         run: node narzedzia/oferty/zbierz.mjs --wynik /tmp/wynik --poprzednie /tmp/poprzednie.json
       - name: Zapis w gałęzi dane
+        if: steps.wiek.outputs.zbieraj == 'tak'
         env:
           TOKEN: ${{ github.token }}
         run: |
