@@ -39,10 +39,14 @@ function obroc(p) {
   const m = p.m, s = p.el.querySelectorAll('.slot')[m]; if (!s) return false; p.m = (m + 1) % p.w.length; p.w[m] = x;
   const sc = s.querySelector('.scena'), pod = s.querySelector('.pod'), st = sc.querySelector('.wrz:last-child'); st.classList.add('out'); pod.classList.add('zm');
   sc.insertAdjacentHTML('beforeend', rzecz(x)); sc.lastElementChild.classList.add('in');
-  setTimeout(() => { pod.innerHTML = podpis(x); pod.classList.remove('zm'); const t = document.createElement('template'); t.innerHTML = `<button ${x.a} aria-label="${nazwij(x)}"></button>`; for (const a of [...s.attributes]) if (a.name.startsWith('data-')) s.removeAttribute(a.name); for (const a of t.content.firstChild.attributes) s.setAttribute(a.name, a.value); }, 260);
+  setTimeout(() => { pod.innerHTML = podpis(x); pod.classList.remove('zm'); }, 260);
+  // kto celował w poprzednią rzecz, ten ją jeszcze otworzy: przycisk zmienia się dopiero po obrocie
+  setTimeout(() => { const t = document.createElement('template'); t.innerHTML = `<button ${x.a} aria-label="${nazwij(x)}"></button>`; for (const a of [...s.attributes]) if (a.name.startsWith('data-')) s.removeAttribute(a.name); for (const a of t.content.firstChild.attributes) s.setAttribute(a.name, a.value); }, 640);
   setTimeout(() => { st.remove(); sc.lastElementChild?.classList.remove('in'); }, 720); return true;
 }
-const zajety = () => document.hidden || spokoj.matches || tryb !== 'ruch' || document.querySelector('dialog[open]') || document.activeElement?.matches('input,textarea,select') || document.querySelector('.polka:hover,.polka :focus-visible');
+// chwila spokoju po dotknięciu i przewijaniu
+let dotyk = 0; for (const n of ['pointerdown', 'scroll']) addEventListener(n, () => { dotyk = Date.now(); }, { passive: true, capture: true });
+const zajety = () => Date.now() - dotyk < 2500 || document.hidden || spokoj.matches || tryb !== 'ruch' || document.querySelector('dialog[open]') || document.activeElement?.matches('input,textarea,select') || document.querySelector('.polka:hover,.polka :focus-visible');
 const widac = p => { const r = p.el.getBoundingClientRect(); return p.el.isConnected && r.height > 0 && r.bottom > 80 && r.top < innerHeight; };
 function takt() { if (zajety()) return; const W = Object.values(E).filter(widac); for (let k = 0; k < W.length; k++) if (obroc(W[czyja++ % W.length])) return; }
 
