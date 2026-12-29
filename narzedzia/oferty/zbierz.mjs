@@ -182,9 +182,9 @@ export function zloz(W, poprzednie, teraz) {
     if (!dobre.length) continue; (o[z] ??= {})[t] = dobre.map(x => { uzyte.add(x.s); return x.r ? [x.s, x.c, x.u, x.d, 1] : [x.s, x.c, x.u, x.d]; });
     const H = (h[z + '.' + t] ||= []), min = dobre[0].c; if (H.at(-1)?.[0] === dzien) H.at(-1)[1] = Math.min(H.at(-1)[1], min); else H.push([dzien, min]); while (H.length > 400) H.shift();
   }
-  // akcesoria: najtańsze w każdym sklepie; rodzaj, którego dziś nikt nie podał, zostaje z poprzedniego razu, ale najwyżej trzy dni
-  const a = {}, nk = new Map; for (const { A } of W) for (const x of A || []) { const k = x.t + '|' + x.s; if (!nk.has(k) || nk.get(k).c > x.c) nk.set(k, x); }
-  for (const x of nk.values()) (a[x.t] ||= []).push([x.s, x.c, x.u, 1, x.n, dzien]); for (const L of Object.values(a)) L.sort((x, y) => x[1] - y[1]);
+  // akcesoria: najtańsze w każdym sklepie i najtańsze z Pokémonem; rodzaj, którego dziś nikt nie podał, zostaje z poprzedniego razu, ale najwyżej trzy dni
+  const a = {}, nk = new Map; for (const { A } of W) for (const x of A || []) for (const k of [x.t + '|' + x.s, ...(/ pokemon /.test(norm(x.n)) ? [x.t + '|' + x.s + '|p'] : [])]) if (!nk.has(k) || nk.get(k).c > x.c) nk.set(k, x);
+  for (const x of new Set(nk.values())) (a[x.t] ||= []).push([x.s, x.c, x.u, 1, x.n, dzien]); for (const L of Object.values(a)) L.sort((x, y) => x[1] - y[1]);
   for (const [t, L] of Object.entries(poprzednie?.a || {})) if (!a[t]) { const w = L.filter(x => teraz - Date.parse(x[5]) < 3 * 864e5); if (w.length) a[t] = w; }
   for (const L of Object.values(a)) for (const x of L) uzyte.add(x[0]);
   const s = {}; for (const { R } of W) if (uzyte.has(R.id)) s[R.id] = [R.nazwa, R.adres];
