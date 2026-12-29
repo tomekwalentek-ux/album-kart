@@ -6,6 +6,7 @@ import { zakoduj, odkoduj } from './katalog.js';
 import * as Partner from './partnerzy.js';
 import * as Oferty from './oferty.js';
 import * as Alerty from './alerty.js';
+import * as Polki from './polki.js';
 import './folia.js';
 
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -287,10 +288,10 @@ async function przenies(){const pole=$('z-co').value,v=$('z-sel').value,L=[...za
   try{await db.wsad(L.map(x=>['zmien','karty',x,{[pole]:v}]));toast(`${ile(L.length,'karta','karty','kart')}: ${pole==='segregator'?v?nazwaS(v):'bez segregatora':pole==='stan'?'stan '+v:'język '+JEZ[v]}`);zazn=null;rysuj()}
   catch(e){toast(opisBledu(e))}}
 function rysuj(){document.body.dataset.tab=tab;for(const t of WID)$(t).hidden=t!==tab;document.querySelectorAll('.dock [data-tab]').forEach(b=>b.dataset.tab===tab||b.dataset.tab==='sklep'&&tab==='zyczenia'||b.dataset.tab==='start'&&['statystyki','pokedex','gosc'].includes(tab)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  liczby();znakZ();({start:rysujStart,album:rysujAlbum,katalog:rysujKatalog,zyczenia:rysujZyczenia,statystyki:rysujStat,pokedex:rysujDex,sklep:rysujSklep,gosc:rysujGosc})[tab]()}
+  liczby();znakZ();({start:rysujStart,album:rysujAlbum,katalog:rysujKatalog,zyczenia:rysujZyczenia,statystyki:rysujStat,pokedex:rysujDex,sklep:rysujSklep,gosc:rysujGosc})[tab]();polki()}
 function idz(t){if(t!==tab){if(tab==='pokedex')reg=-1;tab=t;ileK=40;zazn=null;try{location.hash=t}catch{}scrollTo(0,0)}rysuj()}
 // jeden słuchacz dla wszystkich przycisków z atrybutem data-
-document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!b.closest('main,.dock,.find,#kd'))return;if(b.id==='kd-ob')return powieksz();const d=b.dataset,h=k=>k in d;
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!b.closest('main,.dock,.find,#kd,.polka'))return;if(b.id==='kd-ob')return powieksz();const d=b.dataset,h=k=>k in d;
   if(h('scan'))return otworzSkaner();
   if(h('wyglad'))return otworzWyglad();
   if(h('wyslij'))return otworzWys();
@@ -298,7 +299,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(h('al'))return otworzAl(d.al);
   if(h('pow'))return d.pow==='nie'?wylaczPow():wlaczPow();
   if(h('gt')){gkTyp=d.gt;const e=b.closest('.gk'),x=e?.querySelector('.gtyp')?.scrollLeft||0;if(e){const o=document.createElement('div');o.innerHTML=gdzieKupic(+d.gz);const n=o.firstElementChild;e.replaceWith(n);n.querySelector('.gtyp').scrollLeft=x;n.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})}return}
-  if(h('akc'))return otworzKup({akc:d.akc});
+  if(h('polki')){const w={...Wyglad.wczytaj(),polki:d.polki};Wyglad.zapisz(w);Polki.ustawTryb(d.polki);rysuj();if(d.polki==='nie')toast('Półki ukryte. Włączysz je w menu Więcej, „Dopasuj wygląd”.');return}
+  if(h('akc'))return otworzKup({akc:d.akc,skad:d.skad});
   if(h('gf')){goscF=d.gf;ileG=90;return rysujGosc()}
   if(h('gw')){ileG+=90;return rysujGosc()}
   if(h('gu')){ls.set('znajomi',(ls.get('znajomi')||[]).filter(x=>x.kod!==gosc?.kod));gosc=null;toast('Katalog usunięty z tej strony');return idz('start')}
@@ -340,9 +342,9 @@ let wg=null;
 function rysujWyglad(){const w=wg,seg=(n,a)=>`<div class="seg">${a.map(([v,l])=>`<button type="button" data-wg="${n}:${v}" aria-pressed="${w[n]===v}">${l}</button>`).join('')}</div>`,mm=mamTeraz(),I=mm.length?najcenniejsze(mm,8).map(r=>zAlbumu(r)):kat?ladne(kat.map((c,i)=>i).slice(-400),8).map(karta):[],N={duze:2,male:4}[w.karty]||3;
   $('wg-pod').innerHTML=I.length?`<div class="sheet">${I.slice(0,N).map(k=>`<span class="pocket"><span class="pic">${mini(k)}${obraz(k,{leniwie:false})}</span></span>`).join('')}</div>`:'';
   $('wg-okl').innerHTML=Object.entries(Wyglad.OKLADKI).map(([k,n])=>`<button type="button" class="prob" data-okladka="${k}" data-wg="okladka:${k}" aria-pressed="${w.okladka===k}"><i></i>${n}</button>`).join('');
-  $('wg-tryb').innerHTML=seg('tryb',[['','Jak w telefonie'],['light','Jasny'],['dark','Ciemny']]);$('wg-karty').innerHTML=seg('karty',[['duze','Duże'],['srednie','Średnie'],['male','Małe']]);$('wg-folia').checked=w.folia}
+  $('wg-tryb').innerHTML=seg('tryb',[['','Jak w telefonie'],['light','Jasny'],['dark','Ciemny']]);$('wg-karty').innerHTML=seg('karty',[['duze','Duże'],['srednie','Średnie'],['male','Małe']]);$('wg-folia').checked=w.folia;$('wg-polki').innerHTML=seg('polki',[['ruch','Z ruchem'],['stoj','Bez ruchu'],['nie','Ukryte']])}
 function otworzWyglad(){wg=Wyglad.wczytaj();$('wg-nazwa').value=wg.nazwa;rysujWyglad();$('wyg').showModal();$('wyg').scrollTop=0}
-const zapiszWyglad=()=>{Wyglad.zapisz(wg);rysuj()};
+const zapiszWyglad=()=>{Wyglad.zapisz(wg);Polki.ustawTryb(wg.polki);rysuj()};
 $('wyg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='wg-x'||b.id==='wg-ok')return $('wyg').close();if(!b.dataset.wg)return;const[n,v]=b.dataset.wg.split(':');wg[n]=v;zapiszWyglad();rysujWyglad();$('wyg').querySelector(`[data-wg="${n}:${v}"]`)?.focus({preventScroll:true})});
 $('wg-folia').addEventListener('change',e=>{wg.folia=e.target.checked;zapiszWyglad()});$('wg-nazwa').addEventListener('input',e=>{wg.nazwa=e.target.value.trim().slice(0,30);zapiszWyglad()});
 $('m-pow').addEventListener('click',()=>{$('menu').close();idz('zyczenia')});
@@ -354,7 +356,7 @@ const REK=' <i class="rek">reklama</i>';let gkTyp='booster';
 const typyKup=p=>{const t=Oferty.typy(p.id);return[...Object.keys(Oferty.TYPY).filter(x=>t.includes(x)||p.typy.includes(x)),...(p.typy.includes('inne')?['inne']:[])]};
 const odZ=i=>{const p=kup1(i),c=p&&Oferty.od(p.id,'booster');return c?` od ${zl(c)}`:''};
 const kiedyC=()=>{const t=Oferty.kiedy();if(!t)return'';const g=t.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}),dni=Math.round((new Date().setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5);return dni<1?'dziś o '+g:dni===1?'wczoraj o '+g:dzien(new Date(t-t.getTimezoneOffset()*6e4).toISOString())};
-const wierszO=(o,t,m)=>{const l=Partner.sklep(o.url,m),b=Oferty.zaBooster(t,o.cena),op=[o.stan===2?'przedsprzedaż':o.stan===0?'sprawdź dostępność':'',b?zl(b)+' za booster':''].filter(Boolean).join(', '),w=`<span><b>${esc(o.sklep)}</b>${op||l.reklama?`<small>${op}${l.reklama?REK:''}</small>`:''}</span><strong class="num">${zl(o.cena)}</strong>`;return l.href?`<li><a href="${esc(l.href)}" target="_blank" rel="${l.reklama?'sponsored noopener':'noopener'}">${w}<span class="kupb">Do sklepu</span></a></li>`:`<li class="bez">${w}</li>`};
+const wierszO=(o,t,m)=>{const l=Partner.sklep(o.url,m),b=Oferty.zaBooster(t,o.cena),op=[o.stan===2?'przedsprzedaż':o.stan===0?'sprawdź dostępność':'',o.nazwa?esc(o.nazwa):'',b?zl(b)+' za booster':''].filter(Boolean).join(', '),w=`<span><b>${esc(o.sklep)}</b>${op||l.reklama?`<small>${op}${l.reklama?REK:''}</small>`:''}</span><strong class="num">${zl(o.cena)}</strong>`;return l.href?`<li><a href="${esc(l.href)}" target="_blank" rel="${l.reklama?'sponsored noopener':'noopener'}">${w}<span class="kupb">Do sklepu</span></a></li>`:`<li class="bez">${w}</li>`};
 const opisR=L=>L.some(o=>Partner.sklep(o.url).reklama)?'<p class="mut mal">Za zakup z linku oznaczonego „reklama” dostajemy prowizję.</p>':'';
 const podziel=O=>{const z=O.filter(o=>Partner.sklep(o.url).href);return[z,O.filter(o=>!z.includes(o))]};
 // Najniższa cena ze wszystkich sklepów, także tych bez linku
@@ -370,14 +372,14 @@ function gdzieKupic(i){const p=kup1(i);if(!p)return'';noweOferty();const T=Ofert
   const t=T.includes(gkTyp)?gkTyp:T[0],L=Oferty.dla(p.id,t),m=Oferty.min30(p.id,t),Z=podziel(L)[0].slice(0,2);
   return`<section class="gk" aria-label="Gdzie kupić"><div class="h"><h3>Gdzie kupić</h3><small class="mut">ceny ${kiedyC()}</small></div><div class="gtyp">${T.map(x=>`<button type="button" data-gt="${x}" data-gz="${i}" aria-pressed="${x===t}">${Oferty.TYPY[x][0]}<b class="num">od ${zl(Oferty.od(p.id,x))}</b></button>`).join('')}</div>${najC(L,m?`, z 30 dni: ${zl(m)}`:'')}${glowne(szukajP(p,t).slice(0,2),p.id+'-'+t+'-zestaw')}${opisR(Z)}${Z.length?`<ul class="of">${Z.map(o=>wierszO(o,t,p.id+'-'+t+'-zestaw')).join('')}</ul>`:''}<button type="button" data-kupz="${i}" data-typ="${t}">Wszystkie ceny (${L.length})</button></section>`}
 let zak=null; // {zestaw, typ} albo {akc}
-function rysujKup(){const a=zak.akc&&Sklepy.AKCESORIA[zak.akc],p=a?null:kup1(zak.zestaw),T0=p?typyKup(p):[],O=p?Oferty.dla(p.id,zak.typ):[],[Z,X]=podziel(O),sub=(p?p.id+'-'+zak.typ:zak.akc)+'-'+(zak.skad||'okno'),L=a?Sklepy.sklepy(a[2]):szukajP(p,zak.typ),otw=$('kup-b').querySelector('.inne')?.open;
-  if(a){$('kup-t').textContent=a[0];$('kup-s').textContent=a[1]}
+function rysujKup(){const a=zak.akc&&Sklepy.AKCESORIA[zak.akc],p=a?null:kup1(zak.zestaw),T0=p?typyKup(p):[],O=p?Oferty.dla(p.id,zak.typ):Oferty.akc(zak.akc),[Z,X]=podziel(O),sub=(p?p.id+'-'+zak.typ:zak.akc)+'-'+(zak.skad||'okno'),L=a?Sklepy.sklepy(a[2]):szukajP(p,zak.typ),otw=$('kup-b').querySelector('.inne')?.open;
+  if(a){$('kup-t').textContent=a[0];$('kup-s').textContent=a[1]+(O.length?', ceny '+kiedyC():'')}
   else{$('kup-t').textContent=p.nazwa;$('kup-s').textContent=O.length?`Ceny z ${ile(Oferty.ileSklepow(),'sklepu','sklepów','sklepów')}, ${kiedyC()}`:p.stary?'Zestaw wycofany ze sprzedaży':'Wybierz produkt i sklep'}
   $('kup-b').innerHTML=(T0.length>1?`<div class="seg">${T0.map(t=>`<button type="button" data-kt="${t}" aria-pressed="${t===zak.typ}">${Sklepy.PRODUKTY[t][0]}</button>`).join('')}</div>`:'')
     +najC(O)+glowne(L.slice(0,2),sub)
     +(p?`<label class="tak"><input type="checkbox" id="kup-azja"${ls.get('azja')===true?'':' checked'}><span>Pomiń wersje azjatyckie<small>Są zwykle najtańsze. Filtr działa tylko w Allegro.</small></span></label>`:'')
     +(p?.stary?'<p class="hint">Stare boostery bywają podrabiane albo ważone, żeby wybrać te bez rzadkich kart. Kupuj tylko od sprzedawców z dobrą historią.</p>':'')
-    +(O.length?pasekObs(p):'')
+    +(p&&O.length?pasekObs(p):'')
     +(Z.length?`<h3>Sklepy z kartami</h3>${opisR(Z)}<ul class="of">${Z.map(o=>wierszO(o,zak.typ,sub)).join('')}</ul>`:'')
     +(X.length?`<details class="skad inne"${otw||!Z.length?' open':''}><summary>${Z.length?'Ceny w pozostałych sklepach':'Ceny w sklepach'} (${X.length})</summary><p class="mut mal">Sama cena, bez linku, żeby było widać, ile to kosztuje gdzie indziej.</p><ul class="of">${X.map(o=>wierszO(o,zak.typ,sub)).join('')}</ul></details>`:'')
     +`<h3>${p?'Inne miejsca':'Szukaj też w'}</h3><ul class="sklepy male">${[...(p?[['Cardmarket',Sklepy.cardmarket(p.nazwa,zak.typ),'ceny w Europie']]:[]),...L.slice(2)].map(([n,u,o])=>{const l=Partner.link(u,sub);return`<li><a href="${esc(l.href)}" target="_blank" rel="${l.reklama?'sponsored noopener':'noopener'}"><b>${n}</b><small>${o}${l.reklama?REK:''}</small></a></li>`}).join('')}</ul>`
@@ -392,11 +394,31 @@ function rysujSklep(){const o=$('sklep');noweOferty();if(!kat){o.innerHTML='<p>W
   const ok=okazje().map(x=>({...x,i:slo.zestawy.findIndex(z=>z.id===x.id)})).filter(x=>x.i>=0);
   const naz=new Set,tw=[...z.keys()].filter(i=>z.get(i)<ilZ[i]&&kup1(i)&&!kup1(i).stary).sort((a,b)=>z.get(b)-z.get(a)).filter(i=>{const n=kup1(i).nazwa;return!naz.has(n)&&naz.add(n)}).slice(0,6),no=slo.zestawy.map((x,i)=>i).filter(i=>{const p=kup1(i);if(!p||p.stary||p.nazwa!==slo.zestawy[i].n||naz.has(p.nazwa))return false;return true}).sort(nz).slice(0,6);
   const al=potaniale();if(al.length)przeczytane();
-  o.innerHTML=naglZak()+(al.length?`<div class="h"><h2>Potaniało z Twojej listy</h2></div><ul class="ok">${al.slice(0,5).map(wierszAl).join('')}</ul>`:'')
+  if(o.children.length!==3)o.innerHTML='<div></div><div class="polka srodek" hidden></div><div></div>';o.firstElementChild.innerHTML=naglZak();
+  o.lastElementChild.innerHTML=(al.length?`<div class="h"><h2>Potaniało z Twojej listy</h2></div><ul class="ok">${al.slice(0,5).map(wierszAl).join('')}</ul>`:'')
     +(ok.length?`<div class="h"><h2>Okazje</h2><small class="mut">ceny ${kiedyC()}</small></div><ul class="ok">${ok.map(x=>`<li><button type="button" data-kupz="${x.i}" data-typ="${x.typ}" data-skad="okazja"><span class="okob">${obrZ(x.i)}<span class="proc num">−${Math.round(x.taniej*100)}%</span></span><span><b>${esc(slo.zestawy[x.i].n)}, ${Oferty.TYPY[x.typ][0]}</b><small>${esc(x.sklep)}, w innych sklepach zwykle ${zl(x.reszta)}</small></span><strong class="num">${zl(x.cena)}</strong></button></li>`).join('')}</ul>`:'')
     +(tw.length?`<div class="h"><h2>Do Twoich zestawów</h2></div><ul class="zl">${tw.map(i=>w(i,`brakuje Ci ${ile(ilZ[i]-z.get(i),'karty','kart','kart')}`)).join('')}</ul>`:'')
     +`<div class="h"><h2>Najnowsze zestawy</h2></div><ul class="zl">${no.map(i=>w(i,new Date(slo.zestawy[i].d+'T12:00').toLocaleDateString('pl-PL',{month:'long',year:'numeric'}))).join('')}</ul>`
-    +`<div class="h"><h2>Akcesoria</h2></div>${n?`<p style="margin:0 0 10px">Na ${ile(n,'kartę','karty','kart')} wystarczy ${ile_.koszulki} koszulek i ${ile(ile_.strony,'strona','strony','stron')} po 18 kart.${D?` Toploader przyda się do ${ile(D,'karty wartej','kart wartych','kart wartych')} ponad 50 zł.`:''}</p>`:''}<div class="tiles">${Object.entries(Sklepy.AKCESORIA).map(([k,a])=>`<button type="button" data-akc="${k}"><b>${a[0]}</b><small>${a[1]}</small></button>`).join('')}</div>`}
+    +`<div class="h"><h2>Akcesoria</h2></div>${n?`<p style="margin:0 0 10px">Na ${ile(n,'kartę','karty','kart')} wystarczy ${ile_.koszulki} koszulek i ${ile(ile_.strony,'strona','strony','stron')} po 18 kart.${D?` Toploader przyda się do ${ile(D,'karty wartej','kart wartych','kart wartych')} ponad 50 zł.`:''}</p>`:''}<div class="tiles">${Object.entries(Sklepy.AKCESORIA).map(([k,a])=>{const o=Oferty.akc(k)[0];return`<button type="button" data-akc="${k}"><b>${a[0]}</b><small>${a[1]}</small>${o?`<strong class="num">od ${zl(o.cena)}</strong>`:''}</button>`}).join('')}</div>`}
+
+/* ---------- półki po bokach ---------- */
+const KSZTALT={box:'box',pol:'pol',etb:'etb',etbpc:'etb',bundle:'bun',bnb:'pol'};
+const naPolke=(i,t,skad)=>{const p=kup1(i),c=p&&Oferty.od(p.id,t),x=naKafelek(i),k=x!==undefined&&karta(x);return c&&k?{id:p.id+t,rys:t==='booster'?'booster':/^blister/.test(t)?'blister':'bryla',ksztalt:KSZTALT[t],kolor:kolor(k),obraz:mini(k)+obraz(k),nazwa:p.nazwa,opis:Oferty.TYPY[t][0],cena:'od '+zl(c),a:`data-kupz="${i}" data-typ="${t}" data-skad="${skad}"`}:null};
+// Lewa półka: najpierw oglądany zestaw, potem to, co potaniało, okazje, zestawy w toku i najnowsze. Obok siebie stoją różne rodzaje opakowań.
+// Stoją na niej tylko rzeczy, których najniższą cenę ma sklep z linkiem, żeby cena z półki była tą samą, którą widać po kliknięciu.
+const zLinkiem=(id,t)=>{const L=Oferty.dla(id,t);return L.some(o=>o.cena===L[0].cena&&Partner.sklep(o.url).href)};
+function polkaBox(skad){if(!kat||!Oferty.jest())return[];const L=[],byly=new Set,d=(i,t,kazda)=>{const p=i>=0&&kup1(i),x=p&&(kazda||zLinkiem(p.id,t))&&naPolke(i,t,skad);if(x&&!byly.has(x.id)){byly.add(x.id);L.push(x)}},f=tab==='katalog'&&$('kf-zestaw').value;
+  if(f!==''&&f!==false&&kup1(+f)){const T=Oferty.typy(kup1(+f).id);for(const t of T)d(+f,t);for(const t of T)d(+f,t,true)}
+  for(const w of potaniale())if(Alerty.zKlucza(w.karta))d(zestP(w),Alerty.zKlucza(w.karta)[1]);
+  if(skad!=='polka-srodek')for(const x of okazje())d(slo.zestawy.findIndex(z=>z.id===x.id),x.typ);
+  const{z}=moje(),tw=[...z.keys()].filter(i=>z.get(i)<ilZ[i]).sort((a,b)=>z.get(b)-z.get(a)).slice(0,5),no=slo.zestawy.map((x,i)=>i).filter(i=>kup1(i)&&!kup1(i).stary).sort((a,b)=>slo.zestawy[b].d.localeCompare(slo.zestawy[a].d)).slice(0,7),I=[...new Set([...tw,...no])];
+  ['booster','box','etb','bundle'].forEach((t,n)=>I.forEach((i,m)=>{const T=['booster','box','etb','bundle'];d(i,T[(n+m)%4])}));return L.slice(0,f?16:14)}
+// Prawa półka: akcesoria narysowane z kartami użytkownika
+function polkaAkc(skad){if(!kat)return[];const mm=mamTeraz(),T=mm.length?najcenniejsze(mm,9):[],K=T.length?T.map(r=>({k:zAlbumu(r),n:r.nazwa,c:wartosc(r)?.zl||0,o:mini(zAlbumu(r))+obraz(zAlbumu(r),{jez:r.jezyk})})):ladne(kat.map((c,i)=>i).slice(-600),9).map(i=>{const k=karta(i);return{k,n:k.nazwa,c:0,o:mini(k)+obraz(k)}});
+  if(!K.length)return[];const nz=Wyglad.wczytaj().nazwa,n=mm.length;
+  return['magnes','koszulki','toploadery','albumy','strony','pudelka'].map((r,i)=>{const o=Oferty.akc(r)[0],x=K[i%Math.min(K.length,4)],d=T.length&&x.c>=50&&(r==='magnes'||r==='toploadery');return{id:r,rys:r,ksztalt:'',kolor:kolor(x.k),obraz:x.o,obrazy:K.map(y=>y.o),podpis:nz,nazwa:Sklepy.AKCESORIA[r][0],opis:d?`na kartę ${x.n}, wartą ${Math.round(x.c)} zł`:r==='strony'&&n?`na ${ile(n,'kartę','karty','kart')}: ${Sklepy.naAlbum(n).strony}`:Sklepy.AKCESORIA[r][1],cena:o?'od '+zl(o.cena):'Zobacz ceny',a:`data-akc="${r}" data-skad="${skad}"`}})}
+function polki(){if(Polki.szeroko()&&kat)noweOferty();Polki.odswiez();if(tab==='sklep'){const e=$('sklep').querySelector('.polka.srodek');if(e){const A=polkaBox('polka-srodek'),B=polkaAkc('polka-srodek');Polki.wSrodku(e,A.flatMap((x,i)=>i%3===2&&B[(i-2)/3]?[x,B[(i-2)/3]]:[x]))}}}
+Polki.start({tryb:Wyglad.wczytaj().polki,zmiana:()=>polki(),dane:()=>({tytulL:'Boostery i boxy',tytulP:mamTeraz().length?'Dla Twoich kart':'Akcesoria do kart',lewa:polkaBox('polka-lewa'),prawa:polkaAkc('polka-prawa'),reklama:Partner.aktywni().length>0})});
 
 /* ---------- pilnowanie cen i powiadomienia ---------- */
 const naglZak=()=>{const n=zycz.length+obs.length;return`<div class="h"><h2>Zakupy</h2></div><div class="seg caly">${[['sklep','Boostery i boxy'],['zyczenia','Lista życzeń'+(n?` (${n})`:'')]].map(([t,l])=>`<button type="button" data-tab="${t}" aria-pressed="${tab===t}">${l}</button>`).join('')}</div>`};

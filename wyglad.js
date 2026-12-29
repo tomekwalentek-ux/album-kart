@@ -1,6 +1,6 @@
 // Wygląd wybrany w oknie „Dopasuj wygląd”. Zwykły skrypt w nagłówku, żeby kolor okładki był od razu, bez mignięcia.
 (function () {
-  var DOM = { okladka: 'czerwona', tryb: '', karty: 'srednie', folia: true, nazwa: '' };
+  var DOM = { okladka: 'czerwona', tryb: '', karty: 'srednie', folia: true, nazwa: '', polki: 'ruch' };
   var OKLADKI = { czerwona: 'Czerwona', granatowa: 'Granatowa', morska: 'Morska', zielona: 'Zielona', fioletowa: 'Fioletowa', rozowa: 'Różowa', grafitowa: 'Grafitowa' };
   function wczytaj() { var w = {}; try { w = JSON.parse(localStorage.getItem('wyglad')) || {}; } catch (e) { } return Object.assign({}, DOM, w); }
   function zastosuj(w) {
