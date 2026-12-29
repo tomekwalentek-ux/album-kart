@@ -189,7 +189,7 @@ dialog::backdrop{background:#1d1514aa}
 .dok mark{background:var(--hot);color:#1d1514;padding:1px 6px;border-radius:4px}.dok nav{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:26px;border-top:1px solid var(--line);padding-top:8px}.dok nav a{display:inline-flex;align-items:center;min-height:44px}
 
 /* ---- okładka: karty wsunięte w kieszeń ---- */
-.okl{margin-inline:calc(50% - 50vw);background:var(--cover);color:#fff;overflow:hidden}
+.okl{margin-inline:calc(50% - var(--szer,100vw)/2);background:var(--cover);color:#fff;overflow:hidden}
 .wach{display:flex;justify-content:center;height:clamp(140px,40vw,236px);padding-top:clamp(16px,4vw,28px)}
 .fk{flex:none;width:clamp(108px,30vw,188px);min-height:0;height:fit-content;margin-inline:-7px;padding:0;background:none;border-radius:6px;transform:rotate(calc(var(--i)*5.5deg));transform-origin:50% 230%;transition:transform .18s ease-out}
 .fk .pic{display:block;aspect-ratio:63/88;border-radius:4.8% / 3.5%;overflow:hidden;box-shadow:0 0 0 1px #0004,0 5px 16px -4px #000a}

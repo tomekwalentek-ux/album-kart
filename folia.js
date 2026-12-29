@@ -1,5 +1,7 @@
 // Efekt folii: błysk na kartach holo podąża za palcem, myszą albo przechyleniem telefonu.
 // Odczyt czujnika zostaje w telefonie. Działa tylko, gdy efekt jest włączony i system nie prosi o mniej ruchu.
+// szerokość strony bez paska przewijania, żeby okładka sięgała równo od brzegu do brzegu
+new ResizeObserver(() => document.documentElement.style.setProperty('--szer', document.documentElement.clientWidth + 'px')).observe(document.documentElement);
 const spokoj = matchMedia('(prefers-reduced-motion: reduce)'), ogr = (v, m = 1) => Math.max(-m, Math.min(m, v));
 let klatka = 0, baza = null, ost = [9, 9];
 const wlaczona = () => document.documentElement.dataset.folia !== 'nie' && !spokoj.matches;
