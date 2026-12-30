@@ -76,9 +76,9 @@ for (const c of lista) {
     if (!d && !stop) { s[4] = await szukaj(c) || '-'; if (s[4] !== '-') { znalezione++; if (uz.n < MIESIECZNIE) d = await zapytaj(s[4]); } }
   }
   if (stop) break;
-  const g = o => d?.graded?.find(x => x.grader === 'PSA' && String(x.grade) === o), a = g('10'), b = g('9'), p = d?.population, ile = x => x.basis === 'last' ? 1 : x.sales ?? null;
+  const g = o => d?.graded?.find(x => x.grader === 'PSA' && String(x.grade) === o), a = g('10'), b = g('9'), p = d?.population, sprzedazy = x => x.basis === 'last' ? 1 : x.sales ?? null;
   if (a?.median_usd > 0 && b?.median_usd > 0 && p?.psa_10 > 0 && p.psa_total >= MIN_OCENIONYCH) {
-    D.k[c.id] = [zl2(a.median_usd * naEuro), zl2(b.median_usd * naEuro), ile(a), ile(b), Math.round(1e3 * p.psa_10 / p.psa_total) / 1e3, p.psa_total, s[0], dzis, c.w[0] || ''];
+    D.k[c.id] = [zl2(a.median_usd * naEuro), zl2(b.median_usd * naEuro), sprzedazy(a), sprzedazy(b), Math.round(1e3 * p.psa_10 / p.psa_total) / 1e3, p.psa_total, s[0], dzis, c.w[0] || ''];
     s[3] = ''; nowe++;
   } else { s[3] = dzis; s[4] ||= '-'; puste++; if (d) console.log('Brak kompletu:', c.id, c.nazwa, 'PSA 10', !!a, 'PSA 9', !!b, 'ocenionych', p?.psa_total); }
   await czekaj(ODSTEP);
