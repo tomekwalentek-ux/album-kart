@@ -6,6 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https://assets.tcgdex.net https://tcgplayer-cdn.tcgplayer.com; connect-src 'self' blob: https://raw.githubusercontent.com https://api.tcgdex.net https://assets.tcgdex.net https://api.carddex.dev https://api.nbp.pl https://api.frankfurter.dev; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Holoklaser: ceny i album kart Pokémon</title>
 <meta name="description" content="Skanuj karty Pokémon, sprawdzaj ich ceny, prowadź własny album i porównuj ceny boosterów w polskich sklepach.">
+<meta name="serwer" content="">
 <meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Holoklaser: katalog kart">
@@ -64,7 +65,7 @@
     </div>
     <div class="chips" id="a-rodz" role="group" aria-label="Rodzaj karty" hidden></div>
     <div id="a-out"></div>
-    <div id="zbar" hidden><b id="z-ile"></b><button type="button" id="z-wsz">Zaznacz wszystkie</button><select id="z-co" aria-label="Co zmienić"><option value="segregator">Segregator</option><option value="wariant">Rodzaj</option><option value="stan">Stan</option><option value="jezyk">Język</option></select><select id="z-sel" aria-label="Nowa wartość"></select><button type="button" class="hot" id="z-ok">Ustaw</button><button type="button" id="z-nie">Anuluj</button></div>
+    <div id="zbar" hidden><b id="z-ile"></b><button type="button" id="z-wsz">Zaznacz wszystkie</button><select id="z-co" aria-label="Co zmienić"><option value="segregator">Segregator</option><option value="wariant">Rodzaj</option><option value="stan">Stan</option><option value="jezyk">Język</option><option value="oddam">Wymiana</option></select><select id="z-sel" aria-label="Nowa wartość"></select><button type="button" class="hot" id="z-ok">Ustaw</button><button type="button" id="z-nie">Anuluj</button></div>
   </section>
   <section id="katalog" hidden>
     <div id="k-head"></div>
@@ -82,7 +83,7 @@
     <p class="center"><button type="button" id="k-more" hidden>Pokaż kolejne</button>
     <div id="k-kup"></div></p>
   </section>
-  <section id="zyczenia" hidden></section><section id="statystyki" hidden></section><section id="pokedex" hidden></section><section id="sklep" hidden></section><section id="gosc" hidden></section>
+  <section id="zyczenia" hidden></section><section id="statystyki" hidden></section><section id="pokedex" hidden></section><section id="sklep" hidden></section><section id="gosc" hidden></section><section id="wymiana" hidden></section><section id="oferta" hidden></section>
   <footer id="foot"><span id="foot-t">Dane i ceny: otwarta baza TCGdex. Nazwy i obrazy kart należą do Nintendo, Creatures, GAME FREAK i The Pokémon Company. Ta strona nie jest z nimi powiązana.</span> <nav aria-label="O stronie"><a href="zasady.html">Zasady i kontakt</a><a href="prywatnosc.html">Prywatność</a></nav></footer>
 </main>
 
@@ -197,6 +198,9 @@
     <p class="hint" id="wy-info" role="status"></p>
   </div>
   <div class="foot"><button type="button" class="hot" id="wy-ok">Wyślij link</button><button type="button" id="wy-kop">Skopiuj link</button><button type="button" id="wy-pod">Podgląd</button></div></div></dialog>
+<dialog id="wmd" aria-labelledby="wm-t"><div class="dlg">
+  <div class="dhead" style="grid-template-columns:1fr auto"><div><h2 id="wm-t"></h2><p id="wm-s"></p></div><button type="button" class="x" id="wm-x">Zamknij</button></div>
+  <div class="body" id="wm-b" style="align-content:start"></div><div class="foot" id="wm-f"></div></div></dialog>
 <div id="toast" role="status" popover="manual" hidden></div>
 <script type="module" src="app.js"></script>
 </body>

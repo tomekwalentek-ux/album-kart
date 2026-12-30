@@ -25,6 +25,11 @@ def marka():
         if not os.path.exists(R+w['p']):sys.exit(f"zdjecia.json, {k}: nie ma pliku {w['p']}")
     hosty=sorted({h for x in ZG for h in x['hosty']});assert all(re.fullmatch(r'[a-z0-9.-]+',h) for h in hosty),hosty
     t,n=re.subn(r"(img-src 'self' data: blob: https://assets\.tcgdex\.net https://tcgplayer-cdn\.tcgplayer\.com)[^;]*;",lambda m:m[1]+''.join(' https://'+h for h in hosty)+';',t);assert n==1
+    # serwer dopasowań wymiany: bez adresu ta część strony się nie pokazuje; bez danych prowadzącego nie wolno jej włączyć
+    SE=S['wymiana'].strip();assert not SE or re.fullmatch(r'https://[a-z0-9.-]+/?',SE),SE
+    if SE and brak:sys.exit('strona.json: serwer wymiany zbiera dane, więc najpierw uzupełnij: '+', '.join(brak))
+    t,n=re.subn(r'<meta name="serwer" content="[^"]*">',f'<meta name="serwer" content="{e(SE)}">',t);assert n==1
+    t,n=re.subn(r'(connect-src [^;]*?https://api\.frankfurter\.dev)[^;]*;',lambda m:m[1]+(' '+SE.rstrip('/') if SE else '')+';',t);assert n==1
     zapisz('index.html',t)
     M=json.load(open(R+'manifest.webmanifest',encoding='utf8'));M.update(name=S['nazwa'],short_name=S['krotka'],description=S['opis']);zapisz('manifest.webmanifest',json.dumps(M,ensure_ascii=False,indent=2)+'\n')
     # zasady i prywatność
@@ -35,9 +40,9 @@ def marka():
     K={'ZDJECIA':f'<li>{e(", ".join(x["nazwa"] for x in ZG))}: zdjęcia produktów, które pokazujemy za zgodą,</li>\n' if ZG else '','NAZWA':e(S['nazwa']),'PROWADZI':uz(W['nazwa'],'nazwa firmy')+', '+uz(W['adres'],'adres'),'PROWADZI_PELNE':uz(W['nazwa'],'nazwa firmy')+'<br>'+uz(W['adres'],'adres')+(f'<br>NIP {e(W["nip"])}' if W['nip'].strip() else ''),'EMAIL':f'<a href="mailto:{e(W["email"])}">{e(W["email"])}</a>' if W['email'].strip() else uz('','e-mail'),'HOSTING':e(S['hosting']['nazwa']),'HOSTING_POLITYKA':e(S['hosting']['polityka']),'PARTNERZY':par,'STAN':f'{int(d)} {miesiace[int(m)-1]} {r} r','ROBOTS':rob,'PROJEKT':'' if dom else '<p class="note projekt"><b>Projekt.</b> Ten tekst zacznie obowiązywać, gdy strona dostanie własną domenę i dane prowadzącego.</p>'}
     szab=open(R+'narzedzia/strony/szablon.html',encoding='utf8').read()
     for n,ty in(('prywatnosc','Prywatność'),('zasady','Zasady i kontakt')):
-        k={**K,'TYTUL':ty,'TRESC':open(R+f'narzedzia/strony/{n}.html',encoding='utf8').read().strip(),'KANON':f'\n<link rel="canonical" href="{baza}{n}.html">' if dom else ''}
+        k={**K,'WYMIANA':open(R+f'narzedzia/strony/wymiana-{n}.html',encoding='utf8').read() if S['wymiana'].strip() else '','WYJATEK':', chyba że włączysz opisane niżej szukanie chętnych na wymianę' if S['wymiana'].strip() else '','TYTUL':ty,'TRESC':open(R+f'narzedzia/strony/{n}.html',encoding='utf8').read().strip(),'KANON':f'\n<link rel="canonical" href="{baza}{n}.html">' if dom else ''}
         x=szab
-        for _ in range(2):x=re.sub(r'\{\{([A-Z_]+)\}\}',lambda m:k[m[1]],x)
+        for _ in range(3):x=re.sub(r'\{\{([A-Z_]+)\}\}',lambda m:k[m[1]],x)
         zapisz(n+'.html',x)
     if dom:
         zapisz('robots.txt',f'User-agent: *\nAllow: /\nDisallow: /narzedzia/\n\nSitemap: {baza}sitemap.xml\n')
@@ -52,7 +57,7 @@ def modul(n,plik,co):
     k=re.sub(r'^export ','',open(R+plik,encoding='utf8').read(),flags=re.M);assert not re.search(r'^import ',k,re.M),plik
     return f"const {n} = (() => {{\n{k}\nreturn {{ {co} }};\n}})();\n"
 open(R+'tlo.js','w',encoding='utf8').write("// Plik składany przez narzedzia/wydaj.py z ceny.js, oferty.js i alerty.js. Zmieniaj tamte pliki.\n'use strict';\n"+modul('Ceny','ceny.js','pobierz, rynek, kursEuro, zHistoria')+modul('Oferty','oferty.js','wczytaj, najtaniej')+modul('Alerty','alerty.js','przejrzyj, powiadomienie, zKlucza'))
-PL=['./','styl.css','wyglad.js','app.js','folia.js','polki.js','historia.js','staty.js','alerty.js','tlo.js','magazyn.js','ceny.js','skaner.js','sklepy.js','katalog.js','oferty.js','partnerzy.js','partnerzy.json','zdjecia.json','karty.json','slowniki.json','manifest.webmanifest','zasady.html','prywatnosc.html','ikony/ikona-192.png','ikony/znak-96.png']+['skaner/'+f for f in('pracownik.js','decyzja.js','odcisk.wasm','odciski.bin','znaki.json')]+sorted('czcionki/'+f for f in os.listdir(R+'czcionki') if f.endswith('.woff2'))
+PL=['./','styl.css','wyglad.js','app.js','folia.js','polki.js','historia.js','staty.js','wymiana.js','wymiana-widok.js','wymiana-siec.js','alerty.js','tlo.js','magazyn.js','ceny.js','skaner.js','sklepy.js','katalog.js','oferty.js','partnerzy.js','partnerzy.json','zdjecia.json','karty.json','slowniki.json','manifest.webmanifest','zasady.html','prywatnosc.html','ikony/ikona-192.png','ikony/znak-96.png']+['skaner/'+f for f in('pracownik.js','decyzja.js','odcisk.wasm','odciski.bin','znaki.json')]+sorted('czcionki/'+f for f in os.listdir(R+'czcionki') if f.endswith('.woff2'))
 DU=['skaner/'+f for f in('ort.wasm.min.mjs','ort-wasm-simd-threaded.mjs','ort-wasm-simd-threaded.wasm.gz','czytnik.onnx.gz','wykrywacz.onnx.gz')]
 def skrot(l):
     h=hashlib.sha256()

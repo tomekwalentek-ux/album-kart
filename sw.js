@@ -1,11 +1,11 @@
 // Praca bez internetu: powłoka aplikacji i katalog w pamięci telefonu, obrazy kart w miarę oglądania.
 importScripts('tlo.js');
-const WERSJA = 'd4cce2974a';
+const WERSJA = '3ffc440dea';
 // Duże pliki skanera (ok. 9,5 MB) mają osobną pamięć i osobny numer, żeby nowa wersja strony nie pobierała ich od nowa.
 const CZYTNIK = 'czytnik-d0b1248d57';
 const POWLOKA = 'powloka-' + WERSJA, OBRAZY = 'obrazy-1', LIMIT = 4000;
 const DUZE = ["skaner/ort.wasm.min.mjs", "skaner/ort-wasm-simd-threaded.mjs", "skaner/ort-wasm-simd-threaded.wasm.gz", "skaner/czytnik.onnx.gz", "skaner/wykrywacz.onnx.gz"];
-const PLIKI = ["./", "styl.css", "wyglad.js", "app.js", "folia.js", "polki.js", "historia.js", "staty.js", "alerty.js", "tlo.js", "magazyn.js", "ceny.js", "skaner.js", "sklepy.js", "katalog.js", "oferty.js", "partnerzy.js", "partnerzy.json", "zdjecia.json", "karty.json", "slowniki.json", "manifest.webmanifest", "zasady.html", "prywatnosc.html", "ikony/ikona-192.png", "ikony/znak-96.png", "skaner/pracownik.js", "skaner/decyzja.js", "skaner/odcisk.wasm", "skaner/odciski.bin", "skaner/znaki.json", "czcionki/cabin-condensed-latin-600-normal.woff2", "czcionki/cabin-condensed-latin-700-normal.woff2", "czcionki/cabin-condensed-latin-ext-600-normal.woff2", "czcionki/cabin-condensed-latin-ext-700-normal.woff2", "czcionki/cabin-latin-400-normal.woff2", "czcionki/cabin-latin-600-normal.woff2", "czcionki/cabin-latin-ext-400-normal.woff2", "czcionki/cabin-latin-ext-600-normal.woff2"];
+const PLIKI = ["./", "styl.css", "wyglad.js", "app.js", "folia.js", "polki.js", "historia.js", "staty.js", "wymiana.js", "wymiana-widok.js", "wymiana-siec.js", "alerty.js", "tlo.js", "magazyn.js", "ceny.js", "skaner.js", "sklepy.js", "katalog.js", "oferty.js", "partnerzy.js", "partnerzy.json", "zdjecia.json", "karty.json", "slowniki.json", "manifest.webmanifest", "zasady.html", "prywatnosc.html", "ikony/ikona-192.png", "ikony/znak-96.png", "skaner/pracownik.js", "skaner/decyzja.js", "skaner/odcisk.wasm", "skaner/odciski.bin", "skaner/znaki.json", "czcionki/cabin-condensed-latin-600-normal.woff2", "czcionki/cabin-condensed-latin-700-normal.woff2", "czcionki/cabin-condensed-latin-ext-600-normal.woff2", "czcionki/cabin-condensed-latin-ext-700-normal.woff2", "czcionki/cabin-latin-400-normal.woff2", "czcionki/cabin-latin-600-normal.woff2", "czcionki/cabin-latin-ext-400-normal.woff2", "czcionki/cabin-latin-ext-600-normal.woff2"];
 
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(POWLOKA);
@@ -82,11 +82,17 @@ async function wTle() {
   for (const x of N) await pokaz(x.tytul, x.tresc, x.id);
 }
 self.addEventListener('periodicsync', e => { if (e.tag === 'ceny') e.waitUntil(wTle()); });
+// Serwer dopasowań wysyła samo „obudź się”, a treść pobieram stąd, kluczem zapisanym przy włączeniu wymiany.
+self.addEventListener('push', e => e.waitUntil((async () => {
+  let w = {};
+  try { const u = await (await (await caches.open('ustawienia')).match('wymiana')).json(); w = await (await fetch(u.serwer, { method: 'POST', body: JSON.stringify({ co: 'wiesc', klucz: u.klucz }) })).json(); } catch { }
+  await self.registration.showNotification(w.tytul || 'Wymiana kart', { body: w.tresc || 'Masz nową wiadomość. Otwórz, żeby ją zobaczyć.', icon: 'ikony/ikona-192.png', badge: 'ikony/znak-96.png', lang: 'pl', tag: 'wymiana', renotify: true, data: { wymiana: true } });
+})()));
 self.addEventListener('notificationclick', e => {
-  const id = e.notification.data?.id || ''; e.notification.close();
+  const id = e.notification.data?.id || '', wym = !!e.notification.data?.wymiana; e.notification.close();
   e.waitUntil((async () => {
     const o = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).find(c => new URL(c.url).pathname.startsWith(new URL(self.registration.scope).pathname));
-    if (o) { o.postMessage({ cena: id }); return o.focus(); }
-    return self.clients.openWindow('./#cena=' + encodeURIComponent(id));
+    if (o) { o.postMessage(wym ? { wymiana: true } : { cena: id }); return o.focus(); }
+    return self.clients.openWindow(wym ? './#wymiana' : './#cena=' + encodeURIComponent(id));
   })());
 });

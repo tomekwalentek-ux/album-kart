@@ -1,6 +1,6 @@
 # Holoklaser
 
-Prywatny album kart kolekcjonerskich Pokémon: katalog, kolekcja, oryginalne obrazy i ceny. Działa w przeglądarce telefonu, bez serwera.
+Prywatny album kart kolekcjonerskich Pokémon: katalog, kolekcja, oryginalne obrazy, ceny i wymiana kart. Działa w przeglądarce telefonu.
 
 - **Album** zapisuje się tylko w przeglądarce, w której go używasz. W repozytorium nie ma niczyjej kolekcji. Kopię do pliku robi menu „Więcej”.
 - **Obrazy i ceny** wczytują się prosto z otwartej bazy [TCGdex](https://tcgdex.dev). Ceny pochodzą z Cardmarket, kurs euro z NBP.
@@ -10,6 +10,15 @@ Prywatny album kart kolekcjonerskich Pokémon: katalog, kolekcja, oryginalne obr
 ## Katalog dla znajomego
 
 Przycisk „Wyślij katalog” tworzy link, w którym zapisana jest lista kart. Otwiera się tylko na tej stronie, a dane nie trafiają na żaden serwer. W linku nie ma cen zakupu, notatek ani miejsca przechowywania. Link pokazuje album z dnia wysłania.
+
+## Wymiana kart
+
+Zakładka „Wymiana” zestawia podwójne karty z brakami. Podwójne sztuki tego samego rodzaju trafiają na listę „Oddaję” same, a każdą kartę można dodać albo zatrzymać ręką (pole `oddam`). Reguły są w `wymiana.js`, ekrany w `wymiana-widok.js`.
+
+- **Link** `#w=` niesie ofertę (co oddaję, co przyjmę), a `#p=` propozycję wymiany. Działa bez serwera: porównanie liczy przeglądarka osoby, która otworzyła link.
+- **Anonimowe szukanie chętnych** potrzebuje serwera z katalogu `serwer/` (Cloudflare Workers, jedna baza SQLite w Durable Object, darmowy plan). Dopóki `strona.json` ma puste pole `wymiana`, strona tej części nie pokazuje.
+- **Uruchomienie serwera:** 1) w repozytorium dodaj sekrety `CLOUDFLARE_API_TOKEN` i `CLOUDFLARE_ACCOUNT_ID`, 2) zakładka Actions, „Serwer wymiany”, Run workflow, 3) adres z wyniku wpisz do `strona.json` w polu `wymiana` i uruchom `python3 narzedzia/wydaj.py`. Skrypt nie pozwoli na to bez danych prowadzącego, bo serwer przechowuje kontakty.
+- **Wyłączenie:** wyczyść pole `wymiana` i uruchom `wydaj.py`. Serwer usuwa się w panelu Cloudflare.
 
 ## Gdzie kupić
 

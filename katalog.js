@@ -1,14 +1,14 @@
 // Katalog do wysłania znajomemu: lista kart zapisana w samym adresie strony. Nic nie trafia na żaden serwer.
 // Adres: #k= + 2 znaki sumy kontrolnej + dane (base64url) + litera k na końcu, żeby wykryć ucięty link.
 const Z = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
-const DZIEN0 = Date.UTC(2026, 0, 1);
+export const DZIEN0 = Date.UTC(2026, 0, 1);
 
-class Zapis {
+export class Zapis {
   b = [];
   liczba(n) { for (n = Math.max(0, Math.round(n)); n > 127; n = Math.floor(n / 128)) this.b.push(n % 128 + 128); this.b.push(n); }
   tekst(s) { const t = new TextEncoder().encode(s); this.liczba(t.length); this.b.push(...t); }
 }
-class Odczyt {
+export class Odczyt {
   p = 0;
   constructor(b) { this.b = b; }
   bajt() { if (this.p >= this.b.length) throw new Error('ucięty'); return this.b[this.p++]; }
@@ -17,7 +17,7 @@ class Odczyt {
 }
 
 // karty: [{ z: id zestawu, nr: numer karty, n: sztuki }]; zwykłe numery zapisuję jako odstęp od poprzedniego, zwykle to jeden bajt na kartę
-function zapiszKarty(w, karty) {
+export function zapiszKarty(w, karty) {
   const g = new Map();
   for (const k of karty) g.has(k.z) ? g.get(k.z).push(k) : g.set(k.z, [k]);
   w.liczba(g.size);
@@ -31,7 +31,7 @@ function zapiszKarty(w, karty) {
     for (const k of inne) { w.tekst(k.nr); w.liczba(k.n || 1); }
   }
 }
-function czytajKarty(r) {
+export function czytajKarty(r) {
   const o = [];
   for (let g = r.liczba(); g > 0; g--) {
     const z = r.tekst();
@@ -46,33 +46,40 @@ const doTekstu = b => { let o = ''; for (let i = 0; i < b.length; i += 3) { cons
 const zTekstu = s => { const o = []; for (let i = 0; i < s.length; i += 4) { const c = [0, 1, 2, 3].map(j => i + j < s.length ? Z.indexOf(s[i + j]) : 0); if (c.includes(-1)) throw new Error('zły znak'); const x = c[0] << 18 | c[1] << 12 | c[2] << 6 | c[3]; o.push(x >> 16 & 255); if (i + 2 < s.length) o.push(x >> 8 & 255); if (i + 3 < s.length) o.push(x & 255); } return Uint8Array.from(o); };
 const przez = async (b, S, f) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new S(f))).arrayBuffer());
 
-// d: { imie, wartosc: zł albo null, karty, zyczenia, sprzedaz: [{ z, nr, typ, stan, jezyk, cena }] }, gdzie typ, stan i język to małe liczby
-export async function zakoduj(d, teraz = Date.now()) {
-  const w = new Zapis();
-  w.b.push((d.wartosc != null ? 1 : 0) | (d.zyczenia?.length ? 2 : 0) | (d.sprzedaz?.length ? 4 : 0));
-  const t0 = new Date(teraz);
-  w.liczba((Date.UTC(t0.getFullYear(), t0.getMonth(), t0.getDate()) - DZIEN0) / 864e5);
-  w.tekst(d.imie || '');
-  if (d.wartosc != null) w.liczba(d.wartosc);
-  zapiszKarty(w, d.karty);
-  if (d.zyczenia?.length) zapiszKarty(w, d.zyczenia);
-  if (d.sprzedaz?.length) { w.liczba(d.sprzedaz.length); for (const s of d.sprzedaz) { w.tekst(s.z); w.tekst(s.nr); w.b.push(s.typ, s.stan, s.jezyk); w.liczba((s.cena || 0) * 100); } }
+export async function zapakuj(w) {
   let b = Uint8Array.from(w.b), wersja = 1;
   // ściskam dopiero wtedy, gdy wyraźnie skraca link
   if (b.length > 200 && typeof CompressionStream === 'function') { const c = await przez(b, CompressionStream, 'deflate-raw'); if (c.length < b.length * .85) { b = c; wersja = 2; } }
   const t = doTekstu([wersja, ...b]);
   return suma(t) + t + 'k';
 }
-
-export async function odkoduj(kod) {
+export async function rozpakuj(kod) {
   const t = kod.slice(2, -1);
   if (kod.length < 8 || !kod.endsWith('k') || suma(t) !== kod.slice(0, 2)) throw new Error('uszkodzony');
   let b = zTekstu(t);
   const wersja = b[0];
   if (wersja > 2) throw new Error('nowszy');
   b = b.subarray(1);
-  if (wersja === 2) b = await przez(b, DecompressionStream, 'deflate-raw');
-  const r = new Odczyt(b), f = r.bajt(), d = { data: new Date(DZIEN0 + r.liczba() * 864e5 + 432e5).toISOString().slice(0, 10), imie: r.tekst().slice(0, 40), wartosc: null, zyczenia: [], sprzedaz: [] };
+  return new Odczyt(wersja === 2 ? await przez(b, DecompressionStream, 'deflate-raw') : b);
+}
+export const dzisNr = (teraz = Date.now()) => { const t = new Date(teraz); return (Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) - DZIEN0) / 864e5; };
+export const dataNr = n => new Date(DZIEN0 + n * 864e5 + 432e5).toISOString().slice(0, 10);
+
+// d: { imie, wartosc: zł albo null, karty, zyczenia, sprzedaz: [{ z, nr, typ, stan, jezyk, cena }] }, gdzie typ, stan i język to małe liczby
+export async function zakoduj(d, teraz = Date.now()) {
+  const w = new Zapis();
+  w.b.push((d.wartosc != null ? 1 : 0) | (d.zyczenia?.length ? 2 : 0) | (d.sprzedaz?.length ? 4 : 0));
+  w.liczba(dzisNr(teraz));
+  w.tekst(d.imie || '');
+  if (d.wartosc != null) w.liczba(d.wartosc);
+  zapiszKarty(w, d.karty);
+  if (d.zyczenia?.length) zapiszKarty(w, d.zyczenia);
+  if (d.sprzedaz?.length) { w.liczba(d.sprzedaz.length); for (const s of d.sprzedaz) { w.tekst(s.z); w.tekst(s.nr); w.b.push(s.typ, s.stan, s.jezyk); w.liczba((s.cena || 0) * 100); } }
+  return zapakuj(w);
+}
+
+export async function odkoduj(kod) {
+  const r = await rozpakuj(kod), f = r.bajt(), d = { data: dataNr(r.liczba()), imie: r.tekst().slice(0, 40), wartosc: null, zyczenia: [], sprzedaz: [] };
   if (f & 1) d.wartosc = r.liczba();
   d.karty = czytajKarty(r);
   if (f & 2) d.zyczenia = czytajKarty(r);

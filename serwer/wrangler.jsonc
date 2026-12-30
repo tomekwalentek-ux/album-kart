@@ -1,0 +1,14 @@
+{
+  // Serwer dopasowań wymiany kart. Darmowy plan Cloudflare wystarcza: jedna baza SQLite w środku, bez osobnych usług.
+  "name": "holoklaser-wymiana",
+  "main": "index.js",
+  "compatibility_date": "2026-10-01",
+  "durable_objects": { "bindings": [{ "name": "WYMIANA", "class_name": "Wymiana" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Wymiana"] }],
+  "vars": {
+    // strony, które mogą korzystać z serwera, oddzielone spacją
+    "STRONY": "https://tomekwalentek-ux.github.io https://holoklaser.pl",
+    "STRONA": "https://tomekwalentek-ux.github.io/album-kart/"
+  },
+  "observability": { "enabled": false }
+}
