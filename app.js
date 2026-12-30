@@ -10,6 +10,7 @@ import * as Polki from './polki.js';
 import * as Historia from './historia.js';
 import { nrDnia } from './historia.js';
 import * as Staty from './staty.js';
+import { okienko as okienkoR, roznice } from './rodzaj-opis.js';
 import * as Szukaj from './szukaj.js';
 import { slowa, nr, zapytanie, pkt } from './szukaj.js';
 import { utworz as utworzOkno } from './szukaj-okno.js';
@@ -52,8 +53,9 @@ function ileRodz(L,dokladnie){const m=new Map,rozne=new Map;if(dokladnie)for(con
 const egz=id=>id?album.filter(r=>r.karta===id&&r.status!=='sprzedana'):[];
 const sztuki=L=>`${ile(L.length,'sztukę','sztuki','sztuk')}: ${ileRodz(L,true).replace(/^1 (?=[^,]*$)/,'')}`; // „3 sztuki: 2 standard, 1 holo”
 const maszK=L=>{const t=ileRodz(L,true);return t.includes(', ')?`masz ${L.length}: ${t}`:'masz '+t};
-// Czym różnią się rodzaje, które ma ta karta
-const podpR=W=>{const j=new Set(W.map(v=>rodz(v[0])[0]));return j.has('holo')&&j.has('rev')?'Holo ma błyszczącą ilustrację. Reverse holo błyszczy dookoła ilustracji.':j.has('rev')?'Reverse holo błyszczy dookoła ilustracji, standard nie błyszczy.':j.has('holo')&&j.has('std')?'Holo ma błyszczącą ilustrację, standard nie błyszczy.':''};
+// ikona „i” z opisem rodzaju; okienko jest w rodzaj-opis.js
+const PODP='Jak je odróżnić, zobaczysz pod „i”.';
+const ikonaR=(w,k)=>`<button type="button" class="ri" data-ri="${esc(w||'normal')}" data-rz="${esc(k?.zestawId||'')}" data-rr="${esc(k?.rzadkosc||'')}" aria-expanded="false" aria-label="Co to jest: ${esc(wariant(w)||'Standard')}"><i aria-hidden="true">i</i></button>`;
 // Karty z listy PokéCardex dostały najzwyklejszy rodzaj, bo lista go nie podaje. Do czasu sprawdzenia są oznaczone.
 const doSpr=r=>{if(r.status==='sprzedana'||!r.karta)return false;if(r.zgad!==undefined)return r.zgad;const i=poKluczu.get(r.karta);return i!==undefined&&kat[i][8].length>1&&r.id.endsWith('-'+r.karta)&&r.zmieniono===r.dodano};
 async function wczytajKatalog(){try{
@@ -611,7 +613,7 @@ function otworz(k,rec,wart,rodzaj){
   const wl=wlasna?[['normal',0],['holo',0],['reverse',0]]:[...(kk.warianty||[])];if(rec?.wariant&&!wl.some(v=>v[0]===rec.wariant))wl.push([rec.wariant,rec.cm||0]);F.warianty=wl;
   $('g-custom').hidden=!wlasna;$('b-wariant').hidden=!wl.length;
   $('f-wariant').innerHTML=(wl.length>1?'<option value="">Wybierz rodzaj</option>':'')+wl.map(v=>`<option value="${esc(v[0])}">${esc(wariant(v[0]))}</option>`).join('');
-  $('d-rodz').innerHTML=wl.map((v,n)=>{const x=wariant(v[0]).split(', ').slice(1).join(', ');return`<button type="button" data-rw="${n}" aria-pressed="false">${znakR(v[0])}${x?`<span>${esc(x)}</span>`:''}<small class="rm"></small><small class="rc num"></small></button>`}).join('');
+  $('d-rodz').innerHTML=wl.map((v,n)=>{const x=wariant(v[0]).split(', ').slice(1).join(', ');return`<div class="rb"><button type="button" data-rw="${n}" aria-pressed="false">${znakR(v[0])}${x?`<span>${esc(x)}</span>`:''}<small class="rm"></small><small class="rc num"></small></button>${ikonaR(v[0],kk)}</div>`}).join('');
   $('f-segregator').innerHTML='<option value="">Bez segregatora</option>'+segr.map(x=>`<option value="${esc(x.id)}">${esc(x.nazwa)}</option>`).join('');
   $('form').reset();$('f-wariant').value=wl.length===1?wl[0][0]:'';
   const o=ls.get('ostatnie')||{};
@@ -628,15 +630,15 @@ function rynekF(v){const w=F.warianty.find(x=>x[0]===v.wariant)||F.warianty[0],c
   return v.firma?`Cena karty bez oceny: ${zl(naZl(c.eur))}. Kartę z oceną wyceń ręcznie.`:`Cena rynkowa: ${zl(naZl(c.eur)*m)} (${euro(c.eur)} za kartę prawie idealną${m<1?`, stan ${v.stan} liczę jako ${Math.round(m*100)}%`:''}).`}
 // Przyciski rodzaju: ile sztuk już mam i cena; pod nimi, co będzie w albumie po dodaniu
 function rysujRodz(v){const ma=egz(F.k.karta).filter(r=>r.id!==F.id),wyb=F.warianty.find(x=>x[0]===v.wariant),n=Math.max(1,parseInt(v.ilosc)||1);
-  [...$('d-rodz').children].forEach((b,i)=>{const w=F.warianty[i],m=ma.filter(r=>r.wariant===w[0]).length,c=F.k.karta&&kurs&&cenaKarty(F.k.karta,w[1],w[0]);b.setAttribute('aria-pressed',w===wyb);b.querySelector('.rm').textContent=m?`${F.id?'masz jeszcze':'masz'} ${m}`:ma.length?'nie masz':'';b.querySelector('.rc').textContent=c?zl(naZl(c.eur)):''});
-  const t=F.id||v.status==='sprzedana'?'':wyb&&F.k.karta?`Po dodaniu będziesz mieć ${sztuki([...ma,...Array(n).fill({wariant:wyb[0]})])}.`:wyb?'':(ma.length?'Który rodzaj dodajesz? ':'Wybierz rodzaj. ')+podpR(F.warianty);$('d-po').textContent=t;$('d-po').hidden=!t}
+  $('d-rodz').querySelectorAll('[data-rw]').forEach((b,i)=>{const w=F.warianty[i],m=ma.filter(r=>r.wariant===w[0]).length,c=F.k.karta&&kurs&&cenaKarty(F.k.karta,w[1],w[0]);b.setAttribute('aria-pressed',w===wyb);b.querySelector('.rm').textContent=m?`${F.id?'masz jeszcze':'masz'} ${m}`:ma.length?'nie masz':'';b.querySelector('.rc').textContent=c?zl(naZl(c.eur)):''});
+  const t=F.id||v.status==='sprzedana'?'':wyb&&F.k.karta?`Po dodaniu będziesz mieć ${sztuki([...ma,...Array(n).fill({wariant:wyb[0]})])}.`:wyb?'':(ma.length?'Który rodzaj dodajesz? ':'Wybierz rodzaj. ')+roznice(F.warianty,F.k)+(F.warianty.length>1?' '+PODP:'');$('d-po').textContent=t;$('d-po').hidden=!t}
 $('d-rodz').addEventListener('click',e=>{const b=e.target.closest('[data-rw]');if(!b)return;const w=F.warianty[+b.dataset.rw][0],s=$('f-wariant');s.value=s.value===w&&!F.k.karta?'':w;F.zmiana=true;blad('');przelicz()});
 function przelicz(){const v=V();rysujRodz({...v,ilosc:$('f-ilosc').value});const r={waluta:v.waluta,vat:v.vat};for(const p of LICZBY)r[p]=lb(v[p])||0;
   $('c-rynek').textContent=rynekF(v);$('b-kurs').hidden=v.waluta==='PLN';$('b-ocena').hidden=!v.firma;
   document.querySelectorAll('[data-s]').forEach(e=>e.hidden=!e.dataset.s.split(' ').includes(v.status));
   const n=F.id?1:Math.max(1,parseInt($('f-ilosc').value)||1),k=koszt(r);$('c-koszt').textContent=k?`Koszt: ${zl(k)}${n>1?` za sztukę, razem ${zl(k*n)}`:''}`:'';
   $('c-zysk').textContent=v.cenaS?`Zysk przed podatkiem: ${zl(zysk(r))}`:''}
-const blad=(t,pole)=>{$('d-err').textContent=t;$('d-err').hidden=!t;if(pole)(pole==='f-wariant'?$('d-rodz').firstElementChild:$(pole)).focus()};
+const blad=(t,pole)=>{$('d-err').textContent=t;$('d-err').hidden=!t;if(pole)(pole==='f-wariant'?$('d-rodz').querySelector('[data-rw]'):$(pole)).focus()};
 const opisBledu=e=>e?.code==='quota_exceeded'?'W telefonie brakuje miejsca. Zwolnij trochę pamięci i spróbuj ponownie.':'Nie udało się zapisać. Odśwież stronę i spróbuj ponownie.';
 async function zapisz(ev){ev.preventDefault();if(!db){blad('Przeglądarka blokuje zapis, więc nie mogę zapisać karty.');return}
   const v=V(),k=F.k,wl=!k.karta;if(wl&&!v.nazwa.trim())return blad('Wpisz nazwę karty.','f-nazwa');
@@ -709,10 +711,10 @@ function rysujWynik(){const e=$('sk-wynik'),o=dodane[0];e.hidden=!wyn;$('sk-dol'
   if(!wyn.karty.length){e.innerHTML='<h3>Nie poznaję tej karty</h3><p>Zrób zdjęcie z bliska, bez odblasków, z całą kartą w kadrze.</p><div class="sk-acts"><button type="button" class="hot" data-sszukaj>Szukaj w katalogu</button><button type="button" data-sdalej>Pomiń</button></div>';return}
   if(wyn.i===null||wyn.inne){e.innerHTML=wyborS();return rysujSkan()}
   const k=karta(wyn.i),ma=album.filter(r=>r.karta===k.karta&&r.status!=='sprzedana').sort((a,b)=>String(b.dodano).localeCompare(String(a.dodano))),W=k.warianty.length?k.warianty:[['',0]],jed=W.length===1,nw=wersje(wyn.i).length,tyle=v=>ma.filter(r=>r.wariant===v).length;
-  e.innerHTML=`${wyn.pewna||wyn.reczna?'':'<p class="sk-spr">Sprawdź, czy to ta karta.</p>'}<div class="sk-karta"><div><h3>${esc(k.nazwa)}</h3><p>${esc(k.numer)}, ${esc(k.zestaw)}, ${k.rok}</p></div>${jed?`<div class="sk-cena">${znakR(W[0][0])}<p class="num" data-cs="0"></p></div>`:''}</div>
+  e.innerHTML=`${wyn.pewna||wyn.reczna?'':'<p class="sk-spr">Sprawdź, czy to ta karta.</p>'}<div class="sk-karta"><div><h3>${esc(k.nazwa)}</h3><p>${esc(k.numer)}, ${esc(k.zestaw)}, ${k.rok}</p></div>${jed?`<div class="sk-cena"><span class="rz1">${znakR(W[0][0])}${ikonaR(W[0][0],k)}</span><p class="num" data-cs="0"></p></div>`:''}</div>
     <div class="sk-por">${mojSkan()}<figure><span class="pic">${mini(k)}${obraz(k,{leniwie:false})}</span><figcaption>Obraz z bazy</figcaption></figure><button type="button" data-sinne>Obraz się nie zgadza${nw>1?`<small>${ile(nw,'wersja','wersje','wersji')} w zestawie</small>`:''}</button></div>
-    ${juzMam(k,ma)}${jed?'':`<h4>Jaki to rodzaj karty?</h4><p class="mut">${podpR(W)}</p>`}
-    <div class="sk-war">${W.map((v,n)=>`<button type="button" class="hot" data-sd="${n}">${jed?ma.length?'Dodaj następny egzemplarz':'Dodaj do albumu':`<span>${esc(wariant(v[0])||'Dodaj')}</span><small class="num" data-cs="${n}"></small>${tyle(v[0])||ma.length?`<small>${tyle(v[0])?'masz '+tyle(v[0]):'nie masz'}</small>`:''}`}</button>`).join('')}</div>
+    ${juzMam(k,ma)}${jed?'':`<h4>Jaki to rodzaj karty?</h4><p class="mut">${roznice(W,k)} ${PODP}</p>`}
+    <div class="sk-war">${W.map((v,n)=>`<div class="rb"><button type="button" class="hot" data-sd="${n}">${jed?ma.length?'Dodaj następny egzemplarz':'Dodaj do albumu':`<span>${esc(wariant(v[0])||'Dodaj')}</span><small class="num" data-cs="${n}"></small>${tyle(v[0])||ma.length?`<small>${tyle(v[0])?'masz '+tyle(v[0]):'nie masz'}</small>`:''}`}</button>${jed?'':ikonaR(v[0],k)}</div>`).join('')}</div>
     <div class="sk-acts"><button type="button" data-sdalej>${ma.length?'Nie dodawaj':'Pomiń'}</button><button type="button" data-sedyt>Więcej pól</button></div>`;rysujSkan();cenySk()}
 // ceny wpisuję w gotowe miejsca, żeby spóźniona cena nie przerysowała przycisku pod palcem
 function cenySk(){if(wyn?.i==null)return;const k=karta(wyn.i);$('sk-wynik').querySelectorAll('[data-cs]').forEach(e=>{const v=k.warianty[+e.dataset.cs]||['',0],c=cenaKarty(k.karta,v[1],v[0]);e.textContent=c&&kurs?zl(naZl(c.eur)):''})}
@@ -807,6 +809,7 @@ $('m-por').addEventListener('click',()=>{const l=ls.get('lista');if(!l||!kat)ret
 let instal=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instal=e;$('m-inst').hidden=false;if(tab==='zyczenia')poZmianie()});addEventListener('appinstalled',()=>{instal=null;$('m-inst').hidden=true;setTimeout(odczytPow,1500)});
 $('m-instal').addEventListener('click',async()=>{if(!instal)return;instal.prompt();await instal.userChoice;instal=null;$('m-inst').hidden=true});
+okienkoR({$,esc});
 /* ---------- okienko szukania ---------- */
 const Szk=utworzOkno({$,esc,rzad,ile,ls,karta,kolor,obraz,cenaK,skrot,mam,moje,dodatkowa,kat:()=>kat,slo:()=>slo,tab:()=>tab,idz:t=>idz(t),rysuj:()=>rysuj(),odNowa(){ileK=40;if(tab==='gosc')goscF='wszystkie'}});
 

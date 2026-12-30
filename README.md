@@ -20,6 +20,10 @@ Pole u góry przyjmuje nazwę, numer i zestaw w dowolnej kolejności: „pikachu
 - Działają polskie nazwy typów i rodzajów („ogień”, „trener”, „holo”) oraz nazwisko ilustratora.
 - Na zakładce „Album” i na liście życzeń to samo pole filtruje tylko to, co na ekranie.
 
+## Opis rodzaju karty
+
+Przy wyborze rodzaju, w formularzu i po skanie, stoi ikona „i”. Najechanie myszą, dotknięcie albo wejście klawiszem Tab pokazuje, co to za rodzaj, co na karcie błyszczy i jak go poznać. Teksty i wyjątki dla zestawów z lat 2004–2007 są w `rodzaj-opis.js`.
+
 ## Wymiana kart
 
 Zakładka „Wymiana” zestawia podwójne karty z brakami. Podwójne sztuki tego samego rodzaju trafiają na listę „Oddaję” same, a każdą kartę można dodać albo zatrzymać ręką (pole `oddam`). Reguły są w `wymiana.js`, ekrany w `wymiana-widok.js`.
