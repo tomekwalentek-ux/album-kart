@@ -10,6 +10,9 @@ import * as Polki from './polki.js';
 import * as Historia from './historia.js';
 import { nrDnia } from './historia.js';
 import * as Staty from './staty.js';
+import * as Szukaj from './szukaj.js';
+import { slowa, nr, zapytanie, pkt } from './szukaj.js';
+import { utworz as utworzOkno } from './szukaj-okno.js';
 import { utworz as utworzWymiane } from './wymiana-widok.js';
 import './folia.js';
 
@@ -32,22 +35,6 @@ const kolor=k=>KOL[k.typ]||KOL.Colorless;
 const koszt=r=>(r.cena||0)*(r.waluta&&r.waluta!=='PLN'?r.kurs||0:1)+(r.koszty||0);
 const zysk=r=>(r.cenaS||0)-(r.kosztyS||0)-koszt(r);
 function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;try{e.hidePopover();e.showPopover()}catch{}clearTimeout(toast.t);toast.t=setTimeout(()=>{try{e.hidePopover()}catch{}e.hidden=true},3800)}
-
-/* ---------- wyszukiwanie ---------- */
-const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ł/g,'l').replace(/ß/g,'ss');
-const slowa=s=>' '+norm(s).replace(/[^a-z0-9♂♀!?]+/g,' ').trim()+' ';
-const nr=s=>norm(s).replace(/^([a-z]*)0+(?=\d)/,'$1');
-const zapytanie=q=>norm(q).replace(/\s*\/\s*/g,'/').split(/[^a-z0-9♂♀!?\/]+/).filter(Boolean).map(t=>{const p=t.split('/');return p.length>1&&p[0]?{no:nr(p[0]),t:p[1]?nr(p[1]):''}:{w:p.join(''),no:nr(p.join(''))}}).filter(t=>t.no||t.w);
-function pkt(h,toks){let sum=0;for(const t of toks){let s=0;
-  if(t.w===undefined){if(h.no===t.no&&(!t.t||/[a-z]/.test(t.t)||!h.t||String(h.t)===t.t))s=12}
-  else{const e=' '+t.w+' ',p=' '+t.w;
-    if(/\d/.test(t.w)&&h.no===t.no)s=8;
-    if(h.n.includes(e))s=Math.max(s,10);else if(h.n.includes(p))s=Math.max(s,6);
-    else if(h.a.includes(p))s=Math.max(s,h.a.includes(e)?7:4);
-    else if(h.s.includes(e))s=Math.max(s,5);else if(!/^\d+$/.test(t.w)&&h.s.includes(p))s=Math.max(s,3);
-    else if(t.w.length>2&&!/^\d+$/.test(t.w)&&h.n.includes(t.w))s=Math.max(s,1)}
-  if(!s)return 0;sum+=s}
-  return sum+(toks[0]?.w&&h.n.startsWith(' '+toks[0].w)?2:0)}
 
 /* ---------- katalog ---------- */
 let katOk;const katGotowy=new Promise(f=>katOk=f);let ilZ=[],fx={dex:0,il:-1};let kat=null,slo=null,H=[],katErr='',ileK=40,poKluczu=new Map,wyniki=[];
@@ -74,8 +61,7 @@ async function wczytajKatalog(){try{
   const r=await fetch('karty.json');if(!r.ok)throw 0;let txt='';
   if(r.body){const rd=r.body.getReader(),d=new TextDecoder;let n=0;for(;;){const{done,value}=await rd.read();if(done)break;n+=value.length;txt+=d.decode(value,{stream:true});if(!kat)$('k-info').textContent='Wczytuję katalog: '+(n/1e6).toFixed(1).replace('.',',')+' z 2,3 MB'}txt+=d.decode()}else txt=await r.text();
   slo=await s;const k=JSON.parse(txt);
-  const zs=slo.zestawy.map(z=>slowa(z.n+' '+z.alt+' '+z.ab+' '+z.id+' '+z.serie));
-  for(let i=0;i<k.length;i++){const c=k[i];H.push({n:slowa(c[2]),a:slowa(c[3]),s:zs[c[0]],no:nr(c[1]),t:slo.zestawy[c[0]].t});if(i%3000===2999)await new Promise(f=>setTimeout(f))}
+  H=await Szukaj.zbuduj(k,slo);
   k.forEach((c,i)=>{poKluczu.set(slo.zestawy[c[0]].id+'-'+c[1],i);ilZ[c[0]]=(ilZ[c[0]]||0)+1});kat=k;filtryKatalogu();katOk();
   stopka();
 }catch{katErr='Nie udało się wczytać katalogu. Sprawdź internet i odśwież stronę.';katOk()}
@@ -137,12 +123,10 @@ async function zapiszDzien(){if(!db||!kurs||!album.length)return;const mm=mamTer
 function zmianaWartosci(w){const h=db.lista('historia').filter(x=>x.id<dzis()).sort((a,b)=>a.id<b.id?1:-1)[0];if(!h||!h.w)return'';const d=w-h.w;return Math.abs(d)<.01?`bez zmian od ${dzien(h.id)}`:`${d>0?'+':'−'}${zl(Math.abs(d))} od ${dzien(h.id)}`}
 
 const mam=()=>{const m=new Map;for(const r of album)if(r.karta&&r.status!=='sprzedana')m.set(r.karta,(m.get(r.karta)||0)+1);return m};
-function szukajKatalog(){const tk=zapytanie($('q').value),z=$('kf-zestaw').value,rz=$('kf-rzadkosc').value,ty=$('kf-typ').value,ma=$('kf-mam').value,so=$('kf-sort').value,M=ma?mam():null,o=[];
-  for(let i=0;i<kat.length;i++){const c=kat[i];if(z!==''&&c[0]!=z||fx.dex&&!c[9]?.includes(fx.dex)||fx.il>=0&&c[7]!==fx.il||rz&&c[4]!==rz||ty&&(ty.length>1?c[5]!=='P'||(c[6]||'Colorless')!==ty:c[5]!==ty))continue;
-    if(M&&M.has(slo.zestawy[c[0]].id+'-'+c[1])!==(ma==='tak'))continue;
-    const p=tk.length?pkt(H[i],tk):1;if(p)o.push([i,p])}
-  if(so==='stare'){const d=i=>slo.zestawy[kat[i][0]].d;o.sort((a,b)=>d(a[0]).localeCompare(d(b[0]))||a[0]-b[0])}else if(!so&&tk.length)o.sort((a,b)=>b[1]-a[1]||a[0]-b[0]);
-  return o.map(x=>x[0])}
+function szukajKatalog(){const q=$('q').value,z=$('kf-zestaw').value,rz=$('kf-rzadkosc').value,ty=$('kf-typ').value,ma=$('kf-mam').value,so=$('kf-sort').value,M=ma?mam():null;
+  const filtr=i=>{const c=kat[i];return!(z!==''&&c[0]!=z||fx.dex&&!c[9]?.includes(fx.dex)||fx.il>=0&&c[7]!==fx.il||rz&&c[4]!==rz||ty&&(ty.length>1?c[5]!=='P'||(c[6]||'Colorless')!==ty:c[5]!==ty))&&!(M&&M.has(klucz(i))!==(ma==='tak'))};
+  const r=szukajKatalog.r=zapytanie(q).length?Szukaj.szukaj(q,{filtr,luz:!(z||rz||ty||ma||fx.dex||fx.il>=0),waga:Szk.waga().karta}):{wyn:kat.map((c,i)=>i).filter(filtr),bez:'',poprawka:''},o=r.wyn,d=i=>slo.zestawy[kat[i][0]].d;
+  if(so)o.sort(so==='stare'?(a,b)=>d(a).localeCompare(d(b))||a-b:(a,b)=>a-b);return o}
 const SERCE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/></svg>';
 // Najładniejsze karty na początek: rzadkość decyduje, co wystaje z kieszeni zestawu i co jest na jego kafelku.
 const rzad=t=>/Special illustration|Futuristic|RGB|Black White/.test(t)?6:/Illustration|Shiny Ultra|VSTAR|VMAX|LEGEND|Amazing|Radiant|Mega Attack|Pikachu/.test(t)?5:/Hyper|Secret/.test(t)?4:/Ultra|Double|Holo Rare V|LV\.X|PRIME|ACE|Shiny|Full Art/.test(t)?3:/Holo/.test(t)?2:t&&!/^(Common|Uncommon)$/.test(t)?1:0;
@@ -176,13 +160,13 @@ const dodatkowa=s=>/McDonald|POP|Trainer kit|Miscellaneous/i.test(s);
 function rysujKatalog(){
   if(!kat){if(katErr)$('k-info').textContent=katErr;return}
   const{M,z}=moje(),q=$('q').value.trim(),start0=!q&&!fx.dex&&fx.il<0&&!['zestaw','rzadkosc','typ','mam','sort'].some(x=>$('kf-'+x).value);
-  $('k-head').innerHTML=naglowekK(M);$('k-more').hidden=true;{const g=$('kf-zestaw').value!==''?gdzieKupic(+$('kf-zestaw').value):'';$('k-kup').innerHTML=g&&`<div class="zhead">${g}</div>`}
+  $('k-head').innerHTML=start0?Szk.hasla():naglowekK(M);$('k-more').hidden=true;{const g=$('kf-zestaw').value!==''?gdzieKupic(+$('kf-zestaw').value):'';$('k-kup').innerHTML=g&&`<div class="zhead">${g}</div>`}
   if(start0){$('k-info').innerHTML=`<b>${slo.zestawy.length} zestawów</b>${z.size?`, masz karty z ${z.size}`:''}`;$('k-out').innerHTML='';
     if(!$('k-sets')._z||$('k-sets')._z!==zestSig(z)){const g=new Map;slo.zestawy.map((x,i)=>i).sort((a,b)=>slo.zestawy[b].d.localeCompare(slo.zestawy[a].d)).forEach(i=>{const s=slo.zestawy[i].serie;g.has(s)?g.get(s).push(i):g.set(s,[i])});let n=0;const ot=new Set([...document.querySelectorAll('.ser[open]')].map(d=>d.dataset.s));
       $('k-sets').innerHTML=[...g].sort((a,b)=>dodatkowa(a[0])-dodatkowa(b[0])).map(([s,a])=>`<details class="ser" data-s="${esc(s)}" ${ot.size?ot.has(s)?'open':'':n++<2||a.some(i=>z.has(i))?'open':''}><summary>${esc(s)}<small>${ile(a.length,'zestaw','zestawy','zestawów')}</small></summary><ul class="zk">${a.map(i=>zestaw(i,z.get(i)||0,M)).join('')}</ul></details>`).join('');$('k-sets')._z=zestSig(z)}return}
-  wyniki=szukajKatalog();const sl=slowa(q).trim(),zs=sl.length>1&&$('kf-zestaw').value===''?slo.zestawy.map((x,i)=>i).filter(i=>slowa(slo.zestawy[i].n+' '+slo.zestawy[i].ab).includes(' '+sl)).sort((a,b)=>slo.zestawy[b].d.localeCompare(slo.zestawy[a].d)):[];
+  wyniki=szukajKatalog();const R=szukajKatalog.r,zs=q.length>1&&$('kf-zestaw').value===''?Szukaj.zestawy(q,Szk.waga().zestaw).filter(x=>x.p>=1.5).map(x=>x.i):[];
   $('k-sets')._z='';$('k-sets').innerHTML=zs.length?`<ul class="zk">${zs.slice(0,8).map(i=>zestaw(i,z.get(i)||0,M)).join('')}</ul>`:'';
-  $('k-info').innerHTML=wyniki.length?`<b>${ile(wyniki.length,'karta','karty','kart')}</b>`:'Nie ma takiej karty. Sprawdź numer albo zmień filtry.';
+  $('k-info').innerHTML=wyniki.length?`<b>${ile(wyniki.length,'karta','karty','kart')}</b>${Szk.opis(R,q)}`:'Nie ma takiej karty. Sprawdź numer albo zmień filtry.';
   $('k-out').innerHTML=wyniki.slice(0,ileK).map(i=>wierszK(i,M)).join('');$('k-more').hidden=wyniki.length<=ileK}
 const zestSig=z=>[...z].join('|')||'0';
 function resetK(){fx={dex:0,il:-1};$('q').value='';$('k-filters').querySelectorAll('select').forEach(x=>x.selectedIndex=0);ileK=40}
@@ -191,7 +175,7 @@ function pokazK(f){resetK();Object.assign(fx,f);if(f.z!==undefined)$('kf-zestaw'
 /* ---------- album ---------- */
 let db=null,album=[],zycz=[],obs=[],segr=[],sf='',fw='',zazn=null,stanA='czeka',widok=ls.get('widok')||'kieszenie',tab='start';
 const WID=['start','album','katalog','zyczenia','statystyki','pokedex','sklep','gosc','wymiana','oferta'];const maZycz=k=>zycz.some(z=>z.karta===k);const nazwaS=id=>segr.find(x=>x.id===id)?.nazwa||'';
-const hA=r=>{const i=poKluczu.get(r.karta),[a,b]=String(r.numer||'').split('/');return{n:slowa(r.nazwa),a:i!==undefined&&H[i]?H[i].a:' ',s:slowa([r.zestaw,r.miejsce,r.notatki,r.firma].join(' '))+(i!==undefined&&H[i]?H[i].s:''),no:nr(a),t:b?Number(b):0}};
+const hA=r=>{const i=poKluczu.get(r.karta),[a,b]=String(r.numer||'').split('/');return{n:slowa(r.nazwa),a:i!==undefined&&H[i]?H[i].a:' ',s:slowa([r.zestaw,r.miejsce,r.notatki,r.firma].join(' '))+(i!==undefined&&H[i]?H[i].s:''),d:i!==undefined&&H[i]?H[i].d:' ',no:nr(a),t:b?Number(b):0}};
 function szukajAlbum(kazdyRodzaj){const tk=zapytanie($('q').value),v=i=>$('af-'+i).value,od=lb(v('od')),dd=lb(v('do'));
   let o=album.filter(r=>(!sf||r.segregator===sf)&&(!fw||kazdyRodzaj||(fw==='spr'?doSpr(r):rodz(r.wariant)[0]===fw))&&(v('status')==='mam'?r.status!=='sprzedana':!v('status')||r.status===v('status'))&&['jezyk','stan','zestaw','rzadkosc','miejsce'].every(k=>!v(k)||r[k]===v(k))&&!(od>0&&koszt(r)<od)&&!(dd!==null&&koszt(r)>dd)&&(!tk.length||pkt(hA(r),tk)));
   const nn=(a,b)=>String(a.numer).localeCompare(String(b.numer),'pl',{numeric:true}),S={nowe:(a,b)=>String(b.dodano).localeCompare(String(a.dodano)),nazwa:(a,b)=>a.nazwa.localeCompare(b.nazwa,'pl')||nn(a,b),zestaw:(a,b)=>String(b.rok).localeCompare(String(a.rok))||a.zestaw.localeCompare(b.zestaw)||nn(a,b),koszt:(a,b)=>koszt(b)-koszt(a),wartosc:(a,b)=>(wartosc(b)?.zl||0)-(wartosc(a)?.zl||0),zakup:(a,b)=>String(b.data).localeCompare(String(a.data))};
@@ -220,7 +204,7 @@ function rysujAlbum(){const o=$('a-out'),jest=stanA==='jest';$('a-rodz').hidden=
   if(fw==='spr'&&!album.some(doSpr))fw='';paskiR();
   const w=szukajAlbum(),s=suma(w.filter(r=>r.status!=='sprzedana')),ko=w.reduce((a,r)=>a+koszt(r),0),q=$('q').value.trim();
   $('a-info').innerHTML=w.length?`<b>${ile(w.length,'egzemplarz','egzemplarze','egzemplarzy')}</b>${s?`, wartość ${zl(s)}`:''}${ko?`, koszt ${zl(ko)}`:''}`:'';
-  if(!w.length){const n=q&&kat?szukajKatalog().length:0;o.innerHTML=!q&&sf&&!album.some(r=>r.segregator===sf)?'<div class="note"><h2>Ten segregator jest pusty</h2><p>Wróć do wszystkich kart, naciśnij Zaznacz, wybierz karty i przenieś je tutaj.</p><button type="button" class="main" data-wsz>Pokaż wszystkie karty</button></div>':`<div class="note"><h2>${q?'Nie masz takiej karty':'Nic nie pasuje do filtrów'}</h2><p>${q?(n?`W katalogu pasuje ${ile(n,'karta','karty','kart')}.`:'Sprawdź pisownię albo numer.'):'Zmień status lub wyczyść pozostałe filtry.'}</p>${q?'<button type="button" class="hot" data-go="katalog">Szukaj w katalogu</button>':'<button type="button" class="main" data-clear>Wyczyść filtry</button>'}</div>`;return}
+  if(!w.length){const n=q&&kat?szukajKatalog().length*!szukajKatalog.r.bez:0;o.innerHTML=!q&&sf&&!album.some(r=>r.segregator===sf)?'<div class="note"><h2>Ten segregator jest pusty</h2><p>Wróć do wszystkich kart, naciśnij Zaznacz, wybierz karty i przenieś je tutaj.</p><button type="button" class="main" data-wsz>Pokaż wszystkie karty</button></div>':`<div class="note"><h2>${q?'Nie masz takiej karty':'Nic nie pasuje do filtrów'}</h2><p>${q?(n?`Pasujące karty w katalogu: ${n}.`:'Sprawdź pisownię albo numer.'):'Zmień status lub wyczyść pozostałe filtry.'}</p>${q?'<button type="button" class="hot" data-go="katalog">Szukaj w katalogu</button>':'<button type="button" class="main" data-clear>Wyczyść filtry</button>'}</div>`;return}
   const wstep=fw==='spr'?`<div class="note"><h2>Sprawdź rodzaj tych kart</h2><p>Istnieją w kilku rodzajach, a lista, z której je przeniosłeś, nie podawała, który masz. Wpisałem najzwyklejszy. Zaznacz karty, przy których się nie zgadza, i ustaw im właściwy rodzaj.</p><div class="sk-acts"><button type="button" class="hot" data-zrodz>Zaznacz i popraw</button><button type="button" class="main" data-sprok>Reszta się zgadza</button></div></div>`:'';
   o.innerHTML=wstep+(widok==='lista'?`<ul class="list">${w.map(r=>`<li class="row"><span class="chip" style="--c:${kolor(r)}">${esc(String(r.numer).split('/')[0])}${obraz(zAlbumu(r),{jez:r.jezyk})}</span><button type="button" class="txt" data-id="${esc(r.id)}"><b>${esc(r.nazwa)}</b><small>${esc([r.numer,r.zestaw,ocena(r),JEZ[r.jezyk]].filter(Boolean).join(', '))}</small><small>${znakR(r.wariant)} ${esc([wariant(r.wariant).split(', ').slice(1).join(', '),nazwaS(r.segregator),r.miejsce].filter(Boolean).join(', '))}</small></button><span class="end num"><small>${r.status==='sprzedana'?'zysk '+zl(zysk(r)):wartosc(r)?zl(wartosc(r).zl):'bez wyceny'}</small>${r.status!=='kolekcja'?`<span class="tag">${STATUS[r.status]||''}</span>`:''}</span></li>`).join('')}</ul>`:arkusze(w))}
 // koszulka ma 4, 9 albo 16 kieszeni, zależnie od wybranej wielkości kart
@@ -374,12 +358,13 @@ async function przenies(){const pole=$('z-co').value,v=$('z-sel').value,L=[...za
   try{await db.wsad(L.map(x=>['zmien','karty',x,{[pole]:v}]));toast(`${ile(L.length,'karta','karty','kart')}: ${pole==='segregator'?v?nazwaS(v):'bez segregatora':pole==='stan'?'stan '+v:'język '+JEZ[v]}`);zazn=null;rysuj()}
   catch(e){toast(opisBledu(e))}}
 function rysuj(){document.body.dataset.tab=tab;for(const t of WID)$(t).hidden=t!==tab;document.querySelectorAll('.dock [data-tab]').forEach(b=>b.dataset.tab===tab||b.dataset.tab==='sklep'&&tab==='zyczenia'||b.dataset.tab==='start'&&['statystyki','pokedex','gosc','wymiana','oferta'].includes(tab)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  liczby();znakZ();({start:rysujStart,album:rysujAlbum,katalog:rysujKatalog,zyczenia:rysujZyczenia,statystyki:rysujStat,pokedex:rysujDex,sklep:rysujSklep,gosc:rysujGosc,wymiana:Wym.rysuj,oferta:Wym.rysujO})[tab]();polki()}
+  liczby();znakZ();Szk.zakladka();({start:rysujStart,album:rysujAlbum,katalog:rysujKatalog,zyczenia:rysujZyczenia,statystyki:rysujStat,pokedex:rysujDex,sklep:rysujSklep,gosc:rysujGosc,wymiana:Wym.rysuj,oferta:Wym.rysujO})[tab]();polki()}
 function idz(t){if(t!==tab){Wym.odejscie();if(tab==='pokedex')reg=-1;tab=t;ileK=40;zazn=null;try{location.hash=t}catch{}scrollTo(0,0)}rysuj()}
 // jeden słuchacz dla wszystkich przycisków z atrybutem data-
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!b.closest('main,.dock,.find,#kd,#wmd,.polka'))return;if(b.id==='kd-ob')return powieksz();const d=b.dataset,h=k=>k in d;
   if(h('scan'))return otworzSkaner();
   if(h('wy'))return Wym.klik(d,b);
+  if(h('psq'))return Szk.wpisz(d.psq);
   if(h('wyglad'))return otworzWyglad();
   if(h('wyslij'))return otworzWys();
   if(h('kupz')){const p=kup1(+d.kupz);return p&&otworzKup({zestaw:+d.kupz,typ:typyKup(p).includes(d.typ)?d.typ:p.typy[0],skad:d.skad})}
@@ -394,7 +379,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(h('zn')){const x=(ls.get('znajomi')||[])[+d.zn];if(x)location.hash='k='+x.kod;return}
   if(h('pytaj'))return zapytajO();
   if(h('tab')){if(b.closest('.dock')&&d.tab===tab&&tab==='katalog')resetK();if(b.closest('.dock')&&$('q').value&&d.tab!==tab)$('q').value='';return idz(d.tab)}
-  if(h('go')){idz(d.go);return $('q').focus()}
+  if(h('go')){const q=$('q').value.trim();idz(d.go);if(!q)$('q').focus();return}
   if(h('brakz')){pokazK({z:d.brakz});$('kf-mam').value='nie';return rysujKatalog()}
   if(h('z'))return pokazK({z:d.z});if(h('d'))return pokazK({dex:+d.d});if(h('il'))return pokazK({il:+d.il});
   if(h('reset')){resetK();return rysuj()}
@@ -777,8 +762,6 @@ async function menu(){const s=album.filter(r=>r.status==='sprzedana');$('m-sold'
 /* ---------- zdarzenia ---------- */
 const op=(o,f)=>Object.entries(o).map(([k,v])=>`<option value="${k}">${f(k,v)}</option>`).join('');
 $('f-stan').innerHTML=op(STAN,(k,v)=>`${k}: ${v}`)+'<option value="">Nieustalony</option>';$('f-jezyk').innerHTML=op(JEZ,(k,v)=>v)+'<option value="">Nieustalony</option>';$('sk-st').innerHTML=$('f-stan').innerHTML;$('sk-jez').innerHTML=$('f-jezyk').innerHTML;
-let tq;$('q').addEventListener('input',()=>{clearTimeout(tq);tq=setTimeout(()=>{ileK=40;if(tab==='gosc')goscF='wszystkie';if($('q').value.trim()&&['start','statystyki','sklep','wymiana'].includes(tab))return idz('katalog');rysuj()},140)});
-$('q').addEventListener('keydown',e=>{if(e.key==='Enter')$('q').blur()});
 addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(WID.includes(t)&&t!==tab)idz(t)});
 for(const p of['a','k'])$(p+'-filt').addEventListener('click',()=>{const f=$(p+'-filters');f.hidden=!f.hidden;$(p+'-filt').setAttribute('aria-expanded',!f.hidden)});
 $('a-filters').addEventListener('input',()=>rysujAlbum());$('k-filters').addEventListener('input',()=>{ileK=40;rysujKatalog()});
@@ -824,6 +807,9 @@ $('m-por').addEventListener('click',()=>{const l=ls.get('lista');if(!l||!kat)ret
 let instal=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instal=e;$('m-inst').hidden=false;if(tab==='zyczenia')poZmianie()});addEventListener('appinstalled',()=>{instal=null;$('m-inst').hidden=true;setTimeout(odczytPow,1500)});
 $('m-instal').addEventListener('click',async()=>{if(!instal)return;instal.prompt();await instal.userChoice;instal=null;$('m-inst').hidden=true});
+/* ---------- okienko szukania ---------- */
+const Szk=utworzOkno({$,esc,rzad,ile,ls,karta,kolor,obraz,cenaK,skrot,mam,moje,dodatkowa,kat:()=>kat,slo:()=>slo,tab:()=>tab,idz:t=>idz(t),rysuj:()=>rysuj(),odNowa(){ileK=40;if(tab==='gosc')goscF='wszystkie'}});
+
 /* ---------- wymiana ---------- */
 const Wym=utworzWymiane({$,esc,zl,ile,dzien,dzis,ls,lb,toast,STAN,JEZ,POLA,wroc,wAplikacji,mini,obraz,znakR,karta,klucz,kolor,kartyZ,moje,mam,dodatkowa,naLink,zLinkuI,wartosc,koszt,doSpr,odswiezCeny,opisBledu,zapytanie,idz:t=>idz(t),rysujKarte:()=>{if($('kd').open)rysujKarte()},
   nrK:id=>poKluczu.get(id),kat:()=>kat,slo:()=>slo,album:()=>album,zycz:()=>zycz,db:()=>db,tab:()=>tab,gotowy:()=>stanA==='jest',pobiera:()=>!!pobieram,trafia:(i,tk)=>pkt(H[i],tk),rysujJesli:T=>{if(T.includes(tab))rysuj()},

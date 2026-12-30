@@ -32,11 +32,12 @@
     <div><dt>różnych kart</dt><dd id="s-r">0</dd></div>
     <div><dt>wartość</dt><dd id="s-k">0 zł</dd></div>
   </dl>
-</div></header>
+</div><div class="wrap szt"><h2>Znajdź kartę</h2><p>Nazwa, numer albo zestaw, w dowolnej kolejności</p></div></header>
 <div class="bar"><div class="wrap">
   <div class="find">
-    <input id="q" type="search" autocomplete="off" enterkeyhint="search" aria-label="Szukaj" placeholder="Karta, numer lub zestaw">
+    <span class="szp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg><input id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="pod" aria-autocomplete="list" aria-label="Szukaj" placeholder="Nazwa, numer albo zestaw"></span>
     <button id="scanbtn" type="button" class="hot" data-scan>Skanuj</button>
+    <div id="pod" hidden></div>
   </div>
   <nav class="dock" aria-label="Widoki">
     <button type="button" data-tab="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4zM10 20v-6h4v6"/></svg>Start</button>

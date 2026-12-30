@@ -11,6 +11,15 @@ Prywatny album kart kolekcjonerskich Pokémon: katalog, kolekcja, oryginalne obr
 
 Przycisk „Wyślij katalog” tworzy link, w którym zapisana jest lista kart. Otwiera się tylko na tej stronie, a dane nie trafiają na żaden serwer. W linku nie ma cen zakupu, notatek ani miejsca przechowywania. Link pokazuje album z dnia wysłania.
 
+## Szukanie
+
+Pole u góry przyjmuje nazwę, numer i zestaw w dowolnej kolejności: „pikachu 25”, „4/102”, „obf 125”, „tg11”. Reguły są w `szukaj.js`, okienko podpowiedzi w `szukaj-okno.js`.
+
+- Literówki i pisownia ze słuchu („pikaczu”, „czarizard”) są poprawiane na słowa z katalogu. Gdy nic nie pasuje, lista pokazuje najbliższe karty i mówi, które słowo pominęła.
+- Przy tej samej trafności pierwsze są zestawy, które ktoś zbiera, potem najnowsze.
+- Działają polskie nazwy typów i rodzajów („ogień”, „trener”, „holo”) oraz nazwisko ilustratora.
+- Na zakładce „Album” i na liście życzeń to samo pole filtruje tylko to, co na ekranie.
+
 ## Wymiana kart
 
 Zakładka „Wymiana” zestawia podwójne karty z brakami. Podwójne sztuki tego samego rodzaju trafiają na listę „Oddaję” same, a każdą kartę można dodać albo zatrzymać ręką (pole `oddam`). Reguły są w `wymiana.js`, ekrany w `wymiana-widok.js`.
