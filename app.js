@@ -241,7 +241,7 @@ function okladkaPusta(o){const i=kat&&slo.zestawy.map((x,i)=>i).filter(i=>slo.ze
 function rysujStart(){const O=$('start');if(O.children.length!==2)O.innerHTML='<div></div><div></div>';const o=O.lastElementChild,x=[...o.querySelectorAll('.reel')].map(e=>e.scrollLeft),{z}=moje(),mm=mamTeraz(),d=new Date,mies=mm.filter(r=>String(r.dodano).slice(0,7)===dzis().slice(0,7)).length;
   const zs=kat?(z.size?[...z.keys()].sort((a,b)=>z.get(b)/ilZ[b]-z.get(a)/ilZ[a]):slo.zestawy.map((s,i)=>i).filter(i=>!dodatkowa(slo.zestawy[i].serie)).sort((a,b)=>slo.zestawy[b].d.localeCompare(slo.zestawy[a].d))).slice(0,6):[];
   const dod=[...mm].sort((a,b)=>String(b.dodano).localeCompare(String(a.dodano))).slice(0,15),dx=kat?mojeDex().size:0,sp=album.filter(r=>r.status==='sprzedam'||r.status==='wystawiona').length;
-  const top=mm.map(r=>[r,wartosc(r)?.zl||0]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,12).map(x=>x[0]),bez=mm.filter(r=>!wartosc(r)).length,ok=kat?okazje():[],odB=kat&&Math.min(...slo.zestawy.map(z=>Oferty.od(z.id,'booster')||1e9));noweOferty();
+  const top=mm.map(r=>[r,wartosc(r)?.zl||0]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,12).map(x=>x[0]),bez=mm.filter(r=>!wartosc(r)).length,ok=kat?okazje():[],odB=!kat?1e9:Math.min(...slo.zestawy.map(z=>Oferty.od(z.id,'booster')||1e9));noweOferty();
   const noweAl=potaniale().filter(w=>w.alarm.nowy),nZ=zycz.length+obs.length;
   if(mm.length)okladkaStart(O.firstElementChild,mm);else if(stanA!=='czeka')okladkaPusta(O.firstElementChild);
   o.innerHTML=brakA()+(stanA==='jest'&&!album.length?'<p class="mut" style="margin:14px 0 0">Masz kopię albumu? Wczytasz ją w menu Więcej.</p>':'')
