@@ -1,6 +1,6 @@
 // Czy warto gradować: rachunek dla karty i ceny kart z oceną PSA. Wszystkie kwoty w euro.
 // Dane zbiera zadanie „Ceny PSA” (folder narzedzia/grading) i zapisuje w gałęzi "dane-grading" repozytorium.
-const ADRES = 'https://raw.githubusercontent.com/tomekwalentek-ux/album-kart/dane-grading/grading.json', WAZNE = 12 * 36e5;
+const ADRES = 'https://raw.githubusercontent.com/tomekwalentek-ux/album-kart/dane-grading/grading.json', WAZNE = 6e5; // przy otwarciu strony, nie częściej niż co 10 minut
 
 // PSA Europe, ceny wprowadzające z 26 listopada 2026: [wartość karty po ocenie do, opłata za kartę]
 export const CENNIK = [[450, 34.99], [900, 49.99], [1300, 69.99], [2200, 199], [4500, 349], [9000, 599], [Infinity, 999]];
