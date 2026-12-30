@@ -49,7 +49,7 @@ export function okienko({ $, esc }) {
     // okno modalne wyłącza wszystko poza sobą, więc opis musi być w nim
     (b.closest('dialog') || document.body).append(P); P.hidden = false; try { P.showPopover(); } catch { }
     b.setAttribute('aria-expanded', 'true'); b.setAttribute('aria-describedby', 'rio');
-    const r = b.getBoundingClientRect(), w = P.offsetWidth, h = P.offsetHeight, W = document.documentElement.clientWidth, H = innerHeight;
+    const r = b.getBoundingClientRect(), w = P.offsetWidth, h = P.offsetHeight, H = innerHeight, D = b.closest('dialog'), W = D ? D.getBoundingClientRect().left + D.clientWidth : document.documentElement.clientWidth;
     P.style.left = Math.max(12, Math.min(W - w - 12, r.left + r.width / 2 - w / 2)) + 'px';
     P.style.top = (r.bottom + 8 + h < H - 8 ? r.bottom + 8 : r.top - 8 - h > 8 ? r.top - 8 - h : Math.max(8, H - h - 8)) + 'px';
   }
