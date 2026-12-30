@@ -43,8 +43,9 @@ export function wartosci(K, okres, dzis) {
 /* ---------- wzrosty i spadki ----------
    G: [{ klucz, teraz: zł za sztukę, p: [[dzień, zł]], … }] */
 export function ruchy(G, okres, dzis, jed) {
-  const od = poczatek(okres, dzis), L = [];
+  const od = poczatek(okres, dzis), L = [], pominiete = [];
   for (const g of G) {
+    if (g.podbita) { pominiete.push(g); continue; }
     if (!g.teraz || !g.p.length || g.p[0][0] >= dzis) continue;
     const s = Math.max(od, g.p[0][0]), bylo = wDniu(g.p, s, dzis, g.teraz), r = g.teraz - bylo;
     // Przy procentach pomijam karty za grosze: skok z 5 na 10 groszy to 100%, a nic nie znaczy.
@@ -53,7 +54,7 @@ export function ruchy(G, okres, dzis, jed) {
   }
   const m = x => jed === 'proc' ? x.pr : x.r;
   L.sort((a, b) => m(b) - m(a));
-  return { gora: L.filter(x => x.r > 0).slice(0, 5), dol: L.filter(x => x.r < 0).reverse().slice(0, 5), od: L.length ? Math.min(...L.map(x => x.s)) : od, pelny: L.every(x => x.s - od < 4), n: L.length };
+  return { gora: L.filter(x => x.r > 0).slice(0, 5), dol: L.filter(x => x.r < 0).reverse().slice(0, 5), od: L.length ? Math.min(...L.map(x => x.s)) : od, pelny: L.every(x => x.s - od < 4), n: L.length, pominiete };
 }
 
 /* ---------- zestawy ----------

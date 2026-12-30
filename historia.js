@@ -1,9 +1,11 @@
 // Historia cen kart, które są w albumie: Cardmarket przez CardDex (https://carddex.dev).
 // Pobieram ją dopiero po otwarciu statystyk, tylko dla kart z albumu, i zapisuję w przeglądarce razem z ceną karty:
 // ceny[karta].d = { t: kiedy pobrana, n: [[dzień, euro], …], r: [[dzień, euro wersji reverse], …] }
-import { srodek, GODZINA } from './ceny.js';
+import { srodek, podbita, GODZINA } from './ceny.js';
 const API = 'https://api.carddex.dev/v1/prices/history';
 export const DOBA = 864e5;
+// Zmiana numeru każe pobrać historię od nowa, gdy zmienia się sposób jej liczenia.
+export const WERSJA = 2;
 
 // Dni liczę od 1970 roku: łatwo je odejmować i zajmują mało miejsca.
 export const nrDnia = s => typeof s === 'string' && s.length === 10 ? Math.round(Date.parse(s) / DOBA) : (d => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DOBA))(new Date(s));
@@ -31,6 +33,8 @@ export function polacz(stare, nowe, dzis) {
   return przerzedz([...m].filter(x => x[0] > dzis - 400).sort((a, b) => a[0] - b[0]), dzis);
 }
 
+// Dni z pojedynczą, nietypowo drogą sprzedażą pomijam, żeby nie udawały wzrostu.
+const cenaDnia = c => c && !podbita(c) ? c.eur : null;
 const klucz = (id, rev) => idCardDex(id) + (rev ? '::reverse_holo' : '');
 // prosby: [{ id, rev }], najwyżej 50 naraz; oddaje Map z tymi samymi kluczami co prosby.map(kluczProsby)
 export const kluczProsby = p => p.id + (p.rev ? '|r' : '|n');
@@ -40,12 +44,12 @@ export async function pobierz(prosby, dni) {
   const r = await fetch(`${API}?days=${dni}${q(zw, 'ids')}${q(re, 'variants')}`);
   if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { status: r.status });
   const d = (await r.json()).data || {}, m = new Map;
-  for (const p of prosby) m.set(kluczProsby(p), (d[klucz(p.id, p.rev)] || []).map(w => [nrDnia(String(w.date).slice(0, 10)), srodek([w.avg_price, w.low_price, w.trend_price, null, w.avg_7d, w.avg_30d].map(x => Number(x) > 0 ? Number(x) : null))?.eur]).filter(x => x[1] && x[0] > 0));
+  for (const p of prosby) m.set(kluczProsby(p), (d[klucz(p.id, p.rev)] || []).map(w => [nrDnia(String(w.date).slice(0, 10)), cenaDnia(srodek([w.avg_price, w.low_price, w.trend_price, null, w.avg_7d, w.avg_30d].map(x => Number(x) > 0 ? Number(x) : null)))]).filter(x => x[1] && x[0] > 0));
   return m;
 }
 
-export const swieza = c => !!c?.d && Date.now() - c.d.t < 12 * GODZINA;
-export const zostalo = (c, rev, dzis) => { const p = c?.d?.[rev ? 'r' : 'n']; return p?.length ? Math.min(365, dzis - p[p.length - 1][0] + 2) : 365; };
+export const swieza = c => c?.d?.w === WERSJA && Date.now() - c.d.t < 12 * GODZINA;
+export const zostalo = (c, rev, dzis) => { const p = c?.d?.w === WERSJA && c.d[rev ? 'r' : 'n']; return p?.length ? Math.min(365, dzis - p[p.length - 1][0] + 2) : 365; };
 
 // Punkty ceny jednej karty w euro. Gdy historia z CardDex wyraźnie nie pasuje do dzisiejszej ceny (inny produkt),
 // biorę tylko własne zapisy z tej przeglądarki.

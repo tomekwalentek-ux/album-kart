@@ -45,6 +45,9 @@ export function srodek([avg, low, trend, a1, a7, a30]) {
   return { eur: m, low, a1, a7, a30, trend, pewnosc: rozrzut <= .15 ? 2 : rozrzut <= .4 ? 1 : 0 };
 }
 
+// Jedna bardzo droga sprzedaż podbija trend i średnią z tygodnia, choć w ofertach karta dalej kosztuje grosze.
+export const podbita = c => !!(c && c.a30 && c.low && c.eur > 2 * c.a30 && c.low < .25 * c.eur);
+
 // Cena rynkowa wariantu: mediana trendu oraz średnich z 7 i 30 dni.
 export function rynek(c, cm, wariant) {
   if (!c?.v) return null;
