@@ -1,0 +1,57 @@
+# Zbiera ceny kart z oceną PSA i zapisuje je w gałęzi "dane-grading".
+# Potrzebuje sekretu POKEINVEST_KEY (darmowy klucz z pokeinvest.io, 500 zapytań miesięcznie). Bez klucza nic nie robi.
+# Wyłączenie: zakładka Actions, "Ceny PSA", trzy kropki, Disable workflow.
+name: Ceny PSA
+on:
+  schedule:
+    # próba codziennie, praca raz na tydzień: GitHub potrafi pominąć uruchomienie z harmonogramu
+    - cron: '41 4 * * *'
+  workflow_dispatch:
+    inputs:
+      ile:
+        description: Ile kart sprawdzić (za pierwszym razem 440)
+        default: '110'
+permissions:
+  contents: write
+concurrency:
+  group: grading
+jobs:
+  zbierz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Poprzednie dane i ich wiek
+        id: wiek
+        env:
+          KLUCZ: ${{ secrets.POKEINVEST_KEY }}
+        run: |
+          mkdir -p /tmp/stare
+          T=0
+          if git fetch -q --depth 1 origin dane-grading; then
+            git show FETCH_HEAD:grading.json > /tmp/stare/grading.json
+            git show FETCH_HEAD:surowe.json > /tmp/stare/surowe.json
+            T=$(git log -1 --format=%ct FETCH_HEAD)
+          fi
+          DNI=$(( ($(date +%s) - T) / 86400 ))
+          if [ -z "$KLUCZ" ]; then echo 'Brak sekretu POKEINVEST_KEY'; echo 'zbieraj=nie' >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$DNI" -lt 7 ]; then echo "Dane mają $DNI dni"; echo 'zbieraj=nie' >> "$GITHUB_OUTPUT"
+          else echo 'zbieraj=tak' >> "$GITHUB_OUTPUT"; fi
+      - name: Zbieranie
+        if: steps.wiek.outputs.zbieraj == 'tak'
+        env:
+          POKEINVEST_KEY: ${{ secrets.POKEINVEST_KEY }}
+          ILE: ${{ inputs.ile || '110' }}
+        run: node narzedzia/grading/zbierz.mjs --wynik /tmp/wynik --poprzednie /tmp/stare --ile "$ILE"
+      - name: Zapis w gałęzi dane-grading
+        if: steps.wiek.outputs.zbieraj == 'tak'
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd /tmp/wynik
+          git init -q -b dane-grading
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -qm "Ceny PSA z $(TZ=Europe/Warsaw date '+%F %H:%M')"
+          git push -q --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" dane-grading

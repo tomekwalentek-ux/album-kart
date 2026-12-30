@@ -33,6 +33,18 @@ Zakładka „Wymiana” zestawia podwójne karty z brakami. Podwójne sztuki teg
 - **Uruchomienie serwera:** 1) w repozytorium dodaj sekrety `CLOUDFLARE_API_TOKEN` i `CLOUDFLARE_ACCOUNT_ID`, 2) zakładka Actions, „Serwer wymiany”, Run workflow, 3) adres z wyniku wpisz do `strona.json` w polu `wymiana` i uruchom `python3 narzedzia/wydaj.py`. Skrypt nie pozwoli na to bez danych prowadzącego, bo serwer przechowuje kontakty.
 - **Wyłączenie:** wyczyść pole `wymiana` i uruchom `wydaj.py`. Serwer usuwa się w panelu Cloudflare.
 
+## Czy warto gradować
+
+Album i katalog mają filtr „Grading” i kolejność od najlepszych do najgorszych, a strona karty pokazuje rachunek. Reguły i założenia są w `grading.js`.
+
+- **Warto**: średni wynik jest na plusie także wtedy, gdy dziesiątek będzie o 30% mniej, a PSA 10 stanieje o 20%. **Na styk**: na plusie tylko przy dzisiejszych cenach. **Nie warto**: na minusie.
+- **Zestawy młodsze niż 4 miesiące** i karty z mniej niż 3 sprzedażami PSA 10 dostają najwyżej „Na styk”.
+- **Karta z albumu** jest porównywana ze sprzedażą bez oceny, karta z katalogu z zakupem. Sztuki w stanie gorszym niż NM i już ocenione to „Nie warto”.
+- **Dane** zbiera zadanie „Ceny PSA” (`.github/workflows/grading.yml`) raz na tydzień i zapisuje w gałęzi `dane-grading`. Potrzebuje sekretu `POKEINVEST_KEY` z darmowym kluczem z [pokeinvest.io](https://www.pokeinvest.io/data-api). Za pierwszym razem uruchom je ręcznie i wpisz 440 kart.
+- **Warunek źródła**: na ekranie z cenami musi być link „Prices by PokeInvest”. Nie wolno udostępniać ich plików.
+- **Własne ceny** wpisane na stronie karty zostają w tej przeglądarce i mają pierwszeństwo.
+- **Bez danych** filtr i przycisk się nie pokazują. Po zmianie cennika PSA popraw `CENNIK` w `grading.js`.
+
 ## Gdzie kupić
 
 Pod każdym zestawem jest lista polskich sklepów z ceną i linkiem.
@@ -76,6 +88,7 @@ Czytnik tekstu ma około 9,5 MB i pobiera się przy pierwszym skanowaniu.
 | `app.js` | ekrany, wyszukiwanie, formularze |
 | `magazyn.js` | zapis albumu w przeglądarce (IndexedDB) |
 | `ceny.js` | ceny i kurs |
+| `grading.js` | czy warto gradować: rachunek i ceny PSA |
 | `skaner.js`, `skaner/` | rozpoznawanie kart z aparatu i zdjęć |
 | `sklepy.js` | linki do boosterów, boxów i akcesoriów w Allegro, Ceneo i Amazon.pl |
 | `oferty.js` | ceny ze sklepów, okazje |

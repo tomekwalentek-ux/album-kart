@@ -61,8 +61,9 @@
       <label>Zestaw<select id="af-zestaw"></select></label>
       <label>Rzadkość<select id="af-rzadkosc"></select></label>
       <label>Miejsce<select id="af-miejsce"></select></label>
+      <label hidden>Grading<select id="af-grading"><option value="">Każdy</option><option value="tak">Warto</option><option value="moze">Na styk</option><option value="nie">Nie warto</option><option value="brak">Brak danych</option></select></label>
       <label>Koszt w zł<span class="two"><input id="af-od" inputmode="decimal" placeholder="od" aria-label="Koszt od"><input id="af-do" inputmode="decimal" placeholder="do" aria-label="Koszt do"></span></label>
-      <label>Kolejność<select id="af-sort"><option value="nowe">Ostatnio dodane</option><option value="nazwa">Nazwa</option><option value="zestaw">Zestaw i numer</option><option value="wartosc">Wartość malejąco</option><option value="koszt">Koszt malejąco</option><option value="zakup">Data zakupu</option></select></label>
+      <label>Kolejność<select id="af-sort"><option value="nowe">Ostatnio dodane</option><option value="nazwa">Nazwa</option><option value="zestaw">Zestaw i numer</option><option value="wartosc">Wartość malejąco</option><option value="koszt">Koszt malejąco</option><option value="zakup">Data zakupu</option><option value="grading" hidden disabled>Najlepsze do gradingu</option></select></label>
     </div>
     <div class="chips" id="a-rodz" role="group" aria-label="Rodzaj karty" hidden></div>
     <div id="a-out"></div>
@@ -71,14 +72,16 @@
   <section id="katalog" hidden>
     <div id="k-head"></div>
     <div class="tools"><p id="k-info" role="status">Wczytuję katalog…</p>
-      <button type="button" id="k-filt" aria-expanded="false">Filtry</button><button type="button" id="k-custom">Spoza katalogu</button></div>
+      <button type="button" id="k-grad" aria-pressed="false" hidden>Do gradingu</button><button type="button" id="k-filt" aria-expanded="false">Filtry</button><button type="button" id="k-custom">Spoza katalogu</button></div>
     <div class="filters" id="k-filters" hidden>
       <label>Zestaw<select id="kf-zestaw"></select></label>
       <label>Rzadkość<select id="kf-rzadkosc"></select></label>
       <label>Typ<select id="kf-typ"></select></label>
       <label>Pokaż<select id="kf-mam"><option value="">Wszystkie karty</option><option value="nie">Których nie mam</option><option value="tak">Które mam</option></select></label>
-      <label>Kolejność<select id="kf-sort"><option value="">Najlepsze dopasowanie</option><option value="nowe">Od najnowszych</option><option value="stare">Od najstarszych</option></select></label>
+      <label hidden>Grading<select id="kf-grading"><option value="">Każdy</option><option value="tak">Warto</option><option value="moze">Na styk</option><option value="nie">Nie warto</option></select></label>
+      <label>Kolejność<select id="kf-sort"><option value="">Najlepsze dopasowanie</option><option value="nowe">Od najnowszych</option><option value="stare">Od najstarszych</option><option value="grading" hidden disabled>Najlepsze do gradingu</option></select></label>
     </div>
+    <div id="k-grad-op"></div>
     <div id="k-sets"></div>
     <ul class="list" id="k-out"></ul>
     <p class="center"><button type="button" id="k-more" hidden>Pokaż kolejne</button>
