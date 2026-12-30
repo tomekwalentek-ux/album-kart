@@ -20,9 +20,10 @@ const kurs = async w => (await (await fetch(`${NBP}/api/exchangerates/rates/a/${
 const naEuro = await kurs('usd') / await kurs('eur');
 if (!(naEuro > .4 && naEuro < 2)) throw new Error('Dziwny kurs: ' + naEuro);
 
-// 1. Karty, przy których grading w ogóle może się opłacać: rzadkie, angielskie, z zestawów od 2023 roku
-const RZADKIE = /illustration|ultra|hyper|secret|shiny|pikachu rare|rgb|black white|futuristic|mega attack/i;
-const wybrane = kat.filter(c => { const z = slo.zestawy[c[0]]; return z.sid && z.d >= '2023-01-01' && z.d <= dzis && RZADKIE.test(c[4]); }).map(c => ({ id: slo.zestawy[c[0]].id + '-' + c[1], w: c[8].map(v => slo.warianty[v[0]].split('/')[0]) }));
+// 1. Karty, przy których grading w ogóle może się opłacać: angielskie, z zestawów od 2023 roku, bez zwykłych.
+// Pusta rzadkość zostaje, bo baza nie podaje jej np. dla 30th Classic Collection.
+const ZWYKLE = /^(common|uncommon|rare)$/i;
+const wybrane = kat.filter(c => { const z = slo.zestawy[c[0]]; return z.sid && z.d >= '2023-01-01' && z.d <= dzis && !ZWYKLE.test(c[4]); }).map(c => ({ id: slo.zestawy[c[0]].id + '-' + c[1], w: c[8].map(v => slo.warianty[v[0]].split('/')[0]) }));
 
 // 2. Cena surowa i numer produktu; odświeżam po 25 dniach
 const tcg = o => { if (!o || typeof o !== 'object') return 0; for (const [k, v] of Object.entries(o)) { if (k === 'productId' && +v) return +v; const x = tcg(v); if (x) return x; } return 0; };
@@ -65,5 +66,5 @@ for (const [id, x] of Object.entries(D.k)) if (S[id]?.[0]) x[6] = S[id][0];
 await mkdir(wynik, { recursive: true });
 await writeFile(wynik + '/grading.json', JSON.stringify({ v: 1, t: new Date().toISOString(), zrodlo: 'Prices by PokeInvest, https://www.pokeinvest.io', uz, k: D.k }));
 await writeFile(wynik + '/surowe.json', JSON.stringify(S));
-console.log(`Karty: ${wybrane.length} rzadkich, ${lista.length} w tej turze, nowe ceny PSA: ${nowe}, bez danych: ${puste}, razem w pliku: ${Object.keys(D.k).length}. Zapytania w tym miesiącu: ${uz.n} z ${MIESIECZNIE}.${bledy ? ' Błędy TCGdex: ' + bledy + '.' : ''}${stop ? ' ' + stop : ''}`);
+console.log(`Karty: ${wybrane.length} bez zwykłych, ${lista.length} w tej turze, nowe ceny PSA: ${nowe}, bez danych: ${puste}, razem w pliku: ${Object.keys(D.k).length}. Zapytania w tym miesiącu: ${uz.n} z ${MIESIECZNIE}.${bledy ? ' Błędy TCGdex: ' + bledy + '.' : ''}${stop ? ' ' + stop : ''}`);
 if (stop && !nowe) process.exit(1);

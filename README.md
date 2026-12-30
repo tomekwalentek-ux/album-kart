@@ -40,6 +40,7 @@ Album i katalog mają filtr „Grading” i kolejność od najlepszych do najgor
 - **Warto**: średni wynik jest na plusie także wtedy, gdy dziesiątek będzie o 30% mniej, a PSA 10 stanieje o 20%. **Na styk**: na plusie tylko przy dzisiejszych cenach. **Nie warto**: na minusie.
 - **Zestawy młodsze niż 4 miesiące** i karty z mniej niż 3 sprzedażami PSA 10 dostają najwyżej „Na styk”.
 - **Karta z albumu** jest porównywana ze sprzedażą bez oceny, karta z katalogu z zakupem. Sztuki w stanie gorszym niż NM i już ocenione to „Nie warto”.
+- **Przycisk w albumie** pokazuje karty „Warto”, a gdy takich nie ma, te „Na styk”.
 - **Dane** zbiera zadanie „Ceny PSA” (`.github/workflows/grading.yml`) raz na tydzień i zapisuje w gałęzi `dane-grading`. Potrzebuje sekretu `POKEINVEST_KEY` z darmowym kluczem z [pokeinvest.io](https://www.pokeinvest.io/data-api). Za pierwszym razem uruchom je ręcznie i wpisz 440 kart.
 - **Warunek źródła**: na ekranie z cenami musi być link „Prices by PokeInvest”. Nie wolno udostępniać ich plików.
 - **Własne ceny** wpisane na stronie karty zostają w tej przeglądarce i mają pierwszeństwo.
