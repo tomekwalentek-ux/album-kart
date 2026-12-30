@@ -5,7 +5,7 @@ import { srodek, podbita, GODZINA } from './ceny.js';
 const API = 'https://api.carddex.dev/v1/prices/history';
 export const DOBA = 864e5;
 // Zmiana numeru każe pobrać historię od nowa, gdy zmienia się sposób jej liczenia.
-export const WERSJA = 2;
+export const WERSJA = 3;
 
 // Dni liczę od 1970 roku: łatwo je odejmować i zajmują mało miejsca.
 export const nrDnia = s => typeof s === 'string' && s.length === 10 ? Math.round(Date.parse(s) / DOBA) : (d => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DOBA))(new Date(s));
@@ -33,8 +33,9 @@ export function polacz(stare, nowe, dzis) {
   return przerzedz([...m].filter(x => x[0] > dzis - 400).sort((a, b) => a[0] - b[0]), dzis);
 }
 
-// Dni z pojedynczą, nietypowo drogą sprzedażą pomijam, żeby nie udawały wzrostu.
-const cenaDnia = c => c && !podbita(c) ? c.eur : null;
+// Pomijam dni z pojedynczą, nietypowo drogą sprzedażą oraz pierwsze dni po premierze, gdy nie ma jeszcze żadnej średniej:
+// takie ceny udawałyby ogromny wzrost albo spadek.
+const cenaDnia = c => c && (c.a7 || c.a30) && !podbita(c) ? c.eur : null;
 const klucz = (id, rev) => idCardDex(id) + (rev ? '::reverse_holo' : '');
 // prosby: [{ id, rev }], najwyżej 50 naraz; oddaje Map z tymi samymi kluczami co prosby.map(kluczProsby)
 export const kluczProsby = p => p.id + (p.rev ? '|r' : '|n');
