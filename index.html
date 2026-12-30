@@ -62,8 +62,9 @@
       <label>Koszt w zł<span class="two"><input id="af-od" inputmode="decimal" placeholder="od" aria-label="Koszt od"><input id="af-do" inputmode="decimal" placeholder="do" aria-label="Koszt do"></span></label>
       <label>Kolejność<select id="af-sort"><option value="nowe">Ostatnio dodane</option><option value="nazwa">Nazwa</option><option value="zestaw">Zestaw i numer</option><option value="wartosc">Wartość malejąco</option><option value="koszt">Koszt malejąco</option><option value="zakup">Data zakupu</option></select></label>
     </div>
+    <div class="chips" id="a-rodz" role="group" aria-label="Rodzaj karty" hidden></div>
     <div id="a-out"></div>
-    <div id="zbar" hidden><b id="z-ile"></b><button type="button" id="z-wsz">Zaznacz wszystkie</button><select id="z-co" aria-label="Co zmienić"><option value="segregator">Segregator</option><option value="stan">Stan</option><option value="jezyk">Język</option></select><select id="z-sel" aria-label="Nowa wartość"></select><button type="button" class="hot" id="z-ok">Ustaw</button><button type="button" id="z-nie">Anuluj</button></div>
+    <div id="zbar" hidden><b id="z-ile"></b><button type="button" id="z-wsz">Zaznacz wszystkie</button><select id="z-co" aria-label="Co zmienić"><option value="segregator">Segregator</option><option value="wariant">Rodzaj</option><option value="stan">Stan</option><option value="jezyk">Język</option></select><select id="z-sel" aria-label="Nowa wartość"></select><button type="button" class="hot" id="z-ok">Ustaw</button><button type="button" id="z-nie">Anuluj</button></div>
   </section>
   <section id="katalog" hidden>
     <div id="k-head"></div>
@@ -93,7 +94,7 @@
       <label class="wide">Nazwa<input id="f-nazwa"></label><label>Numer<input id="f-numer" placeholder="np. 201/165"></label><label>Zestaw<input id="f-zestaw"></label></fieldset>
     <fieldset><legend id="l-egz">Nowy egzemplarz</legend>
       <p class="wide hint" id="d-hint" hidden></p>
-      <label class="wide" id="b-wariant">Wariant<select id="f-wariant"></select></label>
+      <div class="wide" id="b-wariant"><span id="l-rodz">Rodzaj karty</span><div class="rodzaje" id="d-rodz" role="group" aria-labelledby="l-rodz"></div><select id="f-wariant" hidden></select><p class="hint" id="d-po" role="status" hidden></p></div>
       <label>Stan<select id="f-stan"></select></label>
       <label>Język karty<select id="f-jezyk"></select></label>
       <label>Firma oceniająca<select id="f-firma"><option value="">Bez oceny</option><option>PSA</option><option>CGC</option><option>BGS</option><option>ACE</option><option>Inna</option></select></label>
@@ -178,7 +179,7 @@
     <div id="sk-ost" hidden></div>
     <div id="sk-dol">
       <div class="sk-acts"><label class="btn"><span>Z galerii</span><input type="file" id="sk-gal" accept="image/*" multiple></label><label class="btn"><span>Zrób zdjęcie</span><input type="file" id="sk-foto" accept="image/*" capture="environment"></label></div>
-      <details id="sk-ust"><summary>Dodaję jako: <b id="sk-jako"></b></summary><div class="sk-pola"><label class="wide">Stan<select id="sk-st"></select></label><label>Język<select id="sk-jez"></select></label><label>Segregator<select id="sk-segr"></select></label><label class="wide sk-tak"><input type="checkbox" id="sk-razu"><span>Dodawaj bez pytania<small>Zapytam o wariant, o kolejną sztukę i gdy nie będę pewny karty.</small></span></label></div></details>
+      <details id="sk-ust"><summary>Dodaję jako: <b id="sk-jako"></b></summary><div class="sk-pola"><label class="wide">Stan<select id="sk-st"></select></label><label>Język<select id="sk-jez"></select></label><label>Segregator<select id="sk-segr"></select></label><label class="wide sk-tak"><input type="checkbox" id="sk-razu"><span>Dodawaj bez pytania<small>Zapytam o rodzaj, o kolejną sztukę i gdy nie będę pewny karty.</small></span></label></div></details>
     </div>
     <div id="sk-wynik" aria-live="polite" hidden></div>
   </div>
