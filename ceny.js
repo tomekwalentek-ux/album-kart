@@ -35,10 +35,10 @@ export function zHistoria(nowa, stara) {
     const w = [nowa.u, srodek(p.n)?.eur ?? null, srodek(p.h)?.eur ?? null], i = h.findIndex(x => x[0] === nowa.u);
     if (i >= 0) h[i] = w; else h.push(w);
   }
-  return { ...nowa, h: h.slice(-400), t: Date.now() };
+  return { ...nowa, h: h.slice(-400), t: Date.now(), ...(stara?.d && { d: stara.d }) };
 }
 
-function srodek([avg, low, trend, a1, a7, a30]) {
+export function srodek([avg, low, trend, a1, a7, a30]) {
   const b = [trend, a7, a30].filter(Boolean), m = b.length ? mediana(b) : avg || a1 || low;
   if (!m) return null;
   const rozrzut = b.length > 1 ? (Math.max(...b) - Math.min(...b)) / m : 1;

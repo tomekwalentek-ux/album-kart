@@ -38,7 +38,7 @@ function zHistoria(nowa, stara) {
     const w = [nowa.u, srodek(p.n)?.eur ?? null, srodek(p.h)?.eur ?? null], i = h.findIndex(x => x[0] === nowa.u);
     if (i >= 0) h[i] = w; else h.push(w);
   }
-  return { ...nowa, h: h.slice(-400), t: Date.now() };
+  return { ...nowa, h: h.slice(-400), t: Date.now(), ...(stara?.d && { d: stara.d }) };
 }
 
 function srodek([avg, low, trend, a1, a7, a30]) {

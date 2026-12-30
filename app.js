@@ -7,6 +7,9 @@ import * as Partner from './partnerzy.js';
 import * as Oferty from './oferty.js';
 import * as Alerty from './alerty.js';
 import * as Polki from './polki.js';
+import * as Historia from './historia.js';
+import { nrDnia } from './historia.js';
+import * as Staty from './staty.js';
 import './folia.js';
 
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -223,7 +226,7 @@ function rysujAlbum(){const o=$('a-out'),jest=stanA==='jest';$('a-rodz').hidden=
 function arkusze(w,min=0){const N={duze:4,male:16}[document.documentElement.dataset.karty]||9,n=Math.max(min,Math.ceil(w.length/N/2));let h='';for(let i=0;i<n;i++){const a=w.slice(i*2*N,i*2*N+N),b=w.slice(i*2*N+N,i*2*N+2*N),s=x=>`<div class="sheet">${x.map(kieszen).join('')}${pusta.repeat(N-x.length)}</div>`;h+=`<div class="spread">${s(a)}<div class="spine" aria-hidden="true"><i></i><i></i><i></i></div>${b.length?s(b):`<div class="sheet duo">${pusta.repeat(N)}</div>`}</div>`}return h}
 /* ---------- widoki: start, życzenia, statystyki, Pokédex, strona karty ---------- */
 const REG=[['Kanto',1,151],['Johto',152,251],['Hoenn',252,386],['Sinnoh',387,493],['Unova',494,649],['Kalos',650,721],['Alola',722,809],['Galar i Hisui',810,905],['Paldea',906,1025]];
-let reg=-1,wyk={co:'karty',jak:'dodane',okres:'mies',k:-1},stZ='toku';
+let reg=-1;
 const mamTeraz=()=>album.filter(r=>r.status!=='sprzedana');
 const brakA=()=>stanA==='brak'?'<div class="note" style="margin-top:14px"><h2>Nie mogę zapisać albumu</h2><p>Przeglądarka blokuje zapis danych, np. w trybie prywatnym. Otwórz stronę w zwykłej karcie Chrome. Katalog działa bez tego.</p></div>':'';
 const wroc='<button type="button" data-tab="start">Wróć</button>';
@@ -242,11 +245,12 @@ function rysujStart(){const O=$('start');if(O.children.length!==2)O.innerHTML='<
   if(mm.length)okladkaStart(O.firstElementChild,mm);else if(stanA!=='czeka')okladkaPusta(O.firstElementChild);
   o.innerHTML=brakA()+(stanA==='jest'&&!album.length?'<p class="mut" style="margin:14px 0 0">Masz kopię albumu? Wczytasz ją w menu Więcej.</p>':'')
     +(mm.length?`<p class="mut stanc"><span id="w-stan" role="status">${pobieram?`Pobieram ceny: ${pobieram.ok} z ${pobieram.wsz.size}…`:opisCen().replace(/\.?$/,'.')}</span>${bez&&!pobieram?` Bez ceny: ${ile(bez,'karta','karty','kart')}.`:''}</p>`:'')
+    +(mm.length?`<button type="button" class="do-stat" data-tab="statystyki"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-9M15 6h6v6"/></svg><span><b>Statystyki albumu</b><small>Wartość, 5 wzrostów i 5 spadków, postęp zestawów</small></span></button>`:'')
     +(noweAl.length?`<div class="h"><h2>Potaniało z Twojej listy</h2></div><ul class="ok">${noweAl.slice(0,3).map(wierszAl).join('')}</ul>`:'')
     +(top.length>2?`<div class="h"><h2>Najcenniejsze</h2><button type="button" class="wiec" data-naj>Cała lista</button></div><div class="reel">${top.map(kieszen).join('')}</div>`:'')
     +(dod.length?`<div class="h"><h2>Ostatnio dodane</h2><button type="button" class="wiec" data-tab="album">Cały album</button></div>${mies?`<p class="mut" style="margin:-4px 0 8px">W tym miesiącu ${ile(mies,'nowa karta','nowe karty','nowych kart')}</p>`:''}<div class="reel">${dod.map(kieszen).join('')}</div>`:'')
     +`<div class="h"><h2>${z.size?'Twoje zestawy':'Najnowsze zestawy'}</h2><button type="button" class="wiec" data-tab="katalog">Wszystkie</button></div>`+(kat?`<ul class="zk">${zs.map(i=>zestaw(i,z.get(i)||0)).join('')}</ul>`:`<p>${katErr||'Wczytuję katalog…'}</p>`)
-    +znajomiHtml()+`<div class="h"><h2>Przeglądaj</h2></div><div class="tiles prz"><button type="button" data-tab="sklep"><b>Zakupy</b><small>${odB<1e9?`Booster od ${zl(odB)}${ok.length?`, ${ile(ok.length,'okazja','okazje','okazji')} do ${Math.round(ok[0].taniej*100)}% taniej`:''}`:'Boostery, boxy i koszulki'}</small></button><button type="button" data-tab="zyczenia"><b>Lista życzeń</b><small>${nZ?`Pilnuję cen: ${ile(nZ,'rzecz','rzeczy','rzeczy')}`:'Dam znać, gdy coś potanieje'}</small></button><button type="button" data-tab="statystyki"><b>Statystyki</b><small>${ile(mm.length,'sztuka','sztuki','sztuk')} w albumie</small></button><button type="button" data-tab="pokedex"><b>Pokédex</b><small>${dx} z 1025 Pokémonów</small></button><button type="button" data-tab="album"><b>Segregatory</b><small>${segr.length?ile(segr.length,'segregator','segregatory','segregatorów'):'załóż pierwszy'}</small></button><button type="button" data-sprz><b>Do sprzedania</b><small>${ile(sp,'karta','karty','kart')}</small></button><button type="button" class="cal" data-wyglad><b>Dopasuj wygląd</b><small>Kolor okładki, wielkość kart, nazwa albumu</small><span class="kropki" aria-hidden="true">${Object.keys(Wyglad.OKLADKI).map(k=>`<i data-okladka="${k}"></i>`).join('')}</span></button></div>`;
+    +znajomiHtml()+`<div class="h"><h2>Przeglądaj</h2></div><div class="tiles prz"><button type="button" data-tab="sklep"><b>Zakupy</b><small>${odB<1e9?`Booster od ${zl(odB)}${ok.length?`, ${ile(ok.length,'okazja','okazje','okazji')} do ${Math.round(ok[0].taniej*100)}% taniej`:''}`:'Boostery, boxy i koszulki'}</small></button><button type="button" data-tab="zyczenia"><b>Lista życzeń</b><small>${nZ?`Pilnuję cen: ${ile(nZ,'rzecz','rzeczy','rzeczy')}`:'Dam znać, gdy coś potanieje'}</small></button><button type="button" data-tab="statystyki"><b>Statystyki</b><small>Wartość, wzrosty i spadki, postęp zestawów</small></button><button type="button" data-tab="pokedex"><b>Pokédex</b><small>${dx} z 1025 Pokémonów</small></button><button type="button" data-tab="album"><b>Segregatory</b><small>${segr.length?ile(segr.length,'segregator','segregatory','segregatorów'):'załóż pierwszy'}</small></button><button type="button" data-sprz><b>Do sprzedania</b><small>${ile(sp,'karta','karty','kart')}</small></button><button type="button" class="cal" data-wyglad><b>Dopasuj wygląd</b><small>Kolor okładki, wielkość kart, nazwa albumu</small><span class="kropki" aria-hidden="true">${Object.keys(Wyglad.OKLADKI).map(k=>`<i data-okladka="${k}"></i>`).join('')}</span></button></div>`;
   o.querySelectorAll('.reel').forEach((e,i)=>e.scrollLeft=x[i]||0)}
 const cenaZ=z=>{const c=cenaKarty(z.karta,z.cm);if(!c||!kurs)return'';const w=naZl(c.eur);return`<small class="cena num">teraz ${zl(w)}${z.maks&&w<=z.maks?', <b style="display:inline;font-size:14px;color:var(--ink)">w Twoim limicie</b>':''}</small>`};
 function rysujZyczenia(){const o=$('zyczenia');if(o.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;if(potaniale().length)przeczytane();
@@ -259,21 +263,75 @@ function rysujDex(){const o=$('pokedex');if(!kat){o.innerHTML='<p>Wczytuję kata
     o.innerHTML=`<div class="h"><h2>${q?'Pokédex':REG[reg][0]}</h2><button type="button" data-reg="-1">Regiony</button></div><p style="margin:0 0 10px"><b>${n} z ${L.length}</b>${L.length?'':'. Nie ma takiego Pokémona.'}</p><div class="dexg">${L.slice(0,200).map(kom).join('')}</div>`;return}
   const w=(l,a,b,i)=>{let n=0;for(let d=a;d<=b;d++)n+=D.has(d);const t=b-a+1;return i<0?`<div class="zhead"><p><b>${n} z ${t}</b> Pokémonów, ${esc(proc(n,t))}%</p>${pasek(n,t)}</div>`:`<li><button type="button" class="zest" data-reg="${i}" style="grid-template-columns:1fr auto"><span><b>${l}</b>${pasek(n,t)}</span><span class="num"><b>${esc(proc(n,t))}%</b><small>${n}/${t}</small></span></button></li>`};
   o.innerHTML=`<div class="h"><h2>Pokédex</h2>${wroc}</div>`+w('',1,1025,-1)+`<ul class="zl">${REG.map((r,i)=>w(r[0],r[1],r[2],i)).join('')}</ul>`}
-function okresy(){const o=[],d=new Date;if(wyk.okres==='mies')for(let i=7;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);o.push({od:+x,do:+new Date(x.getFullYear(),x.getMonth()+1,1),l:x.toLocaleDateString('pl-PL',{month:'short'}).replace('.',''),p:x.toLocaleDateString('pl-PL',{month:'long',year:'numeric'})})}
-  else{const pn=new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7);for(let i=7;i>=0;i--){const x=new Date(pn.getFullYear(),pn.getMonth(),pn.getDate()-7*i),y=new Date(x.getFullYear(),x.getMonth(),x.getDate()+7);o.push({od:+x,do:+y,l:x.getDate()+'.'+String(x.getMonth()+1).padStart(2,'0'),p:'tydzień od '+x.toLocaleDateString('pl-PL',{day:'numeric',month:'long'})})}}return o}
+/* ---------- statystyki ---------- */
+let okS=Staty.OKRES[ls.get('okresS')]?ls.get('okresS'):'mies',jedS='zl',pzO=-1,pzW=false,wyk={co:'karty',jak:'dodane',k:-1},stZ='toku',hist={stan:'',ile:0,z:0};
+// Historia cen kart z albumu: pierwszy raz do roku wstecz, potem tylko brakujące dni, najwyżej dwa razy na dobę
+async function dociagnijHistorie(){
+  if(!db||!kat||hist.stan||!navigator.onLine)return;const dz=nrDnia(Date.now()),T=new Map;
+  for(const r of mamTeraz()){const i=poKluczu.get(r.karta),c=i!==undefined&&slo.zestawy[kat[i][0]].sid&&db.daj('ceny',r.karta);if(!c)continue;
+    const p={id:r.karta,rev:/^reverse/.test(r.wariant||'')};if(!Historia.swieza(c)||!c.d[p.rev?'r':'n'])T.set(Historia.kluczProsby(p),{...p,dni:Historia.zostalo(c,p.rev,dz)})}
+  if(!T.size)return;const L=[...T.values()].sort((a,b)=>b.dni-a.dni);hist={stan:'trwa',ile:0,z:L.length};stanHist();
+  try{for(let i=0;i<L.length;i+=40){if(i>=800)await new Promise(ok=>setTimeout(ok,2200));const P=L.slice(i,i+40),m=await Historia.pobierz(P,P[0].dni),Z=new Map;
+      for(const p of P){const c=Z.get(p.id)||db.daj('ceny',p.id);if(!c)continue;const k=p.rev?'r':'n';Z.set(p.id,{...c,d:{...c.d,t:Date.now(),[k]:Historia.polacz(c.d?.[k],m.get(Historia.kluczProsby(p)),dz)}})}
+      hist.ile=Math.min(L.length,i+40);if(hist.ile===L.length)hist.stan='';await db.wsad([...Z].map(([id,c])=>['zapisz','ceny',id,c]));stanHist()}hist.stan=''}
+  catch{hist.stan='blad';stanHist()}}
+const opisHist=()=>hist.stan==='trwa'?`Pobieram historię cen: ${hist.ile} z ${hist.z}…`:hist.stan==='blad'?'Nie udało się pobrać historii cen. Pokazuję to, co już mam. <button type="button" class="wiec" data-hist>Spróbuj ponownie</button>':'';
+function stanHist(){const e=$('st-hist');if(e){e.innerHTML=opisHist();e.hidden=!hist.stan}}
+function daneStat(){const dz=nrDnia(Date.now()),PK=new Map,K=[],G=new Map,PZ=new Map;
+  const pkty=(r,eur)=>{const rev=/^reverse/.test(r.wariant||''),k=r.karta+(rev?'|r|':'|n|')+(r.cm||0);if(!PK.has(k))PK.set(k,Historia.punkty(db?.daj('ceny',r.karta),rev,eur).map(([d,e])=>[d,naZl(e)]));return[k,PK.get(k)]};
+  for(const r of album){const sp=r.status==='sprzedana';if(sp&&!r.dataS)continue;const od=nrDnia(r.dodano||r.data||Date.now()),ko=sp?Math.max(od,nrDnia(r.dataS)):Infinity,w=wartosc(r),i=poKluczu.get(r.karta);
+    if(i!==undefined){const z=kat[i][0],m=PZ.get(z)||PZ.set(z,new Map).get(z);m.set(r.karta,[...m.get(r.karta)||[],[od,ko]])}
+    const c=r.karta&&!r.firma?cenaKarty(r.karta,r.cm,r.wariant):null,[k,p]=c&&kurs?pkty(r,c.eur):['',[]],m=Ceny.STAN_M[r.stan]??1;
+    K.push({od,do:ko,teraz:w?.zl||0,stala:!!w?.reczna,p:!w||w.reczna?[]:m===1?p:p.map(([d,v])=>[d,v*m])});
+    if(c&&kurs&&!sp){const g=G.get(k);if(g)g.n++;else G.set(k,{r,n:1,teraz:naZl(c.eur),p})}}
+  return{dz,K,G:[...G.values()],PZ}}
+const zlZ=n=>(n<0?'−':'+')+zl(Math.abs(n)),prZ=x=>(x<0?'−':'+')+(Math.abs(x)*100).toLocaleString('pl-PL',{maximumFractionDigits:Math.abs(x)<.1?1:0})+'%',strz=n=>`<i class="str ${n<0?'s-dol':'s-gora'}" aria-hidden="true"></i>`;
+const osZl=(t,k)=>t.toLocaleString('pl-PL',k<1?{minimumFractionDigits:2,maximumFractionDigits:2}:{maximumFractionDigits:k%1?1:0})+' zł';
+function sekWart(S){const W=kurs?Staty.wartosci(S.K,okS,S.dz):null;
+  if(!W||!W.V1)return`<div class="zhead"><p>${kurs?'Wartość policzę, gdy pobiorę ceny kart.':'Czekam na kurs euro, żeby policzyć wartość.'}</p></div>`;
+  const d=W.V1-W.V0,mlody=W.A0>W.s,D=Staty.data,te=W.nNowe===0&&W.nSprz===0,B=W.B[0],zc=B&&B[1]?W.V1/B[1]-1:0;
+  const serie=[{kl:'sa',n:'Twój album',p:W.A},...(te?[]:[{kl:'sb',n:'Dzisiejsze karty po dawnych cenach',p:W.B}])],dni=new Set(serie.flatMap(s=>s.p.map(x=>x[0]))).size;
+  return`<div class="zhead sw"><div><p>Wartość albumu</p><strong class="num">${zl(W.V1)}</strong>${W.A0===S.dz?'<p class="zm">Pierwsze karty dodane dzisiaj.</p>':W.A0<S.dz?`<p class="num zm">${Math.abs(d)<.01?`Bez zmian od ${D(W.s)}`:`${strz(d)}<b>${zlZ(d)}</b> ${mlody?`od pierwszej karty, ${D(W.A0)}`:`${W.V0?`(${prZ(d/W.V0)}) `:''}od ${D(W.s)}`}`}</p>`:''}</div>
+      <dl class="num">${W.nNowe?`<dt>Nowe karty: ${W.nNowe.toLocaleString('pl-PL')}</dt><dd>${zlZ(W.nowe)}</dd>`:''}${W.nSprz?`<dt>Sprzedane: ${W.nSprz.toLocaleString('pl-PL')}</dt><dd>${zlZ(-W.sprzedane)}</dd>`:''}<dt>Zmiany cen${mlody?' od dodania kart':''}</dt><dd>${Math.abs(W.ceny)<.005?'0,00 zł':zlZ(W.ceny)}</dd></dl></div>`
+    +(dni>1?Staty.liniowy('wart',{serie,f:zl,os:osZl,opis:'Wartość albumu w czasie'},{esc}):`<p class="mut">${hist.stan==='trwa'?'Wykres pojawi się za chwilę, gdy pobiorę historię cen.':'Wykres pojawi się jutro, gdy poznam drugi dzień cen.'}</p>`)
+    +(B&&!te?`<p class="wn">${W.s-W.od>3?`Wykres zaczyna się ${D(W.s)}, bo od wtedy znam ceny większości Twoich kart. `:''}Dzisiejsze karty kosztowały ${D(B[0])} ${zl(B[1])}. ${Math.abs(zc)<.005?'Ich ceny prawie się nie zmieniły.':`Od tego dnia ich ceny ${zc>0?'wzrosły':'spadły'} o ${prZ(Math.abs(zc)).slice(1)}.`}</p>`:'')}
+function sekRuchy(S){if(!kurs)return'';const R=Staty.ruchy(S.G,okS,S.dz,jedS),D=Staty.data;
+  const w=({g,s,bylo,r,pr})=>{const k=g.r,rd=rodz(k.wariant)[1];return`<li><button type="button" class="rw" data-k="${esc(k.karta)}"><span class="chip" style="--c:${kolor(k)}">${esc(k.nr)}${obraz(zAlbumu(k),{jez:k.jezyk})}</span><span class="n"><b>${esc(k.nazwa)}</b><small>${esc([k.numer,k.zestaw,rd,g.n>1?`masz ${g.n}`:''].filter(Boolean).join(', '))}</small><small class="num">z ${zl(bylo)} na ${zl(g.teraz)}</small></span><span class="${r<0?'w-dol':'w-gora'}">${Staty.iskra(g.p,s,S.dz,g.teraz)}</span><span class="v num"><b>${strz(r)}${jedS==='proc'?prZ(pr):zlZ(r)}</b><small>${jedS==='proc'?zlZ(r):prZ(pr)}</small></span></button></li>`};
+  const li=(t,L,brak)=>`<div><h3>${t}</h3>${L.length?`<ul class="rws">${L.map(w).join('')}</ul>`:`<p class="mut">${brak}</p>`}</div>`;
+  return`<div class="h zaw"><h2>Największe zmiany cen</h2><div class="seg"><button type="button" data-stj="zl" aria-pressed="${jedS==='zl'}">W złotych</button><button type="button" data-stj="proc" aria-pressed="${jedS==='proc'}">W procentach</button></div></div>`
+    +(R.n?`<p class="mut pod-h">Cena jednej sztuki, ${R.pelny?`od ${D(R.od)}`:`od pierwszej znanej ceny, najwcześniej od ${D(R.od)}`}.${jedS==='proc'?' Bez kart tańszych niż 2 zł.':''}</p><div class="dwie">${li('Podrożały najbardziej',R.gora,'Żadna karta nie podrożała o więcej niż 10 groszy.')}${li('Potaniały najbardziej',R.dol,'Żadna karta nie potaniała o więcej niż 10 groszy.')}</div>`
+      :`<p class="mut">${hist.stan==='trwa'?'Pobieram historię cen Twoich kart…':'Pokażę tu zmiany, gdy ceny Twoich kart ruszą o co najmniej 10 groszy.'}</p>`)}
+function sekZest(S,M,z){const od=Object.fromEntries(Object.keys(Staty.OKRES).map(o=>[o,Staty.poczatek(o,S.dz)])),Z=[...z].map(([i,n])=>{const P=S.PZ.get(i)||new Map;return{i,n,t:ilZ[i],P,b:Staty.miales(P,od[okS])}}),tw=Z.filter(x=>x.n<x.t),kp=Z.filter(x=>x.n>=x.t),lz=(stZ==='toku'?tw:kp).sort((a,b)=>(b.n-b.b)-(a.n-a.b)||b.n/b.t-a.n/a.t),np=Z.reduce((s,x)=>s+Math.max(0,x.n-x.b),0),pr=(n,t)=>proc(n,t)+'%';
+  const wiersz=x=>{const s=slo.zestawy[x.i],kI=naKafelek(x.i,M),k=kI!==undefined&&karta(kI),d=x.n-x.b,otw=pzO===x.i,kup=kup1(x.i);
+    return`<li class="pz${otw?' otw':''}"><button type="button" data-pz="${x.i}" aria-expanded="${otw}"><span class="chip" style="--c:${k?kolor(k):KOL.Colorless}">${k?obraz(k):esc(skrot(s))}</span><span class="n"><b>${esc(s.n)}</b><span class="pas pp"><i style="width:${x.b?Math.max(1.5,100*Math.min(x.b,x.n)/x.t):0}%"></i>${d>0?`<i class="nw" style="width:${Math.max(1.5,100*d/x.t)}%"></i>`:''}</span><small class="num">${d>0?`było ${pr(x.b,x.t)}, przybyło ${ile(d,'karta','karty','kart')}`:d<0?`ubyło ${ile(-d,'karta','karty','kart')}`:'bez zmian'}</small></span><span class="v num"><b>${esc(pr(x.n,x.t))}</b><small>${x.n} z ${x.t}</small></span></button>`
+      +(otw?`<div class="pzo"><table class="tb num"><tr><th></th><th>Było</th><th>Jest</th><th>Przybyło</th></tr>${Object.entries(Staty.OKRES).map(([o,[l]])=>{const b=Staty.miales(x.P,od[o]);return`<tr><td>${l}</td><td>${pr(b,x.t)}</td><td>${pr(x.n,x.t)}</td><td>${x.n>=b?'+':'−'}${ile(Math.abs(x.n-b),'karta','karty','kart')}</td></tr>`}).join('')}</table>${Staty.liniowy('zest',{serie:[{kl:'sa',n:'Karty',sch:true,p:Staty.schodki(x.P,od[okS],S.dz)}],f:v=>`${ile(v,'karta','karty','kart')}, ${pr(v,x.t)}`,os:t=>t.toLocaleString('pl-PL'),opis:'Liczba kart z zestawu '+s.n,odZera:true,max:x.t},{esc})}
+        <div class="sk-acts"><button type="button" class="main" ${x.n<x.t?'data-brakz':'data-z'}="${x.i}">${x.n<x.t?`Zobacz, czego brakuje: ${x.t-x.n}`:'Zobacz zestaw'}</button>${kup&&x.n<x.t?`<button type="button" data-kupz="${x.i}" data-skad="statystyki">Boostery zestawu${odZ(x.i)}</button>`:''}</div></div>`:'')+'</li>'};
+  const L=pzW?lz:lz.slice(0,6);let zn=0;for(const key of M.keys())zn+=poKluczu.has(key);
+  return`<div class="h zaw"><h2>Postęp w zestawach</h2><div class="seg"><button type="button" data-stz="toku" aria-pressed="${stZ==='toku'}">W toku ${tw.length}</button><button type="button" data-stz="pelne" aria-pressed="${stZ==='pelne'}">Kompletne ${kp.length}</button></div></div>
+    <p class="leg"><span><i class="ls"></i>było ${esc(Staty.data(od[okS],okS==='rok'))}</span><span><i class="ln"></i>przybyło</span></p>`
+    +(lz.length?`<ul class="pzl">${L.map(wiersz).join('')}</ul>${lz.length>6?`<button type="button" class="calosc" data-pzw>${pzW?'Pokaż tylko pierwsze 6':`Pokaż wszystkie zestawy: ${lz.length}`}</button>`:''}`:`<p>${stZ==='toku'?'Nie masz jeszcze kart z żadnego zestawu.':'Żaden zestaw nie jest jeszcze kompletny.'}</p>`)
+    +`<p class="mut pod-l">${np?`Nowe w albumie: ${ile(np,'karta','karty','kart')}. `:''}W całym katalogu masz ${zn.toLocaleString('pl-PL')} z ${kat.length.toLocaleString('pl-PL')} kart.</p>`}
+// Słupki: tygodnie dla miesiąca i kwartału, miesiące dla roku
+function okresy(){const o=[],d=new Date;if(okS==='rok')for(let i=11;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);o.push({od:+x,do:+new Date(x.getFullYear(),x.getMonth()+1,1),l:x.toLocaleDateString('pl-PL',{month:'short'}).replace('.',''),p:x.toLocaleDateString('pl-PL',{month:'long',year:'numeric'})})}
+  else{const pn=new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7);for(let i=okS==='kw'?12:4;i>=0;i--){const x=new Date(pn.getFullYear(),pn.getMonth(),pn.getDate()-7*i),y=new Date(x.getFullYear(),x.getMonth(),x.getDate()+7);o.push({od:+x,do:+y,l:x.getDate()+'.'+String(x.getMonth()+1).padStart(2,'0'),p:'tydzień od '+x.toLocaleDateString('pl-PL',{day:'numeric',month:'long'})})}}return o}
 const ladny=m=>{if(m<=4)return 4;const p=10**Math.floor(Math.log10(m));return[1,2,4,5,6,8,10].map(x=>x*p).find(x=>x>=m)};
-function rysujStat(){const o=$('statystyki'),mm=mamTeraz(),{M,z}=moje();if(!kat){o.innerHTML='<p>Wczytuję katalog…</p>';return}
-  const W=okresy().map(p=>{const s=mm.filter(r=>{const t=Date.parse(r.dodano);return t<p.do&&(wyk.jak==='razem'||t>=p.od)});return{...p,v:wyk.co==='karty'?s.length:s.reduce((a,r)=>a+koszt(r),0)}}),mx=Math.max(...W.map(w=>w.v)),g=ladny(mx),f=v=>wyk.co==='karty'?ile(v,'karta','karty','kart'):zl(v),kr=v=>wyk.co==='karty'?v.toLocaleString('pl-PL'):Math.round(v).toLocaleString('pl-PL')+' zł',k=wyk.k<0?W.length-1:wyk.k,im=W.findIndex(w=>w.v===mx);
+function sekDodane(mm){const W=okresy().map(p=>{const s=mm.filter(r=>{const t=Date.parse(r.dodano);return t<p.do&&(wyk.jak==='razem'||t>=p.od)});return{...p,v:wyk.co==='karty'?s.length:s.reduce((a,r)=>a+koszt(r),0)}}),mx=Math.max(...W.map(w=>w.v)),g=ladny(mx),f=v=>wyk.co==='karty'?ile(v,'karta','karty','kart'):zl(v),kr=v=>wyk.co==='karty'?v.toLocaleString('pl-PL'):Math.round(v).toLocaleString('pl-PL')+' zł',k=wyk.k<0||wyk.k>=W.length?W.length-1:wyk.k,im=W.findIndex(w=>w.v===mx),co=W.length>8?3:1;
   const seg=(n,a)=>`<div class="seg">${a.map(([v,l])=>`<button type="button" data-wyk="${n}:${v}" aria-pressed="${wyk[n]===v}">${l}</button>`).join('')}</div>`;
-  const tw=[...z].filter(([i,n])=>n<ilZ[i]).sort((a,b)=>b[1]/ilZ[b[0]]-a[1]/ilZ[a[0]]),kp=[...z].filter(([i,n])=>n>=ilZ[i]),lz=stZ==='toku'?tw:kp;
-  const T=new Map;for(const r of mm)T.set(r.typ||'Colorless',(T.get(r.typ||'Colorless')||0)+1);const ty=[...T].sort((a,b)=>b[1]-a[1]),Rd=new Map;for(const r of mm){const t=rodz(r.wariant)[1];Rd.set(t,(Rd.get(t)||0)+1)}const rd=[...Rd].sort((a,b)=>b[1]-a[1]);let zn=0;for(const key of M.keys())zn+=poKluczu.has(key);
-  o.innerHTML=brakA()+`<div class="h"><h2>Statystyki</h2>${wroc}</div><div class="zhead"><p><b>${zn.toLocaleString('pl-PL')} z ${kat.length.toLocaleString('pl-PL')}</b> kart katalogu</p>${pasek(zn,kat.length)}<p class="mut">Zestawy kompletne: ${kp.length}, w toku: ${tw.length}</p></div>`
-    +(mm.length?`<div class="h"><h2>${wyk.co==='karty'?wyk.jak==='razem'?'Karty w albumie':'Dodane karty':wyk.jak==='razem'?'Łączny koszt':'Koszt dodanych kart'}</h2></div><div class="sk-acts">${seg('co',[['karty','Karty'],['koszt','Koszt']])}${seg('jak',[['dodane','Dodane'],['razem','Razem']])}${seg('okres',[['tydz','Tygodnie'],['mies','Miesiące']])}</div>
-      <p style="margin:12px 0 0" role="status">${esc(W[k].p[0].toUpperCase()+W[k].p.slice(1))}: <b>${f(W[k].v)}</b></p><div class="plot"><div class="osy num"><span>${kr(g)}</span><span>${kr(g/2)}</span><span>0</span></div><div class="kol">${W.map((w,i)=>`<button type="button" data-kol="${i}" aria-pressed="${i===wyk.k}" title="${esc(w.p)}: ${f(w.v)}" aria-label="${esc(w.p)}: ${f(w.v)}"><i style="height:${w.v?Math.max(2,100*w.v/g):0}%">${w.v&&(i===im||i===W.length-1)?`<em>${kr(w.v)}</em>`:''}</i></button>`).join('')}</div><div class="podp">${W.map(w=>`<span>${w.l}</span>`).join('')}</div></div>
-      <details style="margin-top:12px"><summary>Pokaż jako tabelę</summary><table class="tb num">${W.map(w=>`<tr><td>${esc(w.p)}</td><td>${f(w.v)}</td></tr>`).join('')}</table></details>
-      <div class="h"><h2>Rodzaje kart</h2></div><div class="bars">${rd.map(([t,n])=>`<span>${esc(t)}</span>${pasek(n,rd[0][1])}<b class="num">${n}</b>`).join('')}</div>
-      <div class="h"><h2>Typy kart</h2></div><div class="bars">${ty.map(([t,n])=>`<span>${TYP[t]||t}</span>${pasek(n,ty[0][1])}<b class="num">${n}</b>`).join('')}</div>`:'<p>Wykres pojawi się po dodaniu pierwszej karty.</p>')
-    +`<div class="h"><h2>Zestawy</h2><div class="seg"><button type="button" data-stz="toku" aria-pressed="${stZ==='toku'}">W toku ${tw.length}</button><button type="button" data-stz="pelne" aria-pressed="${stZ==='pelne'}">Kompletne ${kp.length}</button></div></div>`+(lz.length?`<ul class="zk">${lz.map(([i,n])=>zestaw(i,n)).join('')}</ul>`:`<p>${stZ==='toku'?'Nie masz jeszcze kart z żadnego zestawu.':'Żaden zestaw nie jest jeszcze kompletny.'}</p>`)}
+  return`<div class="h"><h2>${wyk.co==='karty'?wyk.jak==='razem'?'Karty w albumie':'Dodane karty':wyk.jak==='razem'?'Łączny koszt':'Koszt dodanych kart'}</h2></div><div class="sk-acts">${seg('co',[['karty','Karty'],['koszt','Koszt']])}${seg('jak',[['dodane','Dodane'],['razem','Razem']])}</div>
+      <p class="odcz num" role="status"><span>${esc(W[k].p)}</span><b>${f(W[k].v)}</b></p><div class="plot"><div class="osy num"><span>${kr(g)}</span><span>${kr(g/2)}</span><span>0</span></div><div class="kol">${W.map((w,i)=>`<button type="button" data-kol="${i}" aria-pressed="${i===wyk.k}" title="${esc(w.p)}: ${f(w.v)}" aria-label="${esc(w.p)}: ${f(w.v)}"><i style="height:${w.v?Math.max(2,100*w.v/g):0}%">${w.v&&(i===im||i===W.length-1&&W[im].v>w.v*1.15)?`<em>${kr(w.v)}</em>`:''}</i></button>`).join('')}</div><div class="podp">${W.map((w,i)=>`<span>${(W.length-1-i)%co?'':w.l}</span>`).join('')}</div></div>
+      <details class="tabl"><summary>Pokaż jako tabelę</summary><table class="tb num">${W.map(w=>`<tr><td>${esc(w.p)}</td><td>${f(w.v)}</td></tr>`).join('')}</table></details>`}
+function rysujStat(){const o=$('statystyki'),mm=mamTeraz(),{M,z}=moje();if(!kat){o.innerHTML='<p>Wczytuję katalog…</p>';return}
+  if(!mm.length){o.innerHTML=brakA()+`<div class="h"><h2>Statystyki</h2>${wroc}</div><div class="note"><h2>Tu zobaczysz, jak rośnie Twój album</h2><p>Wartość z miesiąca, kwartału i roku, pięć największych wzrostów i spadków cen oraz postęp w każdym zestawie. Zacznij od pierwszej karty.</p><div class="sk-acts"><button type="button" class="main" data-scan>Skanuj kartę</button><button type="button" class="main" data-tab="katalog">Otwórz katalog</button></div></div>`;return}
+  const S=daneStat(),T=new Map,Rd=new Map;for(const r of mm){T.set(r.typ||'Colorless',(T.get(r.typ||'Colorless')||0)+1);const t=rodz(r.wariant)[1];Rd.set(t,(Rd.get(t)||0)+1)}
+  const slupki=(L,n)=>{const l=[...L].sort((a,b)=>b[1]-a[1]);return`<div class="bars">${l.map(([t,x])=>`<span>${esc(n(t))}</span>${pasek(x,l[0][1])}<b class="num">${x}</b>`).join('')}</div>`};
+  // po odświeżeniu wracam na ten sam przycisk, żeby klawiatura i czytnik ekranu nie zaczynały od początku
+  const a=o.contains(document.activeElement)&&document.activeElement,at=a&&[...a.attributes].find(x=>x.name.startsWith('data-')),otw=[...o.querySelectorAll('details')].map(e=>e.open);
+  o.innerHTML=brakA()+`<div class="h"><h2>Statystyki</h2>${wroc}</div><div class="seg caly" role="group" aria-label="Okres">${Object.entries(Staty.OKRES).map(([v,[l]])=>`<button type="button" data-sto="${v}" aria-pressed="${okS===v}">${l}</button>`).join('')}</div><p class="mut" id="st-hist" role="status"${hist.stan?'':' hidden'}>${opisHist()}</p>`
+    +sekWart(S)+sekRuchy(S)+sekZest(S,M,z)+sekDodane(mm)+`<div class="dwie"><div><h2>Rodzaje kart</h2>${slupki(Rd,t=>t)}</div><div><h2>Typy kart</h2>${slupki(T,t=>TYP[t]||t)}</div></div>
+    <details class="tabl jak"><summary>Skąd te liczby</summary><p>Ceny pochodzą z Cardmarket. Wartość z danego dnia to karty, które były wtedy w albumie, po cenach z tamtego dnia i po dzisiejszym kursie euro. Dlatego widać zmiany cen kart, a nie waluty.</p><p>Liczy się dzień dodania karty na stronie, nie data zakupu. Kart usuniętych z albumu nie ma też w historii. Własne wyceny i karty z oceną mają przez cały okres tę samą wartość.</p></details>
+    <p class="mut mal zr">Historia cen Cardmarket: <a href="https://carddex.dev" target="_blank" rel="noopener">Data by CardDex</a></p>`;
+  o.querySelectorAll('details').forEach((e,i)=>{if(otw[i])e.open=true});if(at)o.querySelector(`[${at.name}="${CSS.escape(at.value)}"]`)?.focus({preventScroll:true});
+  dociagnijHistorie()}
 let kdI=-1;
 const cmLink=cm=>`https://www.cardmarket.com/en/Pokemon/Products?idProduct=${Number(cm)}`;
 // Gdzie kupić i sprzedać: gotowe wyszukiwania z nazwą i numerem karty.
@@ -334,6 +392,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(h('pytaj'))return zapytajO();
   if(h('tab')){if(b.closest('.dock')&&d.tab===tab&&tab==='katalog')resetK();if(b.closest('.dock')&&$('q').value&&d.tab!==tab)$('q').value='';return idz(d.tab)}
   if(h('go')){idz(d.go);return $('q').focus()}
+  if(h('brakz')){pokazK({z:d.brakz});$('kf-mam').value='nie';return rysujKatalog()}
   if(h('z'))return pokazK({z:d.z});if(h('d'))return pokazK({dex:+d.d});if(h('il'))return pokazK({il:+d.il});
   if(h('reset')){resetK();return rysuj()}
   if(h('mam')){$('kf-mam').value=d.mam;ileK=40;return rysujKatalog()}
@@ -347,7 +406,12 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(h('reg')){reg=+d.reg;$('q').value='';rysuj();return scrollTo(0,0)}
   if(h('wyk')){const[n,v]=d.wyk.split(':');wyk[n]=v;wyk.k=-1;return rysujStat()}
   if(h('kol')){wyk.k=wyk.k===+d.kol?-1:+d.kol;return rysujStat()}
-  if(h('stz')){stZ=d.stz;return rysujStat()}
+  if(h('stz')){stZ=d.stz;pzO=-1;return rysujStat()}
+  if(h('sto')){okS=d.sto;ls.set('okresS',okS);wyk.k=-1;return rysujStat()}
+  if(h('stj')){jedS=d.stj;return rysujStat()}
+  if(h('pz')){pzO=pzO===+d.pz?-1:+d.pz;return rysujStat()}
+  if(h('pzw')){pzW=!pzW;return rysujStat()}
+  if(h('hist')){hist.stan='';stanHist();return dociagnijHistorie()}
   if(h('sg')||h('wsz')){sf=d.sg||'';return rysujAlbum()}
   if(h('fw')){fw=fw===d.fw?'':d.fw;return rysujAlbum()}
   if(h('zrodz')){zazn=new Set;widok='kieszenie';$('z-co').value='wariant';return rysujAlbum()}
@@ -771,6 +835,7 @@ async function rusz(){Oferty.zPamieci(ls);partnerzy();zdjecia();const t=location
   if(album.length)utrwal();await odswiezCeny(mojeKarty());zapiszDzien()}
 addEventListener('hashchange',zLinku);addEventListener('hashchange',zCeny);addEventListener('hashchange',zKatalogu);addEventListener('online',()=>{odswiezKurs();odswiezCeny(mojeKarty())});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&kat){odswiezKurs();odswiezCeny(mojeKarty())}});
+Staty.obsluga($('statystyki'));
 rusz();
 if('serviceWorker'in navigator&&location.protocol==='https:'){const mial=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').catch(()=>{});const od=Date.now();navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!mial)return;if(Date.now()-od<2e4&&!document.querySelector('dialog[open]')&&!$('q').value)location.reload();else $('nowa').hidden=false});let spr=od;document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-spr>18e5){spr=Date.now();navigator.serviceWorker.getRegistration().then(r=>r?.update()).catch(()=>{})}})}
 $('nowa-ok').addEventListener('click',()=>location.reload());
