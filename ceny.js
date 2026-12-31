@@ -1,24 +1,39 @@
 // Ceny z Cardmarket podawane przez otwartą bazę TCGdex i kursy walut z NBP.
-// Gdy baza nie ma europejskiej ceny karty albo podaje cenę innej karty, zostaje cena z USA (TCGplayer) z tej samej odpowiedzi.
+// Gdy baza nie ma europejskiej ceny karty albo podaje cenę innej karty, sięgam do publicznego cennika Cardmarket,
+// a gdy i tam jej nie ma, zostaje cena z USA (TCGplayer) z tej samej odpowiedzi.
 const API = 'https://api.tcgdex.net/v2/en/cards/';
 const POLA = ['avg', 'low', 'trend', 'avg1', 'avg7', 'avg30'];
 export const GODZINA = 36e5;
 
-// Ile ceny karty prawie idealnej zostaje przy gorszym stanie. To założenia, nie notowania.
+// Ile ceny zostaje przy gorszym stanie. To założenia: notowania Cardmarket obejmują wszystkie stany razem, a ja biorę je za cenę karty prawie idealnej.
 export const STAN_M = { MT: 1, NM: 1, EX: .85, GD: .65, LP: .5, PL: .35, PO: .2 };
 
 const mediana = a => { a = [...a].sort((x, y) => x - y); const m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
 const cena = (p, k) => { const n = Number(p[k]); return Number.isFinite(n) && n > 0 ? n : null; };
 
 // Zmiana numeru każe pobrać wszystkie ceny od nowa, gdy zmienia się sposób ich czytania.
-export const WERSJA = 2;
+export const WERSJA = 3;
 
-// poprawki.json: { zestaw: { numer: [produkt innej karty, właściwy produkt] } }. Baza przypisała np. wersji z ilustracją cenę zwykłej
-// i takiej ceny nie biorę. Gdy baza się poprawi, właściwy produkt zadziała sam.
+// poprawki.json: { zestaw: { numer: [produkt innej karty albo 0, właściwy produkt] } }. Baza przypisała np. wersji z ilustracją cenę
+// zwykłej i takiej ceny nie biorę. Gdy baza się poprawi, właściwy produkt zadziała sam.
 let lista;
 async function bledne(id) {
   lista ??= fetch('poprawki.json').then(r => r.json()).then(d => d.zle);
   try { const i = id.lastIndexOf('-'); return (await lista)[id.slice(0, i)]?.[id.slice(i + 1)] || []; } catch { lista = null; return []; }
+}
+
+// Ceny właściwych produktów raz dziennie wybiera z cennika Cardmarket zadanie „Cennik Cardmarket” i zapisuje w gałęzi "dane-cardmarket":
+// { v, t: dzień cennika, c: { produkt: [[ceny], [ceny wersji reverse]] } }. Pobieram je tylko wtedy, gdy trafi się taka karta.
+const CENNIK = 'https://raw.githubusercontent.com/tomekwalentek-ux/album-kart/dane-cardmarket/cardmarket.json', PUSTE = POLA.map(() => null);
+let cennik, cennikDo = 0;
+async function zCennika(k, nr) {
+  if (Date.now() > cennikDo) {
+    cennikDo = Date.now() + 3 * GODZINA;
+    cennik = fetch(CENNIK, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null)
+      .then(d => { const ok = d?.v === 1 && d.c && Date.now() - Date.parse(d.t) < 14 * 24 * GODZINA; if (!ok) cennikDo = Date.now() + 6e4; return ok ? d : null; });
+  }
+  const d = await cennik, x = d?.c[nr];
+  return x ? { ...k, v: { ...k.v, [nr]: { n: x[0], h: x[1] || PUSTE } }, u: d.t, g: nr, r: 1 } : k;
 }
 
 // Ceny w dolarach: h holo, n zwykła, r reverse, p pierwsza edycja. Najpierw główny produkt karty, potem jej rodzaje bez stempla.
@@ -46,9 +61,9 @@ export function odczytajKarte(d, [zly, wlasciwy] = []) {
 
 export async function pobierz(id, sygnal) {
   const r = await fetch(API + encodeURIComponent(id), { signal: sygnal });
-  if (r.status === 404) return { w: WERSJA, v: {}, u: '', o: false, g: 0 };
-  if (!r.ok) throw new Error('HTTP ' + r.status);
-  return odczytajKarte(await r.json(), await bledne(id));
+  if (!r.ok && r.status !== 404) throw new Error('HTTP ' + r.status);
+  const p = await bledne(id), k = odczytajKarte(r.ok ? await r.json() : {}, p);
+  return p[1] && !k.r ? zCennika(k, p[1]) : k;
 }
 
 // Historia: najwyżej jeden wpis na dzień notowań, dla głównego produktu karty [dzień, cena, cena reverse].
