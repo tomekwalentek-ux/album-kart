@@ -4,7 +4,7 @@
 name: Cennik Cardmarket
 on:
   schedule:
-    # Cennik powstaje w nocy, około 2:45. Prób jest kilka, bo GitHub potrafi pominąć uruchomienie z harmonogramu; pracuje tylko jedna na dobę.
+    # Cennik powstaje w nocy, około 2:45. Prób jest kilka, bo GitHub potrafi pominąć uruchomienie z harmonogramu. Gdy mam już dzisiejszy cennik, kolejne nic nie pobierają.
     - cron: '37 2,5,8,12 * * *'
   workflow_dispatch:
   push:
@@ -23,10 +23,11 @@ jobs:
       - name: Wiek danych
         id: wiek
         run: |
-          T=0
-          if git fetch -q --depth 1 origin dane-cardmarket; then T=$(git log -1 --format=%ct FETCH_HEAD); fi
-          H=$(( ($(date +%s) - T) / 3600 ))
-          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$H" -lt 18 ]; then echo "Ceny mają $H godz."; echo 'zbieraj=nie' >> "$GITHUB_OUTPUT"
+          MAM=brak
+          if git fetch -q --depth 1 origin dane-cardmarket; then MAM=$(git show FETCH_HEAD:cardmarket.json | head -c 60 | grep -o '"t":"[0-9-]*"' | cut -d'"' -f4 || true); fi
+          DZIS=$(TZ=Europe/Warsaw date +%F)
+          echo "Zapisany cennik: $MAM, dziś $DZIS"
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$MAM" = "$DZIS" ]; then echo 'zbieraj=nie' >> "$GITHUB_OUTPUT"
           else echo 'zbieraj=tak' >> "$GITHUB_OUTPUT"; fi
       - name: Zbieranie
         if: steps.wiek.outputs.zbieraj == 'tak'
