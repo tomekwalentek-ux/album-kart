@@ -59,6 +59,17 @@ export function sklepy(tekst, od = 0, bezAzji = false) {
 }
 
 export const szukajZestawu = (nazwa, typ) => `pokemon ${nazwa.replace(/^Pokémon /, '')} ${PRODUKTY[typ][1]}`;
+// Strony kart pod numerem produktu (Products?idProduct=) Cardmarket pokazuje tylko zalogowanym: „Please login and retry”.
+// Wyszukiwarka działa dla każdego, ale nie rozumie numeru karty. Dlatego szukam samej nazwy w obrębie jednego zestawu.
+const TYPY = '(?:Grass|Fire|Water|Lightning|Psychic|Fighting|Darkness|Metal|Fairy)';
+export function nazwaCM(nazwa, pokemon = '', fr = false) {
+  if (pokemon && (fr || !/[A-Za-z]/.test(nazwa))) return pokemon; // zestawy wydane tylko po francusku i japońsku
+  return nazwa.replace(/’/g, "'").replace(/^_+'s /, '').replace(/ [([].*$/, '').replace(/^M (?=[A-Z])/, 'M') // „M Charizard EX” to tam „MCharizard EX”
+    .replace(/ (?:G|GL|FB|C|E4)(?= LV\.X$|$)/, '').replace(/^(Unown|Fairy Charm|Unit Energy|Blend Energy|Ancient Technical Machine) .*/, '$1') // tam znaczek albo skrót
+    .replace(new RegExp(`^((?!Basic)\\S+) ${TYPY} Energy$`), '$1 Energy').replace(/^Powerful Colorless/, 'Powerful').replace(/^(Impostor |Prof\. )(?=.*Oak)/, '')
+    .replace(/[^\p{L}\p{N}'&.\- ]+/gu, ' ').replace(/\s+/g, ' ').trim();
+}
+export const cardmarketKarta = (nazwa, zestaw) => 'https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=' + encodeURIComponent(nazwa) + (zestaw ? '&idExpansion=' + Number(zestaw) : '');
 export const cardmarket = (nazwa, typ) => 'https://www.cardmarket.com/en/Pokemon/Products/Search?searchString=' + encodeURIComponent(fraza(`${nazwa} ${PRODUKTY[typ][1]}`));
 
 // Ile czego potrzeba na album: opakowania po 100 koszulek, strony po 9 kieszeni z kartą z obu stron
