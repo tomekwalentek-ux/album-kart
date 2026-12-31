@@ -445,7 +445,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(h('reset')){resetK();return rysuj()}
   if(h('mam')){$('kf-mam').value=d.mam;ileK=40;return rysujKatalog()}
   if(h('h')){await zyczenie(karta(+d.h));return}
-  if(h('add')||h('kup')){const i=h('add')?+d.add:poKluczu.get(d.kup);if(i===undefined||!kat)return;return otworz(karta(i))}
+  if(h('add')||h('kup')){const i=h('add')?+d.add:poKluczu.get(d.kup);if(i===undefined||!kat)return;otworz(karta(i));if(h('kup'))F.zyczenie=zycz.find(z=>z.karta===d.kup)?.id;return}
   if(h('i'))return pokazKarte(+d.i);
   if(h('k')){const i=poKluczu.get(d.k);if(i!==undefined)pokazKarte(i);return}
   if(h('zu')){try{await db.usun('zyczenia',d.zu)}catch(x){toast(opisBledu(x))}return}
@@ -718,10 +718,10 @@ async function zapisz(ev){ev.preventDefault();if(!db){blad('Przeglądarka blokuj
   try{
     const teraz=new Date().toISOString(),cm=F.warianty.find(x=>x[0]===v.wariant)?.[1]||0;
     const d={...(F.rec?(({id,...r})=>r)(F.rec):{}),karta:k.karta||'',zestawId:k.zestawId||'',rok:k.rok||'',rzadkosc:k.rzadkosc||'',typ:k.typ||'Colorless',ilustrator:k.ilustrator||'',...v,cm,zgad:false,dodano:F.rec?.dodano||teraz,zmieniono:teraz};
-    await db.wsad(Array.from({length:ilosc},()=>['zapisz','karty',F.id||db.noweId(),d]));
+    await db.wsad([...Array.from({length:ilosc},()=>['zapisz','karty',F.id||db.noweId(),d]),...(F.zyczenie?[['usun','zyczenia',F.zyczenie]]:[])]);
     ls.set('ostatnie',{segregator:v.segregator,stan:v.stan,jezyk:v.jezyk,miejsce:v.miejsce,zrodlo:v.zrodlo,vat:v.vat,waluta:v.waluta,kurs:v.kurs});
     if($('scan').open){dodane.unshift({id:'',karta:k.karta||'',n:ilosc,w:v.wariant,nazwa:`${v.nazwa} ${v.numer}`});poDodaniu()}
-    const mam=egz(k.karta);$('dlg').close();toast(F.id?'Zmiany zapisane':`${`${v.nazwa} ${v.numer}`.trim()}: dodano ${v.wariant?ileRodz(Array(ilosc).fill(v),true):ile(ilosc,'sztukę','sztuki','sztuk')}.${mam.length>ilosc?` Masz teraz ${sztuki(mam)}.`:''}`)
+    const mam=egz(k.karta);$('dlg').close();toast(F.id?'Zmiany zapisane':`${`${v.nazwa} ${v.numer}`.trim()}: dodano ${v.wariant?ileRodz(Array(ilosc).fill(v),true):ile(ilosc,'sztukę','sztuki','sztuk')}.${mam.length>ilosc?` Masz teraz ${sztuki(mam)}.`:''}${ja.zyczenie?' Zdjąłem ją z listy życzeń.':''}`)
   }catch(e){blad(opisBledu(e))}finally{S.disabled=false;S.textContent=et}}
 async function usun(){const b=$('d-del');if(b.textContent!=='Na pewno usunąć?'){b.textContent='Na pewno usunąć?';return}
   b.disabled=true;const r=F.rec;try{await db.usun('karty',r.id);$('dlg').close();toast(r.nazwa+': usunięto z albumu')}catch(e){blad('Nie udało się usunąć karty. Spróbuj ponownie.')}finally{b.disabled=false}}

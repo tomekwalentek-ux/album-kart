@@ -122,7 +122,9 @@ const ADRES = 'https://raw.githubusercontent.com/tomekwalentek-ux/album-kart/dan
 const TYPY = { booster: ['Booster', 1], box: ['Booster box', 36], pol: ['Pół boxa', 18], etb: ['Elite Trainer Box', 0], bundle: ['Booster Bundle', 6], blister3: ['3-Pack Blister', 3], blister: ['Blister', 0], bnb: ['Build & Battle', 0], etbpc: ['ETB Pokémon Center', 0] };
 let D = null, pobrano = 0, proba = 0, trwa = null;
 
-const dobre = d => d?.v === 1 && d.o && d.s ? d : null;
+// Gdyby zadanie zbierające ceny stanęło, stare ceny znikną po dwóch tygodniach i zostaną same linki do wyszukiwarek.
+const STARE = 14 * 864e5;
+const dobre = d => d?.v === 1 && d.o && d.s && Date.now() - Date.parse(d.t) < STARE ? d : null;
 function zPamieci(ls) { const x = ls.get('oferty'); if (dobre(x?.d)) { D = x.d; pobrano = x.t; } }
 // Zwraca true, gdy przyszły nowe ceny.
 function wczytaj(ls, wymus = false, teraz = Date.now()) {
