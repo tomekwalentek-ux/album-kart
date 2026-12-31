@@ -1,5 +1,6 @@
-# Raz dziennie bierze z publicznego cennika Cardmarket ceny kart z poprawki.json i zapisuje je w gałęzi "dane-cardmarket".
-# To karty, którym baza TCGdex przypisała cenę innej karty albo nie podaje żadnej europejskiej ceny.
+# Raz dziennie bierze publiczny cennik Cardmarket i zapisuje z niego dwie rzeczy w gałęzi "dane-cardmarket":
+# ceny kart z poprawki.json, czyli tych, którym baza TCGdex przypisała cenę innej karty albo nie podaje żadnej europejskiej ceny,
+# oraz dzienny zapis cen kart z działu „Rzadkości”, z którego zadanie „Rzadkości” liczy zmiany w Europie.
 # Nie potrzebuje kluczy. Wyłączenie: zakładka Actions, "Cennik Cardmarket", trzy kropki, Disable workflow.
 name: Cennik Cardmarket
 on:
@@ -9,7 +10,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['poprawki.json', 'narzedzia/cardmarket/**', '.github/workflows/cardmarket.yml']
+    paths: ['poprawki.json', 'narzedzia/cardmarket/**', 'narzedzia/rzadkosci/karty.mjs', '.github/workflows/cardmarket.yml']
 permissions:
   contents: write
 concurrency:
@@ -20,11 +21,17 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Wiek danych
+      - name: Dotychczasowe dane
         id: wiek
         run: |
-          MAM=brak
-          if git fetch -q --depth 1 origin dane-cardmarket; then MAM=$(git show FETCH_HEAD:cardmarket.json | head -c 60 | grep -o '"t":"[0-9-]*"' | cut -d'"' -f4 || true); fi
+          MAM=brak; KOD=0
+          git ls-remote --exit-code --heads origin dane-cardmarket > /dev/null || KOD=$?
+          # kod 2 znaczy, że gałęzi jeszcze nie ma; przy każdym innym kończę, żeby nie zgubić zapisanych cen
+          if [ "$KOD" = 0 ]; then
+            git fetch -q --depth 1 origin dane-cardmarket
+            MAM=$(git show FETCH_HEAD:cardmarket.json | head -c 60 | grep -o '"t":"[0-9-]*"' | cut -d'"' -f4 || true)
+            if git cat-file -e FETCH_HEAD:historia.json 2> /dev/null; then git show FETCH_HEAD:historia.json > /tmp/historia.json; fi
+          elif [ "$KOD" != 2 ]; then echo "GitHub nie oddał gałęzi z danymi, kod $KOD"; exit 1; fi
           DZIS=$(TZ=Europe/Warsaw date +%F)
           echo "Zapisany cennik: $MAM, dziś $DZIS"
           if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$MAM" = "$DZIS" ]; then echo 'zbieraj=nie' >> "$GITHUB_OUTPUT"
@@ -33,7 +40,7 @@ jobs:
         if: steps.wiek.outputs.zbieraj == 'tak'
         run: |
           mkdir -p /tmp/wynik
-          node narzedzia/cardmarket/zbierz.mjs --wynik /tmp/wynik/cardmarket.json
+          node narzedzia/cardmarket/zbierz.mjs --wynik /tmp/wynik --historia /tmp/historia.json
       - name: Zapis w gałęzi dane-cardmarket
         if: steps.wiek.outputs.zbieraj == 'tak'
         env:

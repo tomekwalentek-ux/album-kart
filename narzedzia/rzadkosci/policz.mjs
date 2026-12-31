@@ -2,34 +2,16 @@
 // Użycie: node narzedzia/rzadkosci/policz.mjs --zrodlo katalog/data/pokemon --wynik rzadkosci.json
 // Źródło: https://github.com/novaoc/rarebox-price-history (ceny TCGplayer przez https://tcgcsv.com).
 // Do pliku trafiają tylko wyliczone procenty, bez cen poszczególnych kart.
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { writeFileSync } from 'node:fs';
+import { wczytaj, dzien, tekst, mediana } from './karty.mjs';
 
 const arg = n => process.argv[process.argv.indexOf('--' + n) + 1], ZR = arg('zrodlo'), WY = arg('wynik');
-const KAT = join(dirname(fileURLToPath(import.meta.url)), '..', '..'), json = f => JSON.parse(readFileSync(f, 'utf8'));
-const slo = json(join(KAT, 'slowniki.json')), karty = json(join(KAT, 'karty.json'));
-
-const dzien = s => Math.round(Date.parse(s) / 864e5), tekst = n => new Date(n * 864e5).toISOString().slice(0, 10);
-const mediana = a => { const s = [...a].sort((x, y) => x - y), i = s.length >> 1; return s.length % 2 ? s[i] : (s[i - 1] + s[i]) / 2; };
 const proc = x => Math.round(x * 100);
 
 // Początek wspólnej osi: pierwszy miesiąc, dla którego archiwum ma ceny
 const START = '2024-02', PO_PREMIERZE = 90, MIN_DNI = 150;
 // Baza wyścigu: zestawy, które w lutym 2024 miały za sobą pierwsze tygodnie po premierze
 const BAZA = { ex: ['2023-01-31', '2023-11-30'], v: ['2022-01-01', '2023-01-31'] };
-
-// nazwy plików w archiwum: sv03.5 → sv3pt5, me02 → me2; kilka zestawów ma własne skróty
-const WLASNE = { 'sv10.5b': 'zsv10pt5', 'sv10.5w': 'rsv10pt5', 'swsh10.5': 'pgo', 'swsh4.5sv': 'swsh45sv', 'swsh4.5': 'swsh45', 'swsh3.5': 'swsh35', '30th': 'me55' };
-const plik = id => WLASNE[id] || id.replace(/^(sv|me)0(\d)/, '$1$2').replace(/^(swsh\d+|sv\d+|me\d+)\.5/, '$1pt5');
-const numer = n => n.toLowerCase().replace(/^([a-z]*)0+(?=\d)/, '$1');
-
-const era = z => /^(sv|me)\d/.test(z.id) || z.id === '30th' ? 'ex' : /^swsh\d/.test(z.id) ? 'v' : '';
-const EX = { 'Double rare': 'DR', 'Ultra Rare': 'UR', 'Illustration rare': 'IR', 'Special illustration rare': 'SIR', 'Hyper rare': 'HR', 'Mega Hyper Rare': 'HR' };
-const V = { 'Holo Rare V': 'V', 'Holo Rare VMAX': 'VMAX', 'Holo Rare VSTAR': 'VMAX', 'Ultra Rare': 'FA', 'Secret Rare': 'SEC' };
-// Alternate art nie ma w bazie własnej rzadkości. To druga z rzędu karta V albo VMAX tego samego Pokémona i tej samej rzadkości.
-const drugaV = (k, p) => p && p[2] === k[2] && p[4] === k[4] && /^(Ultra|Secret) Rare$/.test(k[4]) && / V(MAX)?$/.test(k[2]);
-const grupa = (z, k, p) => era(z) === 'ex' ? EX[k[4]] : /(tg|gg)$/.test(z.id) ? 'GAL' : drugaV(k, p) ? 'ALT' : V[k[4]];
 
 // Cena około danego dnia: mediana zapisów z sześciu tygodni, a gdy ich nie ma, ostatni zapis z dwóch miesięcy wstecz
 function cena(s, d) {
@@ -40,19 +22,7 @@ function cena(s, d) {
 }
 const zmiana = (k, a, b) => { const x = cena(k.s, a), y = cena(k.s, b); return x && y ? y / x - 1 : null; };
 
-const K = [], alt = [], brak = [];
-slo.zestawy.forEach((z, zi) => {
-  if (!era(z)) return;
-  const f = join(ZR, plik(z.id) + '.json'), H = existsSync(f) ? json(f).cards : null;
-  if (!H && z.d >= '2021-12-31') brak.push(z.id);
-  let p = null;
-  for (const k of karty.filter(k => k[0] === zi).sort((a, b) => a[1].length - b[1].length || (a[1] < b[1] ? -1 : 1))) {
-    const g = grupa(z, k, p), id = z.id + '-' + k[1]; p = k;
-    if (g === 'ALT') alt.push(id);
-    const h = H?.[numer(k[1])], s = h && (h.holofoil || h.normal);
-    if (g && s?.length && z.d >= '2021-12-31') K.push({ id, z: z.id, nr: k[1], d: dzien(z.d), pr: z.d, era: era(z), g, s: s.filter(x => x[1] > 0) });
-  }
-});
+const { K: wszystkie, alt, brak } = wczytaj(ZR), K = wszystkie.filter(k => k.s.length);
 if (!K.length) throw new Error('Brak danych w ' + ZR);
 const ost = Math.max(...K.map(k => k.s[k.s.length - 1]?.[0] || 0));
 

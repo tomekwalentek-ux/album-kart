@@ -1,8 +1,13 @@
-// Wybiera z publicznego cennika Cardmarket ceny kart z poprawki.json, czyli tych, którym baza TCGdex
-// przypisała cenę innej karty albo nie podaje żadnej europejskiej ceny.
-// Użycie: node narzedzia/cardmarket/zbierz.mjs --wynik cardmarket.json [--cennik plik.json]
-// Wynik: { v: 1, t: dzień cennika, c: { produkt: [[avg, low, trend, avg1, avg7, avg30], [to samo dla reverse holo]] } }
+// Pobiera publiczny cennik Cardmarket i robi z niego dwa pliki:
+// cardmarket.json: ceny kart z poprawki.json, czyli tych, którym baza TCGdex przypisała cenę innej karty
+//   albo nie podaje żadnej europejskiej ceny. { v: 1, t: dzień cennika, c: { produkt: [[avg, low, trend, avg1, avg7, avg30], [to samo dla reverse holo]] } }
+// historia.json: cena kart z wyścigu rzadkości dzień po dniu, z niej narzedzia/rzadkosci/ruch.mjs liczy zmiany w Europie.
+//   { v: 1, d: [dni od 1970], c: { produkt: [centy, 0 gdy nie było ceny] } }
+// Użycie: node narzedzia/cardmarket/zbierz.mjs --wynik katalog [--historia dotychczasowa historia.json] [--cennik plik.json]
+import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { wczytaj, dzien, tekst } from '../rzadkosci/karty.mjs';
 
 const ADRES = 'https://downloads.s3.cardmarket.com/productCatalog/priceGuide/price_guide_6.json';
 const POLA = ['avg', 'low', 'trend', 'avg1', 'avg7', 'avg30'];
@@ -30,4 +35,18 @@ for (const p of L) {
 const ile = Object.keys(c).length;
 console.log(`Cennik z ${t}, produktów ${L.length}. Szukanych ${szukane.size}, z ceną ${ile}.`);
 if (ile < szukane.size / 2) throw new Error('Za mało trafień, zostawiam poprzednie ceny');
-await writeFile(arg('wynik') || 'cardmarket.json', JSON.stringify({ v: 1, t, c }));
+
+/* ---------- historia ---------- */
+const S = arg('historia') && existsSync(arg('historia')) ? JSON.parse(await readFile(arg('historia'), 'utf8')) : { v: 1, d: [], c: {} };
+if (S.v !== 1 || !Array.isArray(S.d) || !Object.values(S.c).every(w => w.length === S.d.length)) throw new Error('Dotychczasowa historia ma inną budowę, więc jej nie ruszam');
+const dz = dzien(t), trend = new Map(L.map(p => [p.idProduct, Math.round(100 * (kwota(p.trend) || kwota(p['trend-holo']) || 0))]));
+const ids = [...new Set(wczytaj().K.map(k => k.cm).filter(Boolean))], zCena = ids.filter(i => trend.get(i)).length;
+if (zCena < ids.length * .8) throw new Error(`Tylko ${zCena} z ${ids.length} kart z wyścigu ma cenę, zostawiam poprzednie dane`);
+// ostatnie pięć tygodni dzień po dniu, a wcześniej jeden dzień z każdego tygodnia
+const dni = [...new Set([...S.d, dz])].sort((a, b) => a - b).filter((x, i, D) => D[D.length - 1] - x <= 35 || Math.floor(D[i + 1] / 7) !== Math.floor(x / 7)), nr = dni.map(x => S.d.indexOf(x)), h = {};
+for (const i of ids) { const w = dni.map((x, j) => x === dz ? trend.get(i) || 0 : S.c[i]?.[nr[j]] || 0); if (w.some(Boolean)) h[i] = w; }
+console.log(`Historia: ${dni.length} dni, od ${tekst(dni[0])} do ${tekst(dni[dni.length - 1])}, kart ${Object.keys(h).length}.`);
+
+const kat = arg('wynik') || '.';
+await writeFile(join(kat, 'cardmarket.json'), JSON.stringify({ v: 1, t, c }));
+await writeFile(join(kat, 'historia.json'), JSON.stringify({ v: 1, d: dni, c: h }));

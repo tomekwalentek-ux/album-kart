@@ -11,6 +11,7 @@
 | Numery produktów w `poprawki.json` | własne porównanie danych TCGdex z publiczną listą produktów Cardmarket, sprawdzone z listą poprawek CardCorpus | CardCorpus: CC BY 4.0 |
 | Ceny w gałęzi `dane-cardmarket` | publiczny cennik [Cardmarket](https://www.cardmarket.com) | bez licencji; przy cenie zawsze jest nazwa Cardmarket i dzień notowań |
 | Procenty zmian cen w `rzadkosci.json` | wyliczone z [Rarebox Price History](https://github.com/novaoc/rarebox-price-history), ceny TCGplayer przez [TCGCSV](https://tcgcsv.com) | bez licencji; autorzy proszą o link, plik nie zawiera cen kart |
+| Zmiany cen zestawów w `ruch.json` (gałąź `dane-rzadkosci`) | wyliczone z Rarebox Price History, a w Europie z publicznego cennika Cardmarket; dni od 9 września do 30 grudnia 2026 z [PokePoke prices](https://github.com/pamatechapps-png/pokepoke-prices), zebrane przez [CardCorpus](https://www.cardcorpus.com) | CardCorpus: CC BY 4.0; reszta bez licencji. Plik zawiera tylko zmiany w procentach, bez cen kart, a źródła są podane pod listą |
 
 Zmiany w modelach PP-OCRv4: czytnik zna tylko 132 znaki, które występują na kartach, a wagi obu modeli są zapisane w połowie precyzji.
 

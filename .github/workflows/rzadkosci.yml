@@ -1,10 +1,10 @@
-# Raz w miesiącu liczy od nowa, które rzadkości drożeją, i zapisuje wynik w gałęzi "dane-rzadkosci".
+# Raz w tygodniu liczy od nowa, które rzadkości i które zestawy drożeją, i zapisuje wynik w gałęzi "dane-rzadkosci".
 # Nie potrzebuje żadnych kluczy. Wyłączenie: zakładka Actions, "Rzadkości", trzy kropki, Disable workflow.
 name: Rzadkości
 on:
   schedule:
-    # cztery próby na początku miesiąca, praca tylko w jednej: GitHub potrafi pominąć uruchomienie z harmonogramu
-    - cron: '23 5 1-4 * *'
+    # cztery próby w poniedziałek, praca tylko w jednej: GitHub potrafi pominąć uruchomienie z harmonogramu
+    - cron: '23 4,7,10,13 * * 1'
   workflow_dispatch:
   push:
     branches: [main]
@@ -25,18 +25,25 @@ jobs:
           T=0
           if git fetch -q --depth 1 origin dane-rzadkosci; then T=$(git log -1 --format=%ct FETCH_HEAD); fi
           DNI=$(( ($(date +%s) - T) / 86400 ))
-          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$DNI" -lt 20 ]; then echo "Dane mają $DNI dni"; echo 'licz=nie' >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$DNI" -lt 3 ]; then echo "Dane mają $DNI dni"; echo 'licz=nie' >> "$GITHUB_OUTPUT"
           else echo 'licz=tak' >> "$GITHUB_OUTPUT"; fi
       - name: Historia cen
         if: steps.wiek.outputs.licz == 'tak'
         run: |
           git clone -q --depth 1 --filter=blob:none --sparse https://github.com/novaoc/rarebox-price-history.git /tmp/historia
           git -C /tmp/historia sparse-checkout set data/pokemon
+          # ceny z Europy: własny zapis cennika Cardmarket, od 31 grudnia 2026
+          if git fetch -q --depth 1 origin dane-cardmarket && git cat-file -e FETCH_HEAD:historia.json 2> /dev/null; then git show FETCH_HEAD:historia.json > /tmp/europa.json; fi
+          # wcześniejsze dni, od 9 września 2026; od kwietnia 2027 własny zapis sięga kwartał wstecz i nie są już potrzebne
+          if [[ "$(date +%F)" < 2027-04-10 ]]; then
+            git clone -q --depth 1 --filter=blob:none --sparse https://github.com/pamatechapps-png/pokepoke-prices.git /tmp/europa && git -C /tmp/europa sparse-checkout set cardmarket || echo 'Bez cen z Europy sprzed 31 grudnia 2026'
+          fi
       - name: Liczenie
         if: steps.wiek.outputs.licz == 'tak'
         run: |
           mkdir -p /tmp/wynik
           node narzedzia/rzadkosci/policz.mjs --zrodlo /tmp/historia/data/pokemon --wynik /tmp/wynik/rzadkosci.json
+          node narzedzia/rzadkosci/ruch.mjs --zrodlo /tmp/historia/data/pokemon --historia /tmp/europa.json --europa /tmp/europa --wynik /tmp/wynik/ruch.json
       - name: Zapis w gałęzi dane-rzadkosci
         if: steps.wiek.outputs.licz == 'tak'
         env:
