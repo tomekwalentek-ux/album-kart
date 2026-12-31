@@ -1,11 +1,11 @@
 // Praca bez internetu: powłoka aplikacji i katalog w pamięci telefonu, obrazy kart w miarę oglądania.
 importScripts('tlo.js');
-const WERSJA = 'e64fe2face';
+const WERSJA = '758a5d588e';
 // Duże pliki skanera (ok. 9,5 MB) mają osobną pamięć i osobny numer, żeby nowa wersja strony nie pobierała ich od nowa.
 const CZYTNIK = 'czytnik-d0b1248d57';
 const POWLOKA = 'powloka-' + WERSJA, OBRAZY = 'obrazy-1', LIMIT = 4000;
 const DUZE = ["skaner/ort.wasm.min.mjs", "skaner/ort-wasm-simd-threaded.mjs", "skaner/ort-wasm-simd-threaded.wasm.gz", "skaner/czytnik.onnx.gz", "skaner/wykrywacz.onnx.gz"];
-const PLIKI = ["./", "styl.css", "wyglad.js", "app.js", "rodzaj-opis.js", "szukaj.js", "szukaj-okno.js", "folia.js", "polki.js", "historia.js", "staty.js", "grading.js", "rzadkosci.js", "rzadkosci-widok.js", "rzadkosci.json", "wymiana.js", "wymiana-widok.js", "wymiana-siec.js", "alerty.js", "tlo.js", "magazyn.js", "ceny.js", "skaner.js", "sklepy.js", "katalog.js", "oferty.js", "partnerzy.js", "partnerzy.json", "zdjecia.json", "karty.json", "slowniki.json", "manifest.webmanifest", "zasady.html", "prywatnosc.html", "ikony/ikona-192.png", "ikony/znak-96.png", "skaner/pracownik.js", "skaner/decyzja.js", "skaner/odcisk.wasm", "skaner/odciski.bin", "skaner/znaki.json", "czcionki/cabin-condensed-latin-600-normal.woff2", "czcionki/cabin-condensed-latin-700-normal.woff2", "czcionki/cabin-condensed-latin-ext-600-normal.woff2", "czcionki/cabin-condensed-latin-ext-700-normal.woff2", "czcionki/cabin-latin-400-normal.woff2", "czcionki/cabin-latin-600-normal.woff2", "czcionki/cabin-latin-ext-400-normal.woff2", "czcionki/cabin-latin-ext-600-normal.woff2"];
+const PLIKI = ["./", "styl.css", "wyglad.js", "app.js", "rodzaj-opis.js", "szukaj.js", "szukaj-okno.js", "folia.js", "polki.js", "historia.js", "staty.js", "grading.js", "rzadkosci.js", "rzadkosci-widok.js", "rzadkosci.json", "wymiana.js", "wymiana-widok.js", "wymiana-siec.js", "alerty.js", "tlo.js", "magazyn.js", "ceny.js", "skaner.js", "sklepy.js", "katalog.js", "oferty.js", "partnerzy.js", "partnerzy.json", "zdjecia.json", "poprawki.json", "karty.json", "slowniki.json", "manifest.webmanifest", "zasady.html", "prywatnosc.html", "ikony/ikona-192.png", "ikony/znak-96.png", "skaner/pracownik.js", "skaner/decyzja.js", "skaner/odcisk.wasm", "skaner/odciski.bin", "skaner/znaki.json", "czcionki/cabin-condensed-latin-600-normal.woff2", "czcionki/cabin-condensed-latin-700-normal.woff2", "czcionki/cabin-condensed-latin-ext-600-normal.woff2", "czcionki/cabin-condensed-latin-ext-700-normal.woff2", "czcionki/cabin-latin-400-normal.woff2", "czcionki/cabin-latin-600-normal.woff2", "czcionki/cabin-latin-ext-400-normal.woff2", "czcionki/cabin-latin-ext-600-normal.woff2"];
 
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(POWLOKA);
@@ -57,13 +57,13 @@ async function sprawdzCeny() {
   let b; try { b = await magazyn(); } catch { return []; }
   try {
     const t0 = b.transaction(['zyczenia', 'karty', 'ceny']), [ids, dane, karty, stareId, stare] = await Promise.all([wynik(t0.objectStore('zyczenia').getAllKeys()), wynik(t0.objectStore('zyczenia').getAll()), wynik(t0.objectStore('karty').getAll()), wynik(t0.objectStore('ceny').getAllKeys()), wynik(t0.objectStore('ceny').getAll())]);
-    const mam = new Set(karty.filter(r => r.status !== 'sprzedana').map(r => r.karta)), L = dane.map((w, i) => ({ ...w, id: ids[i] })).filter(w => !mam.has(w.karta)), K = L.filter(w => !Alerty.zKlucza(w.karta) && w.cm).slice(0, 60), C = new Map();
+    const mam = new Set(karty.filter(r => r.status !== 'sprzedana').map(r => r.karta)), L = dane.map((w, i) => ({ ...w, id: ids[i] })).filter(w => !mam.has(w.karta)), K = L.filter(w => !Alerty.zKlucza(w.karta)).slice(0, 60), C = new Map();
     if (!L.length) return [];
     let kurs = null;
-    await Promise.all([K.length < L.length && Oferty.wczytaj({ get() { }, set() { } }, true), K.length && Ceny.kursEuro().then(k => { kurs = k; })]);
+    await Promise.all([K.length < L.length && Oferty.wczytaj({ get() { }, set() { } }, true), K.length && Ceny.kursEuro().then(k => { kurs = k; Ceny.ustawDolara(k); })]);
     const st = new Map(stareId.map((id, i) => [id, stare[i]])), kolej = [...K];
     await Promise.all(Array.from({ length: 4 }, async () => { for (let w; w = kolej.shift();) try { C.set(w.karta, Ceny.zHistoria(await Ceny.pobierz(w.karta), st.get(w.karta))); } catch { } }));
-    const Z = Alerty.przejrzyj(L, { produkt: Oferty.najtaniej, karta: w => { const p = C.get(w.karta), c = p && Ceny.rynek(p, w.cm); return c && kurs ? { c: c.eur, zl: c.eur * kurs.k, t: p.t } : null; } });
+    const Z = Alerty.przejrzyj(L, { produkt: Oferty.najtaniej, karta: w => { const p = C.get(w.karta), c = p && Ceny.rynek(p, w.cm); return c && kurs ? { c: c.eur, zl: c.eur * kurs.k, t: p.t, z: c.dol ? 'usa' : '' } : null; } });
     const t = b.transaction(['zyczenia', 'ceny'], 'readwrite'), s = t.objectStore('zyczenia'), gotowe = new Promise((ok, no) => { t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error); });
     for (const [id, c] of C) t.objectStore('ceny').put(c, id);
     for (const { id, zmiana } of Z) { const q = s.get(id); q.onsuccess = () => { if (q.result) s.put({ ...q.result, ...zmiana }, id); }; }

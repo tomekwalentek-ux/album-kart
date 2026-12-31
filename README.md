@@ -3,13 +3,21 @@
 Prywatny album kart kolekcjonerskich Pokémon: katalog, kolekcja, oryginalne obrazy, ceny i wymiana kart. Działa w przeglądarce telefonu.
 
 - **Album** zapisuje się tylko w przeglądarce, w której go używasz. W repozytorium nie ma niczyjej kolekcji. Kopię do pliku robi menu „Więcej”.
-- **Obrazy i ceny** wczytują się prosto z otwartej bazy [TCGdex](https://tcgdex.dev). Ceny pochodzą z Cardmarket, kurs euro z NBP.
+- **Obrazy i ceny** wczytują się prosto z otwartej bazy [TCGdex](https://tcgdex.dev). Ceny pochodzą z Cardmarket, a gdy ich brakuje, z TCGplayer. Kursy walut podaje NBP.
 - **Wartość** karty to mediana trendu oraz średnich z 7 i 30 dni, z poprawką na stan. Poprawki na stan to założenia, nie notowania.
 - **Porównanie z inną listą** (np. z PokéCardex): adres z dopiskiem `#porownaj=` pokazuje, czego brakuje w albumie i co jest tylko w nim. Lista zostaje w Twojej przeglądarce.
 
 ## Katalog dla znajomego
 
 Przycisk „Wyślij katalog” tworzy link, w którym zapisana jest lista kart. Otwiera się tylko na tej stronie, a dane nie trafiają na żaden serwer. W linku nie ma cen zakupu, notatek ani miejsca przechowywania. Link pokazuje album z dnia wysłania.
+
+## Ceny kart
+
+- **Źródło**: Cardmarket z bazy TCGdex. Jeśli baza nie ma ceny z Europy, strona pokazuje cenę z USA (TCGplayer) z tej samej odpowiedzi i pisze o tym przy cenie. Tak samo jest z pierwszą edycją, bo Cardmarket liczy ją razem ze zwykłą. Kursy euro i dolara podaje NBP.
+- **`poprawki.json`** to lista 983 kart, którym baza przypisała cenę innej karty, na przykład wersji z ilustracją cenę zwykłej. Wpis ma postać `[numer innej karty, właściwy numer]`, a numery to `idProduct` z Cardmarket. Ceny z pierwszego numeru strona pomija. Gdy TCGdex poprawi dane, właściwy numer zadziała sam.
+- **Duża różnica** między Europą i USA daje ostrzeżenie na stronie karty. Trend równy 0,02 € przy drogiej karcie to brak notowań, więc zastępuje go średnia sprzedaż.
+- **Zmiana sposobu liczenia**: podnieś `WERSJA` w `ceny.js`, a każda przeglądarka pobierze ceny od nowa.
+- **Link do Cardmarket** otwiera listę kart o tej nazwie w danym zestawie (`cardmarketKarta` w `sklepy.js`, numery zestawów w polu `cm` w `slowniki.json`). Adresy z `idProduct` nie działają bez logowania od grudnia 2026.
 
 ## Szukanie
 
@@ -98,7 +106,7 @@ Czytnik tekstu ma około 9,5 MB i pobiera się przy pierwszym skanowaniu.
 | `index.html`, `styl.css` | układ i wygląd |
 | `app.js` | ekrany, wyszukiwanie, formularze |
 | `magazyn.js` | zapis albumu w przeglądarce (IndexedDB) |
-| `ceny.js` | ceny i kurs |
+| `ceny.js`, `poprawki.json` | ceny kart, kursy walut i lista błędnych przypisań |
 | `grading.js` | czy warto gradować: rachunek i ceny PSA |
 | `rzadkosci.js`, `rzadkosci-widok.js`, `rzadkosci.json` | które rzadkości drożeją i jak wypada album |
 | `skaner.js`, `skaner/` | rozpoznawanie kart z aparatu i zdjęć |

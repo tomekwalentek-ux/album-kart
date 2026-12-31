@@ -105,11 +105,12 @@ function wartosc(r){
   return c&&kurs?{zl:naZl(c.eur)*(Ceny.STAN_M[r.stan]??1),c}:null}
 const suma=a=>a.reduce((s,r)=>s+(wartosc(r)?.zl||0),0);
 const cenaK=k=>{const v=k.warianty?.find(x=>x[1])||k.warianty?.[0],c=cenaKarty(k.karta,v?.[1],v?.[0]);return c&&kurs?zl(naZl(c.eur)):''};
-async function odswiezKurs(){if(kurs&&Date.now()-kurs.t<6*Ceny.GODZINA)return;const k=await Ceny.kursEuro();if(k){kurs=k;ls.set('kurs',k);rysuj()}}
+Ceny.ustawDolara(kurs);
+async function odswiezKurs(){if(kurs&&kurs.u!==undefined&&Date.now()-kurs.t<6*Ceny.GODZINA)return;const k=await Ceny.kursEuro();if(k){kurs=k;Ceny.ustawDolara(k);ls.set('kurs',k);rysuj()}}
 // pobiera ceny kart starsze niż pół doby, po pięć naraz
 async function odswiezCeny(ids,wymus){
   if(!db||!navigator.onLine)return;
-  ids=[...new Set(ids)].filter(id=>{const c=db.daj('ceny',id);return id&&(wymus||!c||Date.now()-c.t>12*Ceny.GODZINA)});
+  ids=[...new Set(ids)].filter(id=>{const c=db.daj('ceny',id);return id&&(wymus||!c||c.w!==Ceny.WERSJA||Date.now()-c.t>12*Ceny.GODZINA)});
   if(!ids.length)return;
   if(pobieram){pobieram.dalej.push(...ids.filter(x=>!pobieram.wsz.has(x)));ids.forEach(x=>pobieram.wsz.add(x));return}
   const P=pobieram={dalej:ids,wsz:new Set(ids),ok:0,zle:0};let paczka=[],ost=Date.now();
@@ -121,7 +122,8 @@ async function odswiezCeny(ids,wymus){
 const mojeKarty=()=>[...mamTeraz().map(r=>r.karta),...zycz.map(z=>z.karta)].filter(id=>id&&poKluczu.has(id)&&slo.zestawy[kat[poKluczu.get(id)][0]].sid);
 function dataCen(){let u='';for(const r of album){const c=r.karta&&db.daj('ceny',r.karta);if(c?.u>u)u=c.u}return u}
 function stanCen(){const e=$('w-stan');if(e)e.textContent=pobieram?`Pobieram ceny: ${pobieram.ok} z ${pobieram.wsz.size}…`:opisCen()}
-const opisCen=()=>{const u=dataCen();return u?`Cardmarket z ${dzien(u)}${kurs?`, euro ${kurs.k.toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:4})} zł (${kurs.z})`:', brak kursu euro'}`:navigator.onLine?'Ceny pojawią się po pobraniu.':'Brak internetu. Ceny pobiorę później.'};
+const zUSA=()=>kurs?mamTeraz().filter(r=>r.wycena==null&&!r.firma&&cenaKarty(r.karta,r.cm,r.wariant)?.dol).length:0;
+const opisCen=()=>{const u=dataCen(),n=zUSA();return u?`Cardmarket z ${dzien(u)}${n?`, z USA ${ile(n,'karta','karty','kart')}`:''}${kurs?`, euro ${kurs.k.toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:4})} zł (${kurs.z})`:', brak kursu euro'}`:navigator.onLine?'Ceny pojawią się po pobraniu.':'Brak internetu. Ceny pobiorę później.'};
 // jeden zapis wartości albumu dziennie
 async function zapiszDzien(){if(!db||!kurs||!album.length)return;const mm=mamTeraz(),w=Math.round(suma(mm)*100)/100;if(w)try{await db.zapisz('historia',dzis(),{w,n:mm.length})}catch{}}
 function zmianaWartosci(w){const h=db.lista('historia').filter(x=>x.id<dzis()).sort((a,b)=>a.id<b.id?1:-1)[0];if(!h||!h.w)return'';const d=w-h.w;return Math.abs(d)<.01?`bez zmian od ${dzien(h.id)}`:`${d>0?'+':'−'}${zl(Math.abs(d))} od ${dzien(h.id)}`}
@@ -358,7 +360,7 @@ function rysujStat(){const o=$('statystyki'),mm=mamTeraz(),{M,z}=moje();if(!kat)
   const a=o.contains(document.activeElement)&&document.activeElement,at=a&&[...a.attributes].find(x=>x.name.startsWith('data-')),otw=[...o.querySelectorAll('details')].map(e=>e.open);
   o.innerHTML=brakA()+`<div class="h"><h2>Statystyki</h2>${wroc}</div><div class="seg caly" role="group" aria-label="Okres">${Object.entries(Staty.OKRES).map(([v,[l]])=>`<button type="button" data-sto="${v}" aria-pressed="${okS===v}">${l}</button>`).join('')}</div><p class="mut" id="st-hist" role="status"${hist.stan?'':' hidden'}>${opisHist()}</p>`
     +sekWart(S)+sekRuchy(S)+`<button type="button" class="do-stat" data-tab="rzadkosci">${IKR}<span><b>Rzadkości</b><small>Które karty drożeją i które z nich masz</small></span></button>`+sekZest(S,M,z)+sekDodane(mm)+`<div class="dwie"><div><h2>Rodzaje kart</h2>${slupki(Rd,t=>t)}</div><div><h2>Typy kart</h2>${slupki(T,t=>TYP[t]||t)}</div></div>
-    <details class="tabl jak"><summary>Skąd te liczby</summary><p>Ceny pochodzą z Cardmarket. Wartość z danego dnia to karty, które były wtedy w albumie, po cenach z tamtego dnia i po dzisiejszym kursie euro. Dlatego widać zmiany cen kart, a nie waluty.</p><p>Liczy się dzień dodania karty na stronie, nie data zakupu. Kart usuniętych z albumu nie ma też w historii. Własne wyceny i karty z oceną mają przez cały okres tę samą wartość.</p></details>
+    <details class="tabl jak"><summary>Skąd te liczby</summary><p>Ceny pochodzą z Cardmarket, a gdy ich brakuje, z TCGplayer w USA. Wartość z danego dnia to karty, które były wtedy w albumie, po cenach z tamtego dnia i po dzisiejszym kursie euro. Dlatego widać zmiany cen kart, a nie waluty.</p><p>Liczy się dzień dodania karty na stronie, nie data zakupu. Kart usuniętych z albumu nie ma też w historii. Własne wyceny i karty z oceną mają przez cały okres tę samą wartość.</p></details>
     <p class="mut mal zr">Historia cen Cardmarket: <a href="https://carddex.dev" target="_blank" rel="noopener">Data by CardDex</a></p>`;
   o.querySelectorAll('details').forEach((e,i)=>{if(otw[i])e.open=true});if(at)o.querySelector(`[${at.name}="${CSS.escape(at.value)}"]`)?.focus({preventScroll:true})}
 let kdI=-1;
@@ -371,10 +373,14 @@ function cmPodp(k){const e=zestCM(k.zi,k.nr),n=nazwaCM(k.zi,k.nazwa,k.dex);if(!e
 // Gdzie kupić i sprzedać: gotowe wyszukiwania z nazwą i numerem karty.
 function miejsca(k,cm){const n=k.nazwa.replace(/[♀♂]/g,''),q=encodeURIComponent(`${n} ${k.numer}`),a=(u,t)=>{const l=Partner.link(u,'karta-'+k.karta);return`<a href="${esc(l.href)}" target="_blank" rel="${l.reklama?'sponsored noopener':'noopener'}">${t}${l.reklama?REK:''}</a>`};
   return[a('https://allegro.pl/listing?string='+encodeURIComponent('pokemon ')+q,'Allegro'),a(cmLink(k),'Cardmarket'),a('https://allegrolokalnie.pl/oferty/q/'+encodeURIComponent('pokemon ')+q,'Allegro Lokalnie'),a('https://www.olx.pl/oferty/q-'+encodeURIComponent(('pokemon '+n+' '+k.nr).replace(/[\s/]+/g,'-'))+'/','OLX'),a('https://www.vinted.pl/catalog?search_text='+encodeURIComponent('pokemon ')+q,'Vinted'),a('https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent('pokemon ')+q+'&LH_Sold=1&LH_Complete=1','eBay: sprzedane')].join('')}
+const dolary=n=>n.toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2})+' $';
 const PEWN=['mało sprzedaży, sprawdź oferty','ceny się wahają','cena stabilna'];
 function blokCeny(k){const w=(k.warianty?.length?k.warianty:[['',0]]).map(v=>[wariant(v[0])||'Cena',cenaKarty(k.karta,v[1],v[0])]).filter(x=>x[1]);
-  if(!w.length)return`<p class="mut" style="margin:0">${!k.sid?'Baza nie podaje cen tego zestawu.':db?.daj('ceny',k.karta)?'Cardmarket nie ma jeszcze ceny tej karty.':navigator.onLine?'Pobieram cenę…':'Brak internetu, nie znam ceny.'}</p>`;
-  return w.map(([n,c])=>`<div class="cn"><small>${esc(n)}</small><strong class="num">${kurs?zl(naZl(c.eur)):euro(c.eur)}</strong><small class="num">${kurs?euro(c.eur)+', ':''}${PEWN[c.pewnosc]}</small><small class="num">${[c.low&&'oferty od '+euro(c.low),c.a7&&'7 dni '+euro(c.a7),c.a30&&'30 dni '+euro(c.a30)].filter(Boolean).join(', ')}</small></div>`).join('')+`<small class="mut">Cardmarket z ${dzien(w[0][1].u)}, karta prawie idealna, wszystkie języki razem</small>`}
+  if(!w.length)return`<p class="mut" style="margin:0">${!k.sid?'Baza nie podaje cen tego zestawu.':db?.daj('ceny',k.karta)?.z?'Baza podaje tu cenę innej karty, więc jej nie pokazuję. Sprawdź oferty poniżej.':db?.daj('ceny',k.karta)?'Nie znam jeszcze ceny tej karty.':navigator.onLine?'Pobieram cenę…':'Brak internetu, nie znam ceny.'}</p>`;
+  const E=w.filter(x=>!x[1].dol),U=w.filter(x=>x[1].dol),r=E.find(x=>x[1].usa);
+  return w.map(([n,c])=>`<div class="cn"><small>${esc(n)}</small><strong class="num">${kurs?zl(naZl(c.eur)):euro(c.eur)}</strong>${c.dol?`<small class="num">${dolary(c.dol)}, cena z USA</small><small>${/pierwsza|1\. ed/i.test(n)?'Cardmarket liczy pierwszą edycję razem ze zwykłą':c.innej?'w Europie baza podaje cenę innej karty':'nie znam ceny z Europy'}</small>`:`<small class="num">${kurs?euro(c.eur)+', ':''}${PEWN[c.pewnosc]}</small><small class="num">${[c.low&&'oferty od '+euro(c.low),c.a7&&'7 dni '+euro(c.a7),c.a30&&'30 dni '+euro(c.a30)].filter(Boolean).join(', ')}</small>`}</div>`).join('')
+    +(r&&kurs?`<p class="mal" style="margin:0">W USA ta karta kosztuje około ${zl(r[1].usa*kurs.u)}. To duża różnica, więc przed zakupem albo sprzedażą sprawdź oferty.</p>`:'')
+    +`<small class="mut">${[E.length&&`Cardmarket z ${dzien(E[0][1].u)}, karta prawie idealna, wszystkie języki razem`,U.length&&`TCGplayer z ${dzien(U[0][1].u)}, angielska karta prawie idealna. W Europie bywa taniej`].filter(Boolean).join('. ')}</small>`}
 // Każdy rodzaj tej karty: ile sztuk mam, także te, których jeszcze nie mam
 function wierszeR(k,moj){const W=[...k.warianty.map(v=>v[0])];for(const r of moj)if(!W.includes(r.wariant))W.push(r.wariant);
   return W.map(w=>{const n=moj.filter(r=>r.wariant===w).length,x=wariant(w).split(', ').slice(1).join(', ');return`<li${n?'':' class="nie"'}><span><span>${znakR(w)||'<i class="wer brak">Bez rodzaju</i>'}${x?` ${esc(x)}`:''}</span>${w?ikonaR(w,k):''}</span><b class="num">${n?ile(n,'sztuka','sztuki','sztuk'):'nie masz'}</b>${w?`<button type="button" data-addw="${esc(w)}" aria-label="Dodaj: ${esc(wariant(w))}">Dodaj</button>`:'<span></span>'}</li>`}).join('')}
@@ -577,7 +583,7 @@ const wierszAl=w=>{const a=w.alarm,p=Alerty.procent(a);return`<li><button type="
 const wierszP=w=>{const[id,t]=Alerty.zKlucza(w.karta),n=Oferty.najtaniej(id,t);return`<li class="row wish">${obrW(w)}<button type="button" class="txt" data-al="${esc(w.id)}"><b>${esc(Alerty.nazwa(w))}</b><small class="cena num">${n?`teraz ${zl(n.zl)}, ${esc(n.s)}`:'teraz niedostępny w sklepach z listy'}</small><small${w.alarm?' class="tan"':''}>${esc(w.alarm?Alerty.opis(w):'obserwujesz od '+dzien(w.dodano))}</small></button><span class="acts"><label>Zapłacę do<input inputmode="decimal" data-mx="${esc(w.id)}" value="${w.maks==null?'':String(w.maks).replace('.',',')}" placeholder="zł" aria-label="Maksymalna cena: ${esc(Alerty.nazwa(w))}"></label><button type="button" class="hot" data-al="${esc(w.id)}">Ceny</button><button type="button" data-zu="${esc(w.id)}">Usuń</button></span></li>`};
 function otworzAl(id){const w=[...obs,...zycz].find(x=>x.id===id);if(!w||!kat)return idz('zyczenia');const p=Alerty.zKlucza(w.karta);
   if(p){const i=zestP(w);return i>=0&&kup1(i)?otworzKup({zestaw:i,typ:p[1],skad:'lista'}):idz('zyczenia')}const i=poKluczu.get(w.karta);if(i!==undefined)pokazKarte(i)}
-const cenaTeraz=w=>{const p=Alerty.zKlucza(w.karta);if(p)return Oferty.najtaniej(...p);const c=cenaKarty(w.karta,w.cm);return c&&kurs?{c:c.eur,zl:naZl(c.eur),t:db.daj('ceny',w.karta)?.t||0}:null};
+const cenaTeraz=w=>{const p=Alerty.zKlucza(w.karta);if(p)return Oferty.najtaniej(...p);const c=cenaKarty(w.karta,w.cm);return c&&kurs?{c:c.eur,zl:naZl(c.eur),t:db.daj('ceny',w.karta)?.t||0,z:c.dol?'usa':''}:null};
 // Porównuje dzisiejsze ceny z zapamiętanymi i zaznacza na liście to, co potaniało
 // praca w tle mogła już widzieć nowsze ceny ze sklepów niż ta strona
 let dog=0;
@@ -684,7 +690,7 @@ function otworz(k,rec,wart,rodzaj){
   if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
 function rynekF(v){const w=F.warianty.find(x=>x[0]===v.wariant)||F.warianty[0],c=F.k.karta&&cenaKarty(F.k.karta,w?.[1],w?.[0]);
   if(!c||!kurs)return'';const m=Ceny.STAN_M[v.stan]??1;
-  return v.firma?`Cena karty bez oceny: ${zl(naZl(c.eur))}. Kartę z oceną wyceń ręcznie.`:`Cena rynkowa: ${zl(naZl(c.eur)*m)} (${euro(c.eur)} za kartę prawie idealną${m<1?`, stan ${v.stan} liczę jako ${Math.round(m*100)}%`:''}).`}
+  return v.firma?`Cena karty bez oceny: ${zl(naZl(c.eur))}. Kartę z oceną wyceń ręcznie.`:`${c.dol?'Cena z USA':'Cena rynkowa'}: ${zl(naZl(c.eur)*m)} (${c.dol?dolary(c.dol):euro(c.eur)} za kartę prawie idealną${m<1?`, stan ${v.stan} liczę jako ${Math.round(m*100)}%`:''}).`}
 // Przyciski rodzaju: ile sztuk już mam i cena; pod nimi, co będzie w albumie po dodaniu
 function rysujRodz(v){const ma=egz(F.k.karta).filter(r=>r.id!==F.id),wyb=F.warianty.find(x=>x[0]===v.wariant),n=Math.max(1,parseInt(v.ilosc)||1);
   $('d-rodz').querySelectorAll('[data-rw]').forEach((b,i)=>{const w=F.warianty[i],m=ma.filter(r=>r.wariant===w[0]).length,c=F.k.karta&&kurs&&cenaKarty(F.k.karta,w[1],w[0]);b.setAttribute('aria-pressed',w===wyb);b.querySelector('.rm').textContent=m?`${F.id?'masz jeszcze':'masz'} ${m}`:ma.length?'nie masz':'';b.querySelector('.rc').textContent=c?zl(naZl(c.eur)):''});
