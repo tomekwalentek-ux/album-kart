@@ -63,7 +63,7 @@ const wpisz = (e, h) => { if (e._h !== h) { e._h = h; e.innerHTML = h; } };
 // Półka jedzie razem ze stroną spod okładki, a potem zatrzymuje się pod nagłówkiem (position: sticky w bocznym pasie).
 export function odswiez() {
   if (!szeroko()) { for (const s of ['lewa', 'prawa']) if (E[s]) { E[s].el.parentNode.remove(); delete E[s]; } return; }
-  const D = dane(), bar = document.querySelector('.bar').offsetHeight, kiesz = [...document.querySelectorAll('.kiesz')].find(e => e.offsetHeight), gora = (kiesz ? kiesz.getBoundingClientRect().bottom : document.querySelector('main').getBoundingClientRect().top) + scrollY + 16;
+  const D = dane(), bar = document.querySelector('.bar').offsetHeight, kiesz = [...document.querySelectorAll('.kiesz,.gab')].find(e => e.offsetHeight), gora = (kiesz ? kiesz.getBoundingClientRect().bottom : document.querySelector('main').getBoundingClientRect().top) + scrollY + 16;
   const wolne = (document.documentElement.clientWidth - 1208) / 2, W = Math.min(250, wolne - 30), wys = innerHeight - bar - 32, H = wys - 112, n = Math.max(1, Math.min(4, Math.floor(H / 205)));
   const zo = Math.max(.7, Math.min(1.35, (H / n - 80) / 140, (W - 24) / 140));
   for (const [s, t, L] of [['lewa', D.tytulL, D.lewa], ['prawa', D.tytulP, D.prawa]]) {

@@ -16,6 +16,6 @@ if ('DeviceOrientationEvent' in window && typeof DeviceOrientationEvent.requestP
   baza = baza ? [baza[0] + (e.gamma - baza[0]) * .02, baza[1] + (e.beta - baza[1]) * .02] : [e.gamma, e.beta];
   const x = ogr((e.gamma - baza[0]) / 16), y = ogr((e.beta - baza[1]) / 16);
   if (Math.abs(x - ost[0]) + Math.abs(y - ost[1]) < .02) return;
-  const cel = document.querySelector('#kd[open] .blysk') || (scrollY < 420 && document.querySelector('main section:not([hidden]) .wach')); if (!cel) return;
+  const cel = document.querySelector('#kd[open] .blysk') || (scrollY < 420 && document.querySelector('main section:not([hidden]) :is(.wach,.gab-s)')); if (!cel) return;
   ost = [x, y]; klatka = requestAnimationFrame(() => { klatka = 0; naloz(cel, x, y); });
 });

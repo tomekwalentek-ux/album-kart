@@ -33,6 +33,16 @@ Zakładka „Wymiana” zestawia podwójne karty z brakami. Podwójne sztuki teg
 - **Uruchomienie serwera:** 1) w repozytorium dodaj sekrety `CLOUDFLARE_API_TOKEN` i `CLOUDFLARE_ACCOUNT_ID`, 2) zakładka Actions, „Serwer wymiany”, Run workflow, 3) adres z wyniku wpisz do `strona.json` w polu `wymiana` i uruchom `python3 narzedzia/wydaj.py`. Skrypt nie pozwoli na to bez danych prowadzącego, bo serwer przechowuje kontakty.
 - **Wyłączenie:** wyczyść pole `wymiana` i uruchom `wydaj.py`. Serwer usuwa się w panelu Cloudflare.
 
+## Rzadkości
+
+Zakładka „Rzadkości” pokazuje, które rzadkości drożeją i jak na ich tle wypada album. Karty stoją na słupkach, a wysokość słupka to typowa zmiana ceny od lutego 2024. Nazwy, opisy i odczyt danych są w `rzadkosci.js`, ekran w `rzadkosci-widok.js`.
+
+- **Dane** liczy `narzedzia/rzadkosci/policz.mjs` z archiwum [Rarebox Price History](https://github.com/novaoc/rarebox-price-history) (ceny TCGplayer przez [TCGCSV](https://tcgcsv.com)). Do `rzadkosci.json` trafiają tylko wyliczone procenty, bez cen poszczególnych kart. Autorzy archiwum proszą o link, dlatego stoi on pod wykresami.
+- **Odświeżanie**: zadanie „Rzadkości” (`.github/workflows/rzadkosci.yml`) liczy wszystko od nowa na początku każdego miesiąca i zapisuje wynik w gałęzi `dane-rzadkosci`. Nie potrzebuje kluczy. Strona sprawdza tę gałąź raz na dobę, a bez niej pokazuje plik z repozytorium.
+- **Wyścig** obejmuje zestawy wydane do listopada 2023 (era ex) oraz od lutego 2022 do stycznia 2023 (era V). Młodsze zestawy są na wykresie „Jak wypadły zestawy”, liczone od trzech miesięcy po premierze.
+- **Alternate art** nie ma w bazie TCGdex własnej rzadkości. Skrypt rozpoznaje je po tym, że to druga z rzędu karta V albo VMAX tego samego Pokémona.
+- **Zmiana** to mediana, więc pojedyncza rekordowa karta jej nie zawyża. Ceny są z USA.
+
 ## Czy warto gradować
 
 Album i katalog mają filtr „Grading” i kolejność od najlepszych do najgorszych, a strona karty pokazuje rachunek. Reguły i założenia są w `grading.js`.
@@ -90,6 +100,7 @@ Czytnik tekstu ma około 9,5 MB i pobiera się przy pierwszym skanowaniu.
 | `magazyn.js` | zapis albumu w przeglądarce (IndexedDB) |
 | `ceny.js` | ceny i kurs |
 | `grading.js` | czy warto gradować: rachunek i ceny PSA |
+| `rzadkosci.js`, `rzadkosci-widok.js`, `rzadkosci.json` | które rzadkości drożeją i jak wypada album |
 | `skaner.js`, `skaner/` | rozpoznawanie kart z aparatu i zdjęć |
 | `sklepy.js` | linki do boosterów, boxów i akcesoriów w Allegro, Ceneo i Amazon.pl |
 | `oferty.js` | ceny ze sklepów, okazje |

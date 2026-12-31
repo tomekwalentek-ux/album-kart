@@ -8,6 +8,7 @@
 | Odciski obrazów kart (`skaner/odciski.bin`) i sposób ich liczenia (`skaner/odcisk.c`) | [Bindtopia](https://github.com/7ucardie/Bindtopia) | MIT, tekst w `licencje/MIT-Bindtopia.txt` |
 | Modele czytające tekst PP-OCRv4 (`skaner/czytnik.onnx.gz`, `skaner/wykrywacz.onnx.gz`) | [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR), wersja ONNX z [RapidOCR](https://github.com/RapidAI/RapidOCR) | Apache 2.0, teksty w `licencje/` |
 | ONNX Runtime Web 1.31.1 (`skaner/ort*`) | Microsoft Corporation | MIT, tekst w `licencje/MIT-ONNX-Runtime.txt` |
+| Procenty zmian cen w `rzadkosci.json` | wyliczone z [Rarebox Price History](https://github.com/novaoc/rarebox-price-history), ceny TCGplayer przez [TCGCSV](https://tcgcsv.com) | bez licencji; autorzy proszą o link, plik nie zawiera cen kart |
 
 Zmiany w modelach PP-OCRv4: czytnik zna tylko 132 znaki, które występują na kartach, a wagi obu modeli są zapisane w połowie precyzji.
 
