@@ -1,0 +1,47 @@
+# Raz dziennie bierze z publicznego cennika Cardmarket ceny kart z poprawki.json i zapisuje je w gałęzi "dane-cardmarket".
+# To karty, którym baza TCGdex przypisała cenę innej karty albo nie podaje żadnej europejskiej ceny.
+# Nie potrzebuje kluczy. Wyłączenie: zakładka Actions, "Cennik Cardmarket", trzy kropki, Disable workflow.
+name: Cennik Cardmarket
+on:
+  schedule:
+    # Cennik powstaje w nocy, około 2:45. Prób jest kilka, bo GitHub potrafi pominąć uruchomienie z harmonogramu; pracuje tylko jedna na dobę.
+    - cron: '37 2,5,8,12 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['poprawki.json', 'narzedzia/cardmarket/**', '.github/workflows/cardmarket.yml']
+permissions:
+  contents: write
+concurrency:
+  group: cardmarket
+jobs:
+  zbierz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wiek danych
+        id: wiek
+        run: |
+          T=0
+          if git fetch -q --depth 1 origin dane-cardmarket; then T=$(git log -1 --format=%ct FETCH_HEAD); fi
+          H=$(( ($(date +%s) - T) / 3600 ))
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$H" -lt 18 ]; then echo "Ceny mają $H godz."; echo 'zbieraj=nie' >> "$GITHUB_OUTPUT"
+          else echo 'zbieraj=tak' >> "$GITHUB_OUTPUT"; fi
+      - name: Zbieranie
+        if: steps.wiek.outputs.zbieraj == 'tak'
+        run: |
+          mkdir -p /tmp/wynik
+          node narzedzia/cardmarket/zbierz.mjs --wynik /tmp/wynik/cardmarket.json
+      - name: Zapis w gałęzi dane-cardmarket
+        if: steps.wiek.outputs.zbieraj == 'tak'
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd /tmp/wynik
+          git init -q -b dane-cardmarket
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -qm "Cennik Cardmarket z $(TZ=Europe/Warsaw date '+%F %H:%M')"
+          git push -q --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" dane-cardmarket
