@@ -1,6 +1,7 @@
 // Ekran „Rzadkości”: gablota, w której karty jadą na słupkach w górę i w dół razem z ceną, a pod nią wybrana rzadkość.
-// Nazwy, symbole i dane są w rzadkosci.js.
+// Nazwy, symbole i dane są w rzadkosci.js, a lista „Które zestawy drożeją” w ruch.js.
 import * as R from './rzadkosci.js';
+import { utworz as utworzRuch } from './ruch.js';
 
 const GW = '<path d="M12 1.6l3.2 6.7 7.2 1-5.3 5 1.4 7.2L12 18l-6.5 3.5 1.4-7.2-5.3-5 7.2-1z"/>';
 const KSZTALT = { o: '<circle cx="12" cy="12" r="7.5"/>', r: '<path d="M12 2.5L21.5 12 12 21.5 2.5 12z"/>' };
@@ -10,11 +11,14 @@ const odm = (n, a, b, c) => n === 1 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 <
 const ze = n => (n >= 100 && n < 200 ? 'ze ' : 'z ') + n;
 const wpisz = (e, h) => { if (e && e._h !== h) { e._h = h; e.innerHTML = h; return true; } return false; };
 
+// Nazwy z filtra „Rzadkość” w katalogu; Alternate art i galerie nie mają własnej
+const FILTR = { ex: { DR: 'Double rare', UR: 'Ultra Rare', IR: 'Illustration rare', SIR: 'Special illustration rare', HR: 'Hyper rare' }, v: { V: 'Holo Rare V', VMAX: 'Holo Rare VMAX', FA: 'Ultra Rare', SEC: 'Secret Rare' } };
+
 // A: dane i funkcje z app.js
 export function utworz(A) {
   const { $, esc, ile, zl } = A, spokoj = matchMedia('(prefers-reduced-motion: reduce)');
   const kart = n => ile(n, 'karta', 'karty', 'kart');
-  let era = 'ex', wyb = { ex: '', v: '' }, poz = null, cel = null, klatka = 0, gra = null, pokazane = false, sprawdzone = false, zst = '', blad = false;
+  let era = 'ex', wyb = { ex: '', v: '' }, poz = null, cel = null, klatka = 0, gra = null, pokazane = false, sprawdzone = false, blad = false;
 
   /* ---------- karty z albumu ---------- */
   function moje() {
@@ -114,7 +118,7 @@ export function utworz(A) {
   const kieszen = (k, { a, tag = '', jez, w, pod = '', op }) => `<button type="button" class="pocket" ${a} aria-label="${esc(op || `${k.nazwa} ${k.numer}`)}">${pic(k, { jez, w, leniwie: true, tag })}<span class="op"><b>${esc(k.nazwa)}</b><span><small>${esc(String(k.numer).split('/')[0])}</small>${pod}</span></span></button>`;
   const tagP = p => p === null ? '' : `<span class="tag num${p < 0 ? ' t-dol' : ''}">${proc(p)}</span>`;
   function wAlbumie(g, L) {
-    const e = R.ERY[era].g[g.id], rz = { ex: { DR: 'Double rare', UR: 'Ultra Rare', IR: 'Illustration rare', SIR: 'Special illustration rare', HR: 'Hyper rare' }, v: { V: 'Holo Rare V', VMAX: 'Holo Rare VMAX', FA: 'Ultra Rare', SEC: 'Secret Rare' } }[era][g.id];
+    const e = R.ERY[era].g[g.id], rz = FILTR[era][g.id];
     if (!L.length) return `<div class="rzs-m"><h3>Twoje ${e.n}</h3><div class="pusto"><span class="pocket" aria-hidden="true"><span class="pic">${e.s ? `<span class="sym">${znak(e.s)}</span>` : ''}</span></span><div><p>Ta kieszeń czeka na pierwszą kartę.</p><div class="sk-acts"><button type="button" data-scan>Skanuj kartę</button>${rz ? `<button type="button" data-rzk="${esc(rz)}">Pokaż w katalogu</button>` : ''}</div></div></div></div>`;
     const s = L.reduce((x, r) => x + (A.wartosc(r)?.zl || 0), 0), P = L.map(r => R.karty(r.zestawId, String(r.karta).slice(r.zestawId.length + 1)));
     return `<div class="rzs-m"><h3>Twoje ${e.n}</h3><p class="num">${kart(L.length)}${s ? `, razem ${zl(s)}` : ''}</p><div class="reel">${L.slice(0, 24).map((r, i) => { const v = A.wartosc(r); return kieszen(A.zAlbumu(r), { a: `data-id="${esc(r.id)}"`, jez: r.jezyk, w: r.wariant, tag: tagP(P[i]), pod: v ? `<small class="cena num">${zl(v.zl)}</small>` : '' }); }).join('')}</div>
@@ -127,22 +131,9 @@ export function utworz(A) {
 
   /* ---------- zestawy ---------- */
   const zestaw = id => { const Z = A.slo().zestawy, i = Z.findIndex(z => z.id === id); return i < 0 ? null : { i, z: Z[i] }; };
-  function zestawy(g) {
-    const m = A.moje().z, L = g.zest.map(([id, p, n]) => { const x = zestaw(id); return x && { ...x, id, p, n, ma: m.has(x.i) || (id.endsWith('gg') || id.endsWith('tg')) && m.has(zestaw(id.replace(/(tg|gg)$/, ''))?.i) }; }).filter(Boolean); if (L.length < 3) return '';
-    const a = Math.min(0, ...L.map(x => x.p)), b = Math.max(0, ...L.map(x => x.p)), h = v => Math.max(.8, Math.abs(v) / (b - a || 1) * 100), zero = b / (b - a || 1) * 100;
-    const T = R.dane().t, wiek = x => (Date.parse(T) - Date.parse(x.z.d)) / 315576e5, S = L.filter(x => wiek(x) >= 2), N = L.filter(x => wiek(x) < 2), plus = X => `${X.filter(x => x.p > 0).length} z ${X.length}`;
-    return `<div class="rzs-z"><h3>Jak wypadły zestawy</h3><p>${S.length ? `Zestawy starsze niż 2 lata są na plusie: ${plus(S)}.` : ''}${N.length ? ` Młodsze: ${plus(N)}.` : ''}</p>
-      <div class="zst-o num" role="status"><b></b><strong></strong><span><small></small><button type="button" class="wiec">Zobacz karty</button></span></div>
-      <div class="zst" style="--n:${L.length};--zero:${zero.toFixed(2)}%" tabindex="0" role="slider" aria-label="Zestaw" aria-valuemin="0" aria-valuemax="${L.length - 1}">${L.map(x => `<span data-zst="${esc(x.id)}" data-i="${x.i}" data-n="${esc(x.z.n)}" data-m="${x.z.d.slice(0, 4)}, ${kart(x.n)}" data-ile="${x.n}" data-p="${x.p}" class="${x.ma ? 'ma' : ''}${x.p < 0 ? ' dol' : ''}"><i style="height:${h(x.p).toFixed(1)}%"></i><small>${esc(A.skrot(x.z))}</small></span>`).join('')}</div>
-      <p class="mut mal">Zmiana od trzech miesięcy po premierze, a w starszych zestawach od lutego 2024.${L.some(x => x.ma) ? ' <span class="nw1"><i class="kl ma"></i>zestawy, z których masz karty.</span>' : ''}</p></div>`;
-  }
-
-  function ustawZst() {
-    const w = $('rzadkosci').querySelector('.zst'); if (!w) return;
-    const S = [...w.children], ma = S.filter(x => x.classList.contains('ma')), x = S.find(y => y.dataset.zst === zst) || ma[ma.length - 1] || [...S].sort((a, b) => (b.dataset.ile > 4) - (a.dataset.ile > 4) || b.dataset.p - a.dataset.p)[0], p = +x.dataset.p, o = w.previousElementSibling;
-    S.forEach(y => y.classList.toggle('jest', y === x)); o.children[0].textContent = x.dataset.n; o.children[1].textContent = proc(p); o.querySelector('small').textContent = x.dataset.m; o.querySelector('button').dataset.z = x.dataset.i;
-    w.setAttribute('aria-valuenow', S.indexOf(x)); w.setAttribute('aria-valuetext', `${x.dataset.n}, ${p < 0 ? 'minus' : 'plus'} ${Math.abs(p)} procent`);
-  }
+  // zestawy, z których są karty w albumie; galeria (tg, gg) liczy się razem ze swoim zestawem
+  const maZestawy = () => { const Z = A.slo().zestawy, S = new Set([...A.moje().z.keys()].map(i => Z[i].id)); return { has: id => S.has(id) || /(tg|gg)$/.test(id) && S.has(id.replace(/(tg|gg)$/, '')) }; };
+  const Ru = utworzRuch({ ls: A.ls, esc, zestaw, maZestawy }, $('rzadkosci'), () => { if (A.tab() === 'rzadkosci') rysuj(); });
 
   /* ---------- cały album według rzadkości ---------- */
   function album() {
@@ -155,13 +146,16 @@ export function utworz(A) {
     for (const x of L) x.L.sort((a, b) => (A.wartosc(b)?.zl || 0) - (A.wartosc(a)?.zl || 0));
     return `<div class="rzs-a"><h2>Twój album według rzadkości</h2>${S && L.length > 1 ? `<p>${esc(w.n)}: ${kart(w.L.length)} z ${mm.length}, a to ${u(w)}% wartości albumu.</p>` : ''}<ul class="drab">${L.map(x => { const r = x.L[0], k = A.zAlbumu(r), s = R.symbol(x.rz); return `<li><button type="button" ${x.rz ? `data-rza="${esc(x.rz)}"` : x.ze ? `data-rzy="${esc(x.ze)}"` : 'data-tab="album"'}><span class="chip" style="--c:${A.kolor(k)}">${A.obraz(k, { jez: r.jezyk })}</span><span class="n"><b>${s ? `<span class="sym">${znak(s)}</span>` : ''}${esc(x.n)}</b><span class="pas"><i style="width:${S ? Math.max(x.s ? 1 : 0, 100 * x.s / S).toFixed(1) : 0}%"></i></span><small class="num">${kart(x.L.length)}</small></span><span class="v num"><b>${x.s ? zl(x.s) : '–'}</b><small>${u(x) || (x.s ? '<1' : 0)}%</small></span></button></li>`; }).join('')}</ul></div>`;
   }
-  const skad = () => { const D = R.dane(), [r, m, d] = D.t.split('-').map(Number); return `<details class="tabl jak"><summary>Skąd te liczby</summary><p>Ceny kart angielskich w USA, z serwisu TCGplayer. Ich archiwum zaczyna się w lutym 2024, a ostatnie są z ${d}.${String(m).padStart(2, '0')}.${r}. Liczby odświeżam raz w miesiącu.</p><p>„Typowa cena” to mediana: połowa kart zmieniła się bardziej, połowa mniej. Kart Common, Uncommon i Rare nie ma w wyścigu, bo zwykle kosztują grosze.</p><p>W Europie zmiany mogą być inne. Wartości Twoich kart w złotych pochodzą z Cardmarket, jak na całej stronie. To opis przeszłości, a nie porada, co kupić.</p></details><p class="mut mal zr">Historia cen: <a href="https://github.com/novaoc/rarebox-price-history" target="_blank" rel="noopener">Rarebox Price History</a>, dane TCGplayer przez <a href="https://tcgcsv.com" target="_blank" rel="noopener">TCGCSV</a></p>`; };
+  const skad = () => { const D = R.dane(), [r, m, d] = D.t.split('-').map(Number); return `<details class="tabl jak"><summary>Skąd te liczby</summary><p>Ceny kart angielskich w USA, z serwisu TCGplayer. Ich archiwum zaczyna się w lutym 2024, a ostatnie są z ${d}.${String(m).padStart(2, '0')}.${r}. Liczby odświeżam co tydzień.</p><p>„Typowa cena” to mediana: połowa kart zmieniła się bardziej, połowa mniej. Kart Common, Uncommon i Rare nie ma w wyścigu, bo zwykle kosztują grosze.</p><p>Lista zestawów pokazuje też Europę, z publicznego cennika Cardmarket. Mam go od września 2026, więc w dłuższych okresach są tylko ceny z USA. Zestaw rośnie albo spada, gdy jego typowa karta zmieniła cenę o co najmniej 3%, a większość kart poszła w tę samą stronę. USA i Europa liczą się po równo.</p><p>Wartości Twoich kart w złotych pochodzą z Cardmarket, jak na całej stronie. To opis przeszłości, a nie porada, co kupić.</p></details><p class="mut mal zr">Historia cen: <a href="https://github.com/novaoc/rarebox-price-history" target="_blank" rel="noopener">Rarebox Price History</a>, dane TCGplayer przez <a href="https://tcgcsv.com" target="_blank" rel="noopener">TCGCSV</a>. Ceny z Europy do 30 grudnia 2026: <a href="https://www.cardcorpus.com" target="_blank" rel="noopener">CardCorpus</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.pl" target="_blank" rel="noopener">CC BY 4.0</a>) i <a href="https://github.com/pamatechapps-png/pokepoke-prices" target="_blank" rel="noopener">PokePoke prices</a></p>`; };
 
   function panel(o, M) {
-    const g = R.jedna(era, wybrana()), L = M.get(era + '.' + g.id) || [], e = o.querySelector('.rzs'), x = [...e.querySelectorAll('.reel')].map(y => y.scrollLeft), ten = e._g === era + g.id, otw = e.querySelector('details')?.open, a = e.contains(document.activeElement) && document.activeElement, at = a && [...a.attributes].find(y => y.name.startsWith('data-')), f = a && a.matches('.zst');
-    if (!wpisz(e, `<div class="rzs-1">${opis(g, L)}${czekac(g)}</div>${L.length ? wAlbumie(g, L) : ''}${rekord(g)}${!L.length && A.album().length ? wAlbumie(g, L) : ''}${zestawy(g)}${album()}${skad()}`)) return;
-    e._g = era + g.id; if (ten) e.querySelectorAll('.reel').forEach((y, i) => { y.scrollLeft = x[i] || 0; }); if (otw) e.querySelector('details').open = true;
-    if (f || at) e.querySelector(f ? '.zst' : `[${at.name}="${CSS.escape(at.value)}"]`)?.focus({ preventScroll: true }); ustawZst();
+    const g = R.jedna(era, wybrana()), L = M.get(era + '.' + g.id) || [], e = o.querySelector('.rzs'), x = [...e.querySelectorAll('.reel')].map(y => y.scrollLeft), ten = e._g === era + g.id, otw = e.querySelector('.jak')?.open, a = e.contains(document.activeElement) && document.activeElement, at = a && [...a.attributes].find(y => y.name.startsWith('data-'));
+    const nowe = wpisz(e, `<div class="rzs-1">${opis(g, L)}${czekac(g)}</div><div class="rzs-z"></div>${L.length ? wAlbumie(g, L) : ''}${rekord(g)}${!L.length && A.album().length ? wAlbumie(g, L) : ''}${album()}${skad()}`), rz = FILTR[era][g.id];
+    // w serii Mega Evolution złote karty nazywają się w katalogu inaczej; VSTAR ma własną nazwę, więc przy VMAX nie zawężam
+    Ru.rysuj(e.querySelector('.rzs-z'), era + '.' + g.id, R.ERY[era].g[g.id].n, g.id === 'VMAX' ? '' : g.id === 'HR' ? z => z.startsWith('me') ? 'Mega Hyper Rare' : rz : rz);
+    if (!nowe) return;
+    e._g = era + g.id; if (ten) e.querySelectorAll('.reel').forEach((y, i) => { y.scrollLeft = x[i] || 0; }); if (otw) e.querySelector('.jak').open = true;
+    if (at) e.querySelector(`[${at.name}="${CSS.escape(at.value)}"]`)?.focus({ preventScroll: true });
   }
 
   function rysuj() {
@@ -176,33 +170,28 @@ export function utworz(A) {
     // pierwsze wejście: słupki startują z jednej linii i od razu widać, kto wygrał
     if (!pokazane) { pokazane = true; if (!spokoj.matches) { poz = cel = 0; ustaw(); setTimeout(() => { if (A.tab() === 'rzadkosci' && poz === 0 && gra === null) graj(); }, 650); } }
   }
-  const wybierz = g => { wyb[era] = g; zst = ''; ustaw(); panel($('rzadkosci'), moje()); };
+  const wybierz = g => { wyb[era] = g; ustaw(); panel($('rzadkosci'), moje()); };
   async function wyslij() {
     const g = [...R.grupy('ex')].sort((a, b) => b.os[b.os.length - 1] - a.os[a.os.length - 1])[0], u = location.origin + location.pathname + '#rzadkosci', t = `${R.ERY.ex.g[g.id].n}: ${proc(g.os[g.os.length - 1] - 100)} od lutego 2024. Zobacz, które karty Pokémon drożeją najmocniej.`;
     if (navigator.share) try { return await navigator.share({ title: 'Rzadkości kart Pokémon', text: t, url: u }); } catch (e) { if (e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(t + '\n' + u); A.toast('Link skopiowany'); } catch { A.toast(u); }
   }
   function klik(d) {
-    if (d.rze) { if (d.rze === era) return; zatrzymaj(); era = d.rze; zst = ''; return rysuj(); }
+    if (d.rze) { if (d.rze === era) return; zatrzymaj(); era = d.rze; return rysuj(); }
+    if (d.rzs?.startsWith('ru-')) return Ru.klik(d.rzs.slice(3));
     if (d.rzs === 'graj') return gra !== null ? zatrzymaj() : graj();
     if (d.rzs === 'wyslij') return wyslij();
     if (d.rzs === 'znowu') { blad = false; $('rzadkosci').innerHTML = ''; return rysuj(); }
     if (d.rzs) return wybierz(d.rzs);
   }
   // wejście ze strony karty: od razu na jej rzadkość, bez wyścigu
-  function otworz(g) { zatrzymaj(); era = g[0]; wyb[era] = g[1]; zst = ''; pokazane = true; poz = null; }
+  function otworz(g) { zatrzymaj(); era = g[0]; wyb[era] = g[1]; pokazane = true; poz = null; }
   // wiersz na stronie karty: rzadkość i zmiana ceny tej karty, jeśli ją znam
   function naKarcie(k) {
     const g = R.dane() && R.grupa(k.zestawId, k.karta, k.rzadkosc); if (!g) return '';
     const p = R.karty(k.zestawId, k.nr), od = stary(g[0], k.zestawId) ? 'od lutego 2024' : 'od trzech miesięcy po premierze';
     return `<li><button type="button" data-rzg="${g.join('.')}"><small>Rzadkość</small><b>${R.ERY[g[0]].g[g[1]].n}</b><small>${p === null ? 'Zobacz, jak drożeje' : `Ta karta: ${proc(p)} ${od}. Porównaj z innymi`}</small></button></li>`;
   }
-
-  /* ---------- wykres zestawów: palec, mysz i strzałki ---------- */
-  const o = $('rzadkosci'), naZst = id => { if (id && id !== zst) { zst = id; ustawZst(); } };
-  const poPalcu = e => { const w = e.target.closest?.('.zst'); if (!w || e.type === 'pointermove' && e.pointerType === 'mouse' && !e.buttons && !matchMedia('(hover:hover)').matches) return; const r = w.getBoundingClientRect(), S = w.children, i = Math.max(0, Math.min(S.length - 1, Math.floor((e.clientX - r.left) / r.width * S.length))); naZst(S[i].dataset.zst); };
-  for (const z of ['pointerdown', 'pointermove']) o.addEventListener(z, poPalcu);
-  o.addEventListener('keydown', e => { const w = e.target.closest?.('.zst'), k = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, Home: -99, End: 99 }[e.key]; if (!w || !k) return; e.preventDefault(); const S = [...w.children], i = S.findIndex(x => x.classList.contains('jest')); naZst(S[Math.max(0, Math.min(S.length - 1, i + k))].dataset.zst); });
 
   return { rysuj, klik, otworz, naKarcie, odejscie: zatrzymaj, przygotuj: () => R.lokalne(A.ls) };
 }

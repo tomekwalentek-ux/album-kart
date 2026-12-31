@@ -15,7 +15,7 @@ Przycisk „Wyślij katalog” tworzy link, w którym zapisana jest lista kart. 
 
 - **Źródło**: Cardmarket z bazy TCGdex. Jeśli baza nie ma właściwej ceny z Europy, strona sięga do publicznego cennika Cardmarket, a potem do ceny z USA (TCGplayer) i pisze o tym przy cenie. Tak samo jest z pierwszą edycją, bo Cardmarket liczy ją razem ze zwykłą. Kursy euro i dolara podaje NBP.
 - **`poprawki.json`** to lista 983 kart, którym baza przypisała cenę innej karty, na przykład wersji z ilustracją cenę zwykłej, i 503 kart, którym nie podaje żadnej europejskiej ceny. Wpis ma postać `[numer innej karty albo 0, właściwy numer]`, a numery to `idProduct` z Cardmarket. Ceny z pierwszego numeru strona pomija. Gdy TCGdex poprawi dane, właściwy numer zadziała sam.
-- **Cennik Cardmarket**: zadanie „Cennik Cardmarket” (`.github/workflows/cardmarket.yml`) raz dziennie pobiera publiczny cennik i zapisuje w gałęzi `dane-cardmarket` ceny kart z tej listy. Strona bierze je stamtąd, gdy TCGdex nie zna właściwej ceny, i podpisuje „Cardmarket”. Dane starsze niż dwa tygodnie pomija. Wyłączenie: zakładka Actions, „Cennik Cardmarket”, trzy kropki, Disable workflow.
+- **Cennik Cardmarket**: zadanie „Cennik Cardmarket” (`.github/workflows/cardmarket.yml`) raz dziennie pobiera publiczny cennik i zapisuje w gałęzi `dane-cardmarket` ceny kart z tej listy oraz dzienny zapis cen kart z działu „Rzadkości”. Strona bierze je stamtąd, gdy TCGdex nie zna właściwej ceny, i podpisuje „Cardmarket”. Dane starsze niż dwa tygodnie pomija. Wyłączenie: zakładka Actions, „Cennik Cardmarket”, trzy kropki, Disable workflow.
 - **Duża różnica** między Europą i USA daje ostrzeżenie na stronie karty. Trend równy 0,02 € przy drogiej karcie to brak notowań, więc zastępuje go średnia sprzedaż.
 - **Zmiana sposobu liczenia**: podnieś `WERSJA` w `ceny.js`, a każda przeglądarka pobierze ceny od nowa.
 - **Link do Cardmarket** otwiera listę kart o tej nazwie w danym zestawie (`cardmarketKarta` w `sklepy.js`, numery zestawów w polu `cm` w `slowniki.json`). Adresy z `idProduct` nie działają bez logowania od grudnia 2026.
@@ -47,10 +47,12 @@ Zakładka „Wymiana” zestawia podwójne karty z brakami. Podwójne sztuki teg
 Zakładka „Rzadkości” pokazuje, które rzadkości drożeją i jak na ich tle wypada album. Karty stoją na słupkach, a wysokość słupka to typowa zmiana ceny od lutego 2024. Nazwy, opisy i odczyt danych są w `rzadkosci.js`, ekran w `rzadkosci-widok.js`.
 
 - **Dane** liczy `narzedzia/rzadkosci/policz.mjs` z archiwum [Rarebox Price History](https://github.com/novaoc/rarebox-price-history) (ceny TCGplayer przez [TCGCSV](https://tcgcsv.com)). Do `rzadkosci.json` trafiają tylko wyliczone procenty, bez cen poszczególnych kart. Autorzy archiwum proszą o link, dlatego stoi on pod wykresami.
-- **Odświeżanie**: zadanie „Rzadkości” (`.github/workflows/rzadkosci.yml`) liczy wszystko od nowa na początku każdego miesiąca i zapisuje wynik w gałęzi `dane-rzadkosci`. Nie potrzebuje kluczy. Strona sprawdza tę gałąź raz na dobę, a bez niej pokazuje plik z repozytorium.
-- **Wyścig** obejmuje zestawy wydane do listopada 2023 (era ex) oraz od lutego 2022 do stycznia 2023 (era V). Młodsze zestawy są na wykresie „Jak wypadły zestawy”, liczone od trzech miesięcy po premierze.
+- **Odświeżanie**: zadanie „Rzadkości” (`.github/workflows/rzadkosci.yml`) liczy wszystko od nowa w każdy poniedziałek i zapisuje wynik w gałęzi `dane-rzadkosci`. Nie potrzebuje kluczy. Strona sprawdza tę gałąź raz na dobę, a bez niej pokazuje plik z repozytorium.
+- **Wyścig** obejmuje zestawy wydane do listopada 2023 (era ex) oraz od lutego 2022 do stycznia 2023 (era V). Wszystkie zestawy, także najnowsze, są na liście „Które zestawy drożeją”.
 - **Alternate art** nie ma w bazie TCGdex własnej rzadkości. Skrypt rozpoznaje je po tym, że to druga z rzędu karta V albo VMAX tego samego Pokémona.
-- **Zmiana** to mediana, więc pojedyncza rekordowa karta jej nie zawyża. Ceny są z USA.
+- **Zmiana** to mediana, więc pojedyncza rekordowa karta jej nie zawyża. Ceny w wyścigu są z USA.
+- **Które zestawy drożeją** (`ruch.js`) dzieli zestawy wybranej rzadkości na rosnące, stojące i spadające, z przełącznikiem: miesiąc, kwartał, rok i od początku. Liczby robi `narzedzia/rzadkosci/ruch.mjs` do pliku `ruch.json` w gałęzi `dane-rzadkosci`. Zestaw rośnie albo spada, gdy typowa karta zmieniła cenę o co najmniej 3% i w tę samą stronę poszło 6 z 10 kart, a przy zmianie o 10% i więcej wystarcza sama zmiana. USA i Europa liczą się po równo. Pomijam zestawy, które mają mniej niż 4 karty danej rzadkości.
+- **Ceny z Europy** do tej listy zapisuje codziennie zadanie „Cennik Cardmarket” (`historia.json` w gałęzi `dane-cardmarket`, od 31 grudnia 2026). Wcześniejsze dni, od 9 września 2026, zadanie „Rzadkości” czyta z [PokePoke prices](https://github.com/pamatechapps-png/pokepoke-prices); zebrał je CardCorpus. Od kwietnia 2027 ta część przestaje być potrzebna. W archiwum cen z USA nie ma dni od 30 października do 15 grudnia 2026 dla trzech najnowszych zestawów, dlatego przez pierwsze tygodnie mają one w okresie „Miesiąc” tylko ceny z Europy.
 
 ## Czy warto gradować
 
@@ -110,6 +112,7 @@ Czytnik tekstu ma około 9,5 MB i pobiera się przy pierwszym skanowaniu.
 | `ceny.js`, `poprawki.json` | ceny kart, kursy walut i lista błędnych przypisań |
 | `grading.js` | czy warto gradować: rachunek i ceny PSA |
 | `rzadkosci.js`, `rzadkosci-widok.js`, `rzadkosci.json` | które rzadkości drożeją i jak wypada album |
+| `ruch.js` | które zestawy drożeją w miesiąc, kwartał, rok i od początku |
 | `skaner.js`, `skaner/` | rozpoznawanie kart z aparatu i zdjęć |
 | `sklepy.js` | linki do boosterów, boxów i akcesoriów w Allegro, Ceneo i Amazon.pl |
 | `oferty.js` | ceny ze sklepów, okazje |

@@ -441,7 +441,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(h('tab')){if(b.closest('.dock')&&d.tab===tab&&tab==='katalog')resetK();if(b.closest('.dock')&&$('q').value&&d.tab!==tab)$('q').value='';return idz(d.tab)}
   if(h('go')){const q=$('q').value.trim();idz(d.go);if(!q)$('q').focus();return}
   if(h('brakz')){pokazK({z:d.brakz});$('kf-mam').value='nie';return rysujKatalog()}
-  if(h('z'))return pokazK({z:d.z});if(h('d'))return pokazK({dex:+d.d});if(h('il'))return pokazK({il:+d.il});
+  if(h('z')){pokazK({z:d.z});if(!d.rz)return;$('kf-rzadkosc').value=d.rz;return rysujKatalog()}if(h('d'))return pokazK({dex:+d.d});if(h('il'))return pokazK({il:+d.il});
   if(h('reset')){resetK();return rysuj()}
   if(h('mam')){$('kf-mam').value=d.mam;ileK=40;return rysujKatalog()}
   if(h('h')){await zyczenie(karta(+d.h));return}
