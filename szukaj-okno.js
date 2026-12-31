@@ -2,7 +2,7 @@
 import * as S from './szukaj.js';
 
 // zakładki, w których pole szuka w całym katalogu; w pozostałych filtruje to, co na ekranie
-const CALY = ['start', 'katalog', 'statystyki', 'sklep', 'wymiana'];
+const CALY = ['start', 'katalog', 'statystyki', 'rzadkosci', 'sklep', 'wymiana'];
 const OPIS = { album: 'Szukaj w albumie', zyczenia: 'Szukaj na liście życzeń', pokedex: 'Szukaj Pokémona', gosc: 'Szukaj w tym katalogu', oferta: 'Szukaj w tej ofercie' };
 const PRZYKLADY = ['pikachu 25', 'charizard ex 151', '4/102', 'tg11'];
 const LUPA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg>', ZEGAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg>';
@@ -11,7 +11,7 @@ const LUPA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="
 export function utworz(A) {
   const { $, esc, ile, ls } = A, Q = $('q'), P = $('pod');
   let akt = -1, tp = 0, tl = 0;
-  const calyKatalog = () => CALY.includes(A.tab()), ostatnie = () => ls.get('szukane') || [];
+  const calyKatalog = () => CALY.includes(A.tab()) || A.tab() === 'zyczenia' && !A.saZyczenia(), ostatnie = () => ls.get('szukane') || [];
   const zapamietaj = q => { q = q.trim(); if (q.length > 1) ls.set('szukane', [q, ...ostatnie().filter(x => S.norm(x) !== S.norm(q))].slice(0, 8)); };
   // pierwszeństwo przy tej samej trafności: zestawy, które zbieram, potem najnowsze; zestawy z restauracji na końcu
   function waga(q = Q.value) {
@@ -109,7 +109,7 @@ export function utworz(A) {
 
   return {
     wpisz, waga, zamknij,
-    zakladka() { const o = OPIS[A.tab()] || 'Nazwa, numer albo zestaw'; if (Q.placeholder !== o) Q.placeholder = o; if (!calyKatalog()) zamknij(); },
+    zakladka() { const o = !calyKatalog() && OPIS[A.tab()] || 'Nazwa, numer albo zestaw'; if (Q.placeholder !== o) Q.placeholder = o; if (!calyKatalog()) zamknij(); },
     // pod polem na stronie katalogu, gdy nic jeszcze nie wpisano
     hasla() { const o = ostatnie(); return `<div class="spch pod-k"><span>${o.length ? 'Ostatnio' : 'Na przykład'}</span>${(o.length ? o.slice(0, 5) : PRZYKLADY).map(x => chip(x, esc(x))).join('')}</div>`; },
     opis(r, q) { return (r.poprawka ? `, pokazuję wyniki dla <b>${esc(r.poprawka)}</b>` : '') + (r.bez ? `. Nie ma karty „${esc(q)}”, to najbliższe bez „${esc(r.bez)}”` : ''); }

@@ -322,7 +322,7 @@ export function utworz(A) {
   }
   function powHtml(d) {
     if (!Siec.mozePush()) return '<div class="pow"><span><b>Nowe oferty zobaczysz tutaj</b><small>Ta przeglądarka nie pokaże powiadomień. Na iPhonie dodaj stronę do ekranu początkowego i otwórz ją z ikony.</small></span></div>';
-    if (Notification.permission === 'denied') return '<div class="pow"><span><b>Powiadomienia są zablokowane</b><small>Odblokujesz je w ustawieniach telefonu, przy tej stronie.</small></span></div>';
+    if (Notification.permission === 'denied') return '<div class="pow"><span><b>Powiadomienia są zablokowane</b><small>Odblokujesz je w ustawieniach przeglądarki, przy tej stronie.</small></span></div>';
     return d.mamPush && Notification.permission === 'granted' ? '<div class="pow"><span><b>Powiadomienia o wymianie są włączone</b><small>O nowych chętnych najwyżej raz na dobę, o propozycjach od razu.</small></span><button type="button" data-wy="pushnie">Wyłącz</button></div>' : '<div class="pow"><span><b>Powiadomić Cię o chętnych?</b><small>O nowych chętnych najwyżej raz na dobę, o propozycjach od razu.</small></span><button type="button" class="main" data-wy="push">Włącz</button></div>';
   }
   function dialogSzukaj() {

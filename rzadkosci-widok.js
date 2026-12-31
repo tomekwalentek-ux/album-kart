@@ -76,7 +76,7 @@ export function utworz(A) {
     if (spokoj.matches) { poz = cel; return ustaw(); }
     const krok = t => {
       klatka = 0;
-      if (gra !== null) { const n = R.dane().ile - 1, x = Math.min(1, (t - gra) / 5200); poz = cel = n * x; if (x >= 1) { zatrzymaj(); mistrz(); } }
+      if (gra !== null) { gra ||= t; const n = R.dane().ile - 1, x = Math.min(1, (t - gra) / 5200); poz = cel = n * x; if (x >= 1) { zatrzymaj(); mistrz(); } }
       else { poz += (cel - poz) * .22; if (Math.abs(cel - poz) < .02) poz = cel; }
       ustaw(); if (gra !== null || poz !== cel) klatka = requestAnimationFrame(krok);
     };
@@ -88,7 +88,8 @@ export function utworz(A) {
   }
   const przycisk = g => { const b = $('rzadkosci').querySelector('[data-rzs=graj]'); if (b) { b.innerHTML = g ? STOP : GRAJ; b.setAttribute('aria-label', g ? 'Zatrzymaj' : 'Odtwórz od początku'); } };
   function zatrzymaj() { if (gra !== null) { gra = null; cel = Math.round(poz); przycisk(false); } }
-  function graj() { if (spokoj.matches) { poz = cel = poz >= R.dane().ile - 1 ? 0 : R.dane().ile - 1; return ustaw(); } gra = performance.now(); poz = cel = 0; przycisk(true); ustaw(); ruszaj(); }
+  function graj() { if (spokoj.matches) { poz = cel = poz >= R.dane().ile - 1 ? 0 : R.dane().ile - 1; return ustaw(); } gra = 0; poz = cel = 0; // czas rusza z pierwszą klatką; liczony od naciśnięcia bywał ujemny na wolnym telefonie
+     przycisk(true); ustaw(); ruszaj(); }
 
   /* ---------- wybrana rzadkość ---------- */
   const klocki = g => `<div class="klocki" aria-hidden="true">${'<i class="g"></i>'.repeat(g.wzrost)}${'<i></i>'.repeat(Math.max(0, g.n - g.wzrost - g.spadek))}${'<i class="d"></i>'.repeat(g.spadek)}</div>`;

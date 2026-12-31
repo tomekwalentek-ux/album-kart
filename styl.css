@@ -46,7 +46,7 @@ a{color:inherit}[hidden]{display:none!important}
 .dock [aria-current=page]{border-top-color:var(--bar);font-weight:600}
 .dock .scan span{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--hot);color:#1d1514;margin-top:-22px;border:4px solid var(--bg)}
 body{padding-bottom:74px}#start,#album,#katalog,#zyczenia,#statystyki,#rzadkosci,#pokedex,#sklep,#gosc{scroll-margin-top:200vh}@media(max-width:620px){#album .tools p{flex-basis:100%}}
-@media(min-width:900px){body{padding-bottom:0}.top{grid-template-columns:1fr auto auto}.stats{display:flex;grid-column:2;grid-row:1}[data-tab=start] .stats{display:none}.bar .wrap{grid-template-columns:auto 1fr;align-items:center;gap:24px;padding-block:4px 12px}.find{order:2;display:grid;grid-template-columns:1fr auto;gap:8px}#scanbtn{display:block}
+@media(min-width:900px){body{padding-bottom:0}.top{grid-template-columns:1fr auto auto}.stats{display:flex;grid-column:2;grid-row:1}#more{grid-column:3}[data-tab=start] .stats{display:none}.bar .wrap{grid-template-columns:auto 1fr;align-items:center;gap:24px;padding-block:4px 12px}.find{order:2;display:grid;grid-template-columns:1fr auto;gap:8px}#scanbtn{display:block}
 .dock{position:static;display:flex;gap:4px;background:none;border:0;padding:0;color:#fff}.dock svg,.dock .scan{display:none}.dock button{min-height:48px;font-size:16px;font-weight:600;border:0;border-radius:8px;background:none;padding:8px 18px}.dock [aria-current=page]{background:#fff;color:#1b1817}}
 .tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding-block:14px 10px}
 .tools p{margin:0;flex:1 1 110px}.tools button{padding-inline:13px}
@@ -118,7 +118,9 @@ dialog::backdrop{background:#1d1514aa}
 .foot{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;background:var(--bg);border-top:1px solid var(--line);align-items:center}
 .foot .hot{flex:1 1 160px;min-height:48px}.err{flex:1 0 100%;margin:0;font-weight:600;padding:10px 12px;background:var(--ink);color:var(--bg);border-radius:8px}
 .own{margin:0;padding:0;list-style:none}.own li>button{flex:none}.own li{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-block:6px}
-@media(min-width:760px){dialog{width:620px;margin-inline-start:auto;height:100dvh}.body{padding:22px}}
+@media(min-width:760px){dialog{width:620px;margin-inline-start:auto;height:100dvh}.body{padding:22px}.dhead,.foot{padding-inline:22px}}
+/* stały pasek przewijania na komputerze, żeby strona nie przeskakiwała w bok przy zmianie zakładki */
+@media(min-width:900px){html{overflow-y:scroll}}
 .hint{margin:0;padding:10px 12px;background:var(--sheet);border-radius:8px;font-size:15px}
 .btn{position:relative;display:grid;place-items:center;min-height:48px;padding:8px 16px;border-radius:8px;background:var(--sheet);font-weight:600;flex:1 1 130px;cursor:pointer;overflow:hidden;text-align:center}.btn.hot{background:var(--hot);color:#1d1514}
 .btn input{position:absolute;inset:0;opacity:0;width:100%;height:100%;padding:0;cursor:pointer}.btn:focus-within{outline:3px solid var(--ink);outline-offset:2px}
@@ -132,10 +134,10 @@ dialog::backdrop{background:#1d1514aa}
 .cena{color:var(--ink)!important;font-weight:600}
 .body h3{font-size:21px;margin-bottom:6px}.body h3+p{margin:0 0 10px}
 .wart{display:grid;gap:3px;background:var(--sheet);border-radius:10px;padding:16px;margin-top:14px}.wart strong{font:700 clamp(38px,11vw,54px)/1 "Cabin Condensed",sans-serif}.wart small{color:var(--mut);font-size:14px}
-.karta{display:grid;background:linear-gradient(var(--cover) 62%,var(--bg) 62%);justify-items:center;gap:16px;padding:2px 16px 0}
+.karta{display:grid;background:linear-gradient(var(--cover) 62%,var(--bg) 62%);justify-items:center;gap:16px;padding:2px 16px 0}@media(min-width:760px){.karta{padding-inline:22px}}
 .karta .pic{padding:0;min-height:0;width:min(62vw,40dvh);aspect-ratio:63/88;border-radius:4.5% / 3.2%;overflow:hidden;background:var(--pocket);box-shadow:0 16px 26px -14px #000b;touch-action:pan-y;transform:perspective(900px) rotateY(calc(var(--px,0)*11deg)) rotateX(calc(var(--py,0)*-11deg));transition:transform .18s ease-out}.karta .mini{font-size:24px}
 .ceny{display:flex;flex-wrap:wrap;gap:14px 18px;width:100%}.ceny>*{flex:1 1 100%}.ceny>.cn{flex:1 1 150px}.cn{display:grid;gap:1px;align-content:start}.cn strong{font:700 34px/1.1 "Cabin Condensed",sans-serif}.ceny small{font-size:14px;line-height:1.35}.cn small:not(:first-child){color:var(--mut)}
-.miejsca{display:flex;flex-wrap:wrap;gap:8px}.miejsca a{display:grid;place-items:center;min-height:44px;padding:8px 14px;border-radius:8px;background:var(--sheet);font-weight:600;text-decoration:none}
+.miejsca{display:flex;flex-wrap:wrap;gap:8px}.miejsca+p{margin:10px 0 0}.miejsca a{display:grid;place-items:center;min-height:44px;padding:8px 14px;border-radius:8px;background:var(--sheet);font-weight:600;text-decoration:none}
 #pow{background:#000d;height:100dvh;margin:0;width:100%}#pow[open]{display:grid;place-items:center}#pow img{max-width:94vw;max-height:86dvh;border-radius:4.5% / 3.2%}#pow .x{position:absolute;bottom:14px}
 @media(min-width:760px){#pow{width:100%}}
 .karta .pic{text-align:start;font-weight:400}.karta .pic:disabled{opacity:1}
