@@ -53,6 +53,8 @@ Zakładka „Rzadkości” pokazuje, które rzadkości drożeją i jak na ich tl
 - **Zmiana** to mediana, więc pojedyncza rekordowa karta jej nie zawyża. Ceny w wyścigu są z USA.
 - **Które zestawy drożeją** (`ruch.js`) dzieli zestawy wybranej rzadkości na rosnące, stojące i spadające, z przełącznikiem: miesiąc, kwartał, rok i od początku. Liczby robi `narzedzia/rzadkosci/ruch.mjs` do pliku `ruch.json` w gałęzi `dane-rzadkosci`. Zestaw rośnie albo spada, gdy typowa karta zmieniła cenę o co najmniej 3% i w tę samą stronę poszło 6 z 10 kart, a przy zmianie o 10% i więcej wystarcza sama zmiana. USA i Europa liczą się po równo. Pomijam zestawy, które mają mniej niż 4 karty danej rzadkości.
 - **Ceny z Europy** do tej listy zapisuje codziennie zadanie „Cennik Cardmarket” (`historia.json` w gałęzi `dane-cardmarket`, od 31 grudnia 2026). Wcześniejsze dni, od 9 września 2026, zadanie „Rzadkości” czyta z [PokePoke prices](https://github.com/pamatechapps-png/pokepoke-prices); zebrał je CardCorpus. Od kwietnia 2027 ta część przestaje być potrzebna. W archiwum cen z USA nie ma dni od 30 października do 15 grudnia 2026 dla trzech najnowszych zestawów, dlatego przez pierwsze tygodnie mają one w okresie „Miesiąc” tylko ceny z Europy.
+- **Co dalej z cenami?** (`trendy.js`) pokazuje trend minimalny, optymalny i maksymalny typowej karty na miesiąc, kwartał i rok, osobno dla ośmiu grup wiekowych kart. Liczy je `narzedzia/rzadkosci/trendy.mjs` z cen w USA do pliku `trendy.json` w gałęzi `dane-rzadkosci`; opis metody jest na początku skryptu. Rok to scenariusz: własne dane obejmują tylko hossę od 2024 roku, więc dochodzi bessa z lat 2021–2023 z danych [CardTrack](https://cardtrack.com/data/seasonality) (CC BY 4.0).
+- **Zapis prognoz**: każda prognoza pokazana na stronie trafia do `trendy-zapis.json` w tej samej gałęzi, a po terminie skrypt dopisuje prawdziwy wynik. Z tego jest licznik „Prognozy z tej strony”. Tego pliku nie da się odtworzyć: nie usuwaj gałęzi `dane-rzadkosci`. Gdy GitHub jej nie odda, zadanie kończy się błędem i niczego nie nadpisuje.
 
 ## Czy warto gradować
 
@@ -113,6 +115,7 @@ Czytnik tekstu ma około 9,5 MB i pobiera się przy pierwszym skanowaniu.
 | `grading.js` | czy warto gradować: rachunek i ceny PSA |
 | `rzadkosci.js`, `rzadkosci-widok.js`, `rzadkosci.json` | które rzadkości drożeją i jak wypada album |
 | `ruch.js` | które zestawy drożeją w miesiąc, kwartał, rok i od początku |
+| `trendy.js` | trzy trendy cen na miesiąc, kwartał i rok oraz sprawdzian prognoz |
 | `skaner.js`, `skaner/` | rozpoznawanie kart z aparatu i zdjęć |
 | `sklepy.js` | linki do boosterów, boxów i akcesoriów w Allegro, Ceneo i Amazon.pl |
 | `oferty.js` | ceny ze sklepów, okazje |

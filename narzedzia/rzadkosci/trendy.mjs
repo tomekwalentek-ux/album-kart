@@ -162,8 +162,9 @@ export function licznik(zapis, kon) {
   for (const k of ['m', 'k']) { const L = zapis.p.filter(x => x[2] === k), S = L.filter(x => x[6] !== null), C = L.filter(x => x[6] === null).map(x => Math.max(kon + 1, x[0] + 7 * H[k])); o[k] = [S.filter(x => trafienie(x[6], x[3], x[5]) === 1).length, S.length, C.length, C.length ? tekst(Math.min(...C)) : '']; }
   return o;
 }
-const naZywo = (zapis, id, o) => zapis.p.filter(x => x[1] === id && x[2] === o && x[6] !== null).map(x => trafienie(x[6], x[3], x[5])).join('');
 
+// zestaw z danego dnia premiery; gdy jest ich kilka, biorę największy, a nie dołączoną do niego galerię
+const skrajny = (L, d) => L.filter(z => z.d === d).sort((a, b) => b.S.length - a.S.length)[0].id;
 // tydzień bez prognozy albo bez wyniku to kreska
 const paski = (proby, do_) => { const m = new Map(proby); return Array.from({ length: do_ - 60 }, (_, i) => m.get(60 + i) ?? '-').join(''); };
 
@@ -176,12 +177,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (!r || !M.q || !K.q || !R || !ZG.length) { console.log(`grupa ${g[0]}: za mało danych, pomijam`); continue; }
     const m = calk(M.q), k = calk(K.q); nowe.push([g[0], 'm', m], [g[0], 'k', k]);
     // tm, tk: test na przeszłości, tydzień po tygodniu od dnia „od”; w: karty na zdjęcia, po jednej z najdroższych zestawów
-    T.g.push({ id: g[0], a: g[1], b: g[2], z: [ZG[0].id, ZG[ZG.length - 1].id, ZG.length], n: r.n, w: ZG.map(z => z.naj).filter(x => x?.[1]).sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0]), h: niedawno(P, C.Z, g), m, k, r: R, tm: paski(M.proby, P.N - 4), tk: paski(K.proby, P.N - 13) });
+    T.g.push({ id: g[0], a: g[1], b: g[2], z: [skrajny(ZG, ZG[0].d), skrajny(ZG, ZG[ZG.length - 1].d), ZG.length], n: r.n, w: ZG.map(z => z.naj).filter(x => x?.[1]).sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0]), h: niedawno(P, C.Z, g), m, k, r: R, tm: paski(M.proby, P.N - 4), tk: paski(K.proby, P.N - 13) });
   }
   T.od = tekst(P.T[60]);
   if (T.g.length < 4) throw new Error('Tylko ' + T.g.length + ' grupy mają trendy, zostawiam poprzednie dane');
   const zapis = dopisz(C, arg('zapis') && existsSync(arg('zapis')) ? json(arg('zapis')) : { v: 1, p: [] }, nowe); T.l = licznik(zapis, C.kon);
-  for (const g of T.g) { g.zm = naZywo(zapis, g.id, 'm'); g.zk = naZywo(zapis, g.id, 'k'); }
   const kat = arg('wynik') || '.'; writeFileSync(join(kat, 'trendy.json'), JSON.stringify(T)); writeFileSync(join(kat, 'trendy-zapis.json'), JSON.stringify(zapis));
   if (arg('kontrola')) writeFileSync(arg('kontrola'), JSON.stringify(surowe));
   const u = s => { const n = c => [...s].filter(x => x === c).length; return `${n('1')}/${s.replaceAll('-', '').length} (wyżej ${n('2')}, niżej ${n('0')})`; };

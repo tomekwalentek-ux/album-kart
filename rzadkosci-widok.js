@@ -1,7 +1,8 @@
 // Ekran „Rzadkości”: gablota, w której karty jadą na słupkach w górę i w dół razem z ceną, a pod nią wybrana rzadkość.
-// Nazwy, symbole i dane są w rzadkosci.js, a lista „Które zestawy drożeją” w ruch.js.
+// Nazwy, symbole i dane są w rzadkosci.js, lista „Które zestawy drożeją” w ruch.js, a „Co dalej z cenami?” w trendy.js.
 import * as R from './rzadkosci.js';
 import { utworz as utworzRuch } from './ruch.js';
+import { utworz as utworzTrendy } from './trendy.js';
 
 const GW = '<path d="M12 1.6l3.2 6.7 7.2 1-5.3 5 1.4 7.2L12 18l-6.5 3.5 1.4-7.2-5.3-5 7.2-1z"/>';
 const KSZTALT = { o: '<circle cx="12" cy="12" r="7.5"/>', r: '<path d="M12 2.5L21.5 12 12 21.5 2.5 12z"/>' };
@@ -133,7 +134,8 @@ export function utworz(A) {
   const zestaw = id => { const Z = A.slo().zestawy, i = Z.findIndex(z => z.id === id); return i < 0 ? null : { i, z: Z[i] }; };
   // zestawy, z których są karty w albumie; galeria (tg, gg) liczy się razem ze swoim zestawem
   const maZestawy = () => { const Z = A.slo().zestawy, S = new Set([...A.moje().z.keys()].map(i => Z[i].id)); return { has: id => S.has(id) || /(tg|gg)$/.test(id) && S.has(id.replace(/(tg|gg)$/, '')) }; };
-  const Ru = utworzRuch({ ls: A.ls, esc, zestaw, maZestawy }, $('rzadkosci'), () => { if (A.tab() === 'rzadkosci') rysuj(); });
+  const odswiez = () => { if (A.tab() === 'rzadkosci') rysuj(); }, Ru = utworzRuch({ ls: A.ls, esc, zestaw, maZestawy }, $('rzadkosci'), odswiez);
+  const Tr = utworzTrendy({ ls: A.ls, esc, ile, zestaw, zKat, pic, album: A.album, wartosc: A.wartosc, zAlbumu: A.zAlbumu, maObraz: A.maObraz }, $('rzadkosci'), odswiez);
 
   /* ---------- cały album według rzadkości ---------- */
   function album() {
@@ -146,13 +148,14 @@ export function utworz(A) {
     for (const x of L) x.L.sort((a, b) => (A.wartosc(b)?.zl || 0) - (A.wartosc(a)?.zl || 0));
     return `<div class="rzs-a"><h2>Twój album według rzadkości</h2>${S && L.length > 1 ? `<p>${esc(w.n)}: ${kart(w.L.length)} z ${mm.length}, a to ${u(w)}% wartości albumu.</p>` : ''}<ul class="drab">${L.map(x => { const r = x.L[0], k = A.zAlbumu(r), s = R.symbol(x.rz); return `<li><button type="button" ${x.rz ? `data-rza="${esc(x.rz)}"` : x.ze ? `data-rzy="${esc(x.ze)}"` : 'data-tab="album"'}><span class="chip" style="--c:${A.kolor(k)}">${A.obraz(k, { jez: r.jezyk })}</span><span class="n"><b>${s ? `<span class="sym">${znak(s)}</span>` : ''}${esc(x.n)}</b><span class="pas"><i style="width:${S ? Math.max(x.s ? 1 : 0, 100 * x.s / S).toFixed(1) : 0}%"></i></span><small class="num">${kart(x.L.length)}</small></span><span class="v num"><b>${x.s ? zl(x.s) : '–'}</b><small>${u(x) || (x.s ? '<1' : 0)}%</small></span></button></li>`; }).join('')}</ul></div>`;
   }
-  const skad = () => { const D = R.dane(), [r, m, d] = D.t.split('-').map(Number); return `<details class="tabl jak"><summary>Skąd te liczby</summary><p>Ceny kart angielskich w USA, z serwisu TCGplayer. Ich archiwum zaczyna się w lutym 2024, a ostatnie są z ${d}.${String(m).padStart(2, '0')}.${r}. Liczby odświeżam co tydzień.</p><p>„Typowa cena” to mediana: połowa kart zmieniła się bardziej, połowa mniej. Kart Common, Uncommon i Rare nie ma w wyścigu, bo zwykle kosztują grosze.</p><p>Lista zestawów pokazuje też Europę, z publicznego cennika Cardmarket. Mam go od września 2026, więc w dłuższych okresach są tylko ceny z USA. Zestaw rośnie albo spada, gdy jego typowa karta zmieniła cenę o co najmniej 3%, a większość kart poszła w tę samą stronę. USA i Europa liczą się po równo.</p><p>Wartości Twoich kart w złotych pochodzą z Cardmarket, jak na całej stronie. To opis przeszłości, a nie porada, co kupić.</p></details><p class="mut mal zr">Historia cen: <a href="https://github.com/novaoc/rarebox-price-history" target="_blank" rel="noopener">Rarebox Price History</a>, dane TCGplayer przez <a href="https://tcgcsv.com" target="_blank" rel="noopener">TCGCSV</a>. Ceny z Europy do 30 grudnia 2026: <a href="https://www.cardcorpus.com" target="_blank" rel="noopener">CardCorpus</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.pl" target="_blank" rel="noopener">CC BY 4.0</a>) i <a href="https://github.com/pamatechapps-png/pokepoke-prices" target="_blank" rel="noopener">PokePoke prices</a></p>`; };
+  const skad = () => { const D = R.dane(), [r, m, d] = D.t.split('-').map(Number); return `<details class="tabl jak"><summary>Skąd te liczby</summary><p>Ceny kart angielskich w USA, z serwisu TCGplayer. Ich archiwum zaczyna się w lutym 2024, a ostatnie są z ${d}.${String(m).padStart(2, '0')}.${r}. Liczby odświeżam co tydzień.</p><p>„Typowa cena” to mediana: połowa kart zmieniła się bardziej, połowa mniej. Kart Common, Uncommon i Rare nie ma w wyścigu, bo zwykle kosztują grosze.</p><p>Lista zestawów pokazuje też Europę, z publicznego cennika Cardmarket. Mam go od września 2026, więc w dłuższych okresach są tylko ceny z USA. Zestaw rośnie albo spada, gdy jego typowa karta zmieniła cenę o co najmniej 3%, a większość kart poszła w tę samą stronę. USA i Europa liczą się po równo.</p><p>Trendy w części „Co dalej z cenami?” powstają z cen w USA, osobno dla kart w różnym wieku. Na miesiąc i kwartał biorę to, co działo się wcześniej z kartami w tym samym wieku, a gdy to pomagało w teście, także tempo z ostatnich tygodni. Kwartał ostrożnie traktuj przy najnowszych kartach. Rok to scenariusz: środek między bessą z lat 2021–2023 a hossą, która trwa od 2024 roku. Nie da się go sprawdzić, bo takich cykli było za mało.</p><p>Wartości Twoich kart w złotych pochodzą z Cardmarket, jak na całej stronie. To statystyka, a nie porada, co kupić. Przeszłe wyniki niczego nie gwarantują.</p></details><p class="mut mal zr">Historia cen: <a href="https://github.com/novaoc/rarebox-price-history" target="_blank" rel="noopener">Rarebox Price History</a>, dane TCGplayer przez <a href="https://tcgcsv.com" target="_blank" rel="noopener">TCGCSV</a>. Ceny z Europy do 30 grudnia 2026: <a href="https://www.cardcorpus.com" target="_blank" rel="noopener">CardCorpus</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.pl" target="_blank" rel="noopener">CC BY 4.0</a>) i <a href="https://github.com/pamatechapps-png/pokepoke-prices" target="_blank" rel="noopener">PokePoke prices</a>. Ceny z lat 2021–2023 w trendach: <a href="https://cardtrack.com/data/seasonality" target="_blank" rel="noopener">CardTrack</a> (<a href="https://creativecommons.org/licenses/by/4.0/deed.pl" target="_blank" rel="noopener">CC BY 4.0</a>)</p>`; };
 
   function panel(o, M) {
     const g = R.jedna(era, wybrana()), L = M.get(era + '.' + g.id) || [], e = o.querySelector('.rzs'), x = [...e.querySelectorAll('.reel')].map(y => y.scrollLeft), ten = e._g === era + g.id, otw = e.querySelector('.jak')?.open, a = e.contains(document.activeElement) && document.activeElement, at = a && [...a.attributes].find(y => y.name.startsWith('data-'));
-    const nowe = wpisz(e, `<div class="rzs-1">${opis(g, L)}${czekac(g)}</div><div class="rzs-z"></div>${L.length ? wAlbumie(g, L) : ''}${rekord(g)}${!L.length && A.album().length ? wAlbumie(g, L) : ''}${album()}${skad()}`), rz = FILTR[era][g.id];
+    const nowe = wpisz(e, `<div class="rzs-1">${opis(g, L)}${czekac(g)}</div><div class="rzs-z"></div><div class="rzs-t"></div>${L.length ? wAlbumie(g, L) : ''}${rekord(g)}${!L.length && A.album().length ? wAlbumie(g, L) : ''}${album()}${skad()}`), rz = FILTR[era][g.id];
     // w serii Mega Evolution złote karty nazywają się w katalogu inaczej; VSTAR ma własną nazwę, więc przy VMAX nie zawężam
     Ru.rysuj(e.querySelector('.rzs-z'), era + '.' + g.id, R.ERY[era].g[g.id].n, g.id === 'VMAX' ? '' : g.id === 'HR' ? z => z.startsWith('me') ? 'Mega Hyper Rare' : rz : rz);
+    Tr.rysuj(e.querySelector('.rzs-t'));
     if (!nowe) return;
     e._g = era + g.id; if (ten) e.querySelectorAll('.reel').forEach((y, i) => { y.scrollLeft = x[i] || 0; }); if (otw) e.querySelector('.jak').open = true;
     if (at) e.querySelector(`[${at.name}="${CSS.escape(at.value)}"]`)?.focus({ preventScroll: true });
@@ -179,6 +182,7 @@ export function utworz(A) {
   function klik(d) {
     if (d.rze) { if (d.rze === era) return; zatrzymaj(); era = d.rze; return rysuj(); }
     if (d.rzs?.startsWith('ru-')) return Ru.klik(d.rzs.slice(3));
+    if (d.rzs?.startsWith('tr-')) return Tr.klik(d.rzs.slice(3));
     if (d.rzs === 'graj') return gra !== null ? zatrzymaj() : graj();
     if (d.rzs === 'wyslij') return wyslij();
     if (d.rzs === 'znowu') { blad = false; $('rzadkosci').innerHTML = ''; return rysuj(); }
