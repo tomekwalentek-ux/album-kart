@@ -488,3 +488,5 @@ b.grt{display:inline-block;font-size:14px;line-height:1;padding:5px 8px;border-r
 [data-karty=male] .brk-p{top:4px;left:4px;right:4px;padding:3px}[data-karty=male] .brk .plus{width:34px;height:34px}[data-karty=duze] .brk .plus{width:50px;height:50px}
 [data-karty=male] .seria .op>span small:first-child:not(:only-child){display:block}[data-karty=male] .seria .op .cena{display:none}
 @media(min-width:900px){.brk-p{top:8px;left:8px;right:8px}}
+/* cienki pasek przewijania pod rzędami przycisków w Chrome na komputerze */
+.chips{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
