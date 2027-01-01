@@ -49,7 +49,8 @@ export function utworz(A) {
   }
   function wczytaj() {
     return praca ??= (async () => {
-      const [d, c] = await Promise.all([plik(DANE, 'd', dobreD), plik(CENY, 'c', dobreC)]);
+      // po poprawce w danych podnoszę numer przy kluczu, wtedy wszyscy pobierają je od razu, a nie po 12 godzinach
+      const [d, c] = await Promise.all([plik(DANE, 'd2', dobreD), plik(CENY, 'c2', dobreC)]);
       if (!d) { blad = true; praca = null; } else { blad = false; dane = d; ceny = c; if (A.kat()) przyjmij(); }
       if (A.tab() === 'radar') A.rysuj(); A.rysujKarte(); return !!D;
     })();
