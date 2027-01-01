@@ -195,6 +195,31 @@ const ocena=r=>r.firma?(r.firma+' '+(r.ocena||'')).trim():r.stan,cenaT=r=>r.cena
 function kieszen(r){const w=r.status==='sprzedana'?null:wartosc(r),k=zAlbumu(r);
   return`<button type="button" class="pocket" data-id="${esc(r.id)}" ${zazn?`aria-pressed="${zazn.has(r.id)}"`:''} aria-label="${esc([r.nazwa,r.numer,wariant(r.wariant)].filter(Boolean).join(' '))}"><span class="pic">${mini(r)}${obraz(k,{jez:r.jezyk})}${znakR(r.wariant,true)}</span><span class="op"><b>${esc(r.nazwa)}</b><span><small>${esc([String(r.numer).split('/')[0],ocena(r),r.jezyk!=='EN'&&r.jezyk].filter(Boolean).join(' '))}</small>${w?`<small class="cena num">${zl(w.zl)}</small>`:''}</span></span>${tab==='album'&&grA()?tagG(gradE(r)):r.status!=='kolekcja'?`<span class="tag">${STATUS[r.status]||''}</span>`:r.oddam===true?'<span class="tag">Na wymianę</span>':''}</button>`}
 const pusta='<span class="pocket" aria-hidden="true"><span class="pic"></span></span>';
+/* ---------- seria w albumie: także karty, których brakuje ---------- */
+// serB: '' wszystkie numery, 'tak' tylko moje karty, 'nie' tylko brakujące. Pamiętam dwa pierwsze; „Brakuje” działa do zmiany serii.
+// serO: seria z poprzedniego rysowania, serN: kolejność sprzed wejścia w serię, do przywrócenia po wyjściu
+let serB=ls.get('seriaB')==='tak'?'tak':'',serO=-1,serN='';
+const seriaI=()=>{const n=$('af-zestaw').value;return n&&kat?slo.zestawy.findIndex(z=>z.n===n):-1};
+const bezSerii=()=>{$('af-zestaw').value='';if(serN){$('af-sort').value=serN;serN=''}serO=-1};
+// Przy wejściu w serię karty ustawiają się według numerów, a po wyjściu wraca poprzednia kolejność, chyba że ktoś ją w tym czasie zmienił.
+const poNumerach=()=>{const s=$('af-sort');if(s.value!=='zestaw'){serN=s.value;s.value='zestaw'}};
+function ustawSerie(z){if(z===serO)return;const s=$('af-sort');if(serO<0&&s.value==='nowe')poNumerach();else if(z<0&&serN){if(s.value==='zestaw')s.value=serN;serN=''}if(serB==='nie')serB='';serO=z}
+// Język, stan, koszt i rodzaj opisują konkretną sztukę, więc przy takim filtrze nie ma jak dobrać kart, których nie mam.
+const filtrSzt=()=>!!fw||$('af-status').value!=='mam'||['jezyk','stan','miejsce','od','do','grading'].some(k=>$('af-'+k).value);
+function brakujace(z){if(z<0||serB==='tak'||filtrSzt())return[];const M=mam(),tk=zapytanie($('q').value),rz=$('af-rzadkosc').value;
+  return kartyZ(z).filter(i=>!M.has(klucz(i))&&(!rz||kat[i][4]===rz)&&(!tk.length||pkt(H[i],tk)))}
+// w: moje egzemplarze, B: numery brakujących kart. Według numerów stoją razem, w każdej innej kolejności brakujące są na końcu.
+const zBrakami=(w,B)=>{if(!B.length)return w;if($('af-sort').value!=='zestaw')return[...w,...B];const n=x=>typeof x==='number'?x:poKluczu.get(x.karta)??1e9;return[...w,...B].sort((a,b)=>n(a)-n(b))};
+const PLUS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+const plus=k=>zazn?'':`<button type="button" class="plus" data-add="${poKluczu.get(k.karta)}" aria-label="Dodaj ${esc(k.nazwa)} ${esc(k.numer)}">${PLUS}</button>`;
+function kieszenB(i){const k=karta(i),c=cenaK(k);return`<div class="pocket brk"><button type="button" class="brk-k" data-i="${i}" ${zazn?'disabled':''} aria-label="${esc(`${k.nazwa} ${k.numer}, brakuje`)}"><span class="pic">${mini(k)}${obraz(k)}</span><span class="op"><b>${esc(k.nazwa)}</b><span><small>${esc(k.nr)}</small>${c?`<small class="cena num">${c}</small>`:''}</span></span></button><span class="brk-p">${plus(k)}</span></div>`}
+const wierszB=i=>{const k=karta(i),c=cenaK(k);return`<li class="row brk"><span class="chip" style="--c:${kolor(k)}">${esc(k.nr)}${obraz(k)}</span><button type="button" class="txt" data-i="${i}"><b>${esc(k.nazwa)}</b><small>${esc([k.numer,k.rzadkosc].filter(Boolean).join(', '))}</small><small>${c?`brakuje, cena ${c}`:'brakuje'}</small></button><span class="acts">${plus(k)}</span></li>`};
+// Pasek serii, z których mam karty (w otwartym segregatorze: tylko z tych, które w nim są). Pierwsza ta, z której mam najwięcej.
+function paskiZ(z){const o=$('a-serie'),{M,z:Z}=moje(),S=new Set;if(kat)for(const r of album)if(r.status!=='sprzedana'&&(!sf||r.segregator===sf)){const i=poKluczu.get(r.karta);if(i!==undefined)S.add(kat[i][0])}if(z>=0)S.add(z);
+  o.hidden=!S.size;const h=S.size?`<button type="button" data-se="" aria-pressed="${z<0}">Wszystkie serie</button>`+[...S].sort((a,b)=>(Z.get(b)||0)-(Z.get(a)||0)||slo.zestawy[b].d.localeCompare(slo.zestawy[a].d)).map(i=>`<button type="button" data-se="${i}" aria-pressed="${i===z}">${esc(slo.zestawy[i].n)} <b class="num">${Z.get(i)||0}/${ilZ[i]}</b></button>`).join(''):'';
+  if(o._h!==h){const x=o.scrollLeft,b0=o._z;o._h=h;o._z=z;o.innerHTML=h;o.scrollLeft=x;const b=o.querySelector('[aria-pressed=true]');if(b&&b0!==z){const l=b.offsetLeft-o.offsetLeft,p=l+b.offsetWidth-o.clientWidth;if(l<x)o.scrollLeft=l-16;else if(p>x)o.scrollLeft=p+16}}
+  const n=Z.get(z)||0,t=ilZ[z]||0,g=z<0?'':`<div class="zhead ser"><div class="kt"><h2>${esc(slo.zestawy[z].n)}</h2><p class="num"><b>${n} z ${t}</b>, ${esc(proc(n,t))}%</p></div>${pasek(n,t)}${n>=t?'<p>Masz każdą kartę z tej serii.</p>':filtrSzt()?'<p class="mut">Brakujące karty wrócą, gdy wyłączysz filtr, który dotyczy Twoich sztuk.</p>':`<div class="seg caly">${[['','Wszystkie'],['tak','Mam'],['nie',`Brakuje ${t-n}`]].map(([v,l])=>`<button type="button" data-sb="${v}" aria-pressed="${serB===v}">${l}</button>`).join('')}</div>`}</div>`;
+  if($('a-ser')._h!==g){$('a-ser')._h=g;$('a-ser').innerHTML=g}}
 function filtryAlbumu(){const op=(id,all,vals,lab)=>{const e=$('af-'+id),old=e.value||start.af?.['af-'+id]||'';const h=`<option value="">${all}</option>`+vals.map(v=>`<option value="${esc(v)}">${esc(lab?lab(v):v)}</option>`).join('');if(e._h!==h){e._h=h;e.innerHTML=h;e.value=vals.includes(old)?old:''}};
   const u=k=>[...new Set(album.map(r=>r[k]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pl'));
   op('jezyk','Każdy',u('jezyk'),v=>JEZ[v]||v);op('stan','Każdy',Object.keys(STAN).filter(s=>album.some(r=>r.stan===s)));op('zestaw','Wszystkie',u('zestaw'));op('rzadkosc','Każda',u('rzadkosc'));op('miejsce','Wszystkie',u('miejsce'));
@@ -207,20 +232,27 @@ function paskiS(){$('a-segr').hidden=stanA!=='jest'||!album.length&&!segr.length
 function paskiR(){const L=szukajAlbum(true),n=new Map,GW={tak:0,moze:0},gz=$('af-grading').value;if(Grading.jest()&&kat)for(const r of szukajAlbum(false,true))if(r.status!=='sprzedana'){const w=gradE(r).w;if(w in GW)GW[w]++}
   const gv=gz in GW?gz:GW.tak?'tak':'moze';// gdy żadna karta nie jest pewna, przycisk pokazuje te na styk
 for(const r of L){const x=rodz(r.wariant);n.set(x[0],[(n.get(x[0])?.[0]||0)+1,x[0]==='inna'?'Inne':x[1]])}const spr=kat?L.filter(doSpr).length:0,K=['std','holo','rev','inna','brak'].filter(k=>n.has(k));
-  $('a-rodz').hidden=!L.length&&!(gz in GW);$('a-rodz').innerHTML=(GW[gv]||gz===gv?`<button type="button" class="grw ${gv}" data-gr="${gv}" aria-pressed="${gz===gv}">${gv==='tak'?'Warto gradować':'Grading na styk'} <b class="num">${GW[gv]}</b></button>`:'')+K.map(k=>`<button type="button" data-fw="${k}" aria-pressed="${fw===k}">${n.get(k)[1]} <b class="num">${n.get(k)[0]}</b></button>`).join('')+(spr?`<button type="button" class="spr" data-fw="spr" aria-pressed="${fw==='spr'}">Do sprawdzenia <b class="num">${spr}</b></button>`:'')}
-function rysujAlbum(){const o=$('a-out'),jest=stanA==='jest';$('a-rodz').hidden=true;paskiS();pokazG();
+  $('a-rodz').hidden=!L.length&&!(gz in GW)||seriaI()>=0&&K.length<2&&!fw&&!spr&&!GW[gv]&&gz!==gv;// w serii z jednym rodzajem kart nie ma czego wybierać
+  $('a-rodz').innerHTML=(GW[gv]||gz===gv?`<button type="button" class="grw ${gv}" data-gr="${gv}" aria-pressed="${gz===gv}">${gv==='tak'?'Warto gradować':'Grading na styk'} <b class="num">${GW[gv]}</b></button>`:'')+K.map(k=>`<button type="button" data-fw="${k}" aria-pressed="${fw===k}">${n.get(k)[1]} <b class="num">${n.get(k)[0]}</b></button>`).join('')+(spr?`<button type="button" class="spr" data-fw="spr" aria-pressed="${fw==='spr'}">Do sprawdzenia <b class="num">${spr}</b></button>`:'')}
+function rysujAlbum(){const o=$('a-out'),jest=stanA==='jest',zi=jest&&album.length?seriaI():-1;ustawSerie(zi);$('a-rodz').hidden=true;paskiS();paskiZ(zi);pokazG();o.classList.toggle('seria',zi>=0);
   $('a-view').hidden=$('a-filt').hidden=$('a-zazn').hidden=$('a-wyslij').hidden=!album.length;$('a-view').textContent=widok==='lista'?'Kieszenie':'Lista';
   if(stanA==='brak'||stanA==='blad'){$('a-info').textContent='';o.innerHTML=brakA();return}
   if(!jest&&!album.length){o.innerHTML=arkusze([],1);return}
   if(!album.length){$('a-info').textContent='';o.innerHTML=`<div class="note"><h2>Kieszenie czekają na karty</h2><p>Pokaż kartę aparatowi, a strona ją rozpozna. Możesz też wpisać u góry nazwę i numer, np. Furret 136/189.</p><div class="sk-acts"><button type="button" class="hot" data-scan>Skanuj pierwszą kartę</button><button type="button" class="main" data-go="katalog">Szukaj w katalogu</button></div></div>`+arkusze([],1);return}
   if(fw==='spr'&&!album.some(doSpr))fw='';paskiR();
-  const w=szukajAlbum(),s=suma(w.filter(r=>r.status!=='sprzedana')),ko=w.reduce((a,r)=>a+koszt(r),0),q=$('q').value.trim();
-  $('a-info').innerHTML=w.length?`<b>${ile(w.length,'egzemplarz','egzemplarze','egzemplarzy')}</b>${s?`, wartość ${zl(s)}`:''}${ko?`, koszt ${zl(ko)}`:''}`:'';
-  if(!w.length){const n=q&&kat?szukajKatalog().length*!szukajKatalog.r.bez:0;o.innerHTML=!q&&sf&&!album.some(r=>r.segregator===sf)?'<div class="note"><h2>Ten segregator jest pusty</h2><p>Wróć do wszystkich kart, naciśnij Zaznacz, wybierz karty i przenieś je tutaj.</p><button type="button" class="main" data-wsz>Pokaż wszystkie karty</button></div>':`<div class="note"><h2>${q?'Nie masz takiej karty':'Nic nie pasuje do filtrów'}</h2><p>${q?(n?`Pasujące karty w katalogu: ${n}.`:'Sprawdź pisownię albo numer.'):'Zmień status lub wyczyść pozostałe filtry.'}</p>${q?'<button type="button" class="hot" data-go="katalog">Szukaj w katalogu</button>':'<button type="button" class="main" data-clear>Wyczyść filtry</button>'}</div>`;return}
+  const B=brakujace(zi),w=serB==='nie'&&zi>=0&&!filtrSzt()?[]:szukajAlbum(),s=suma(w.filter(r=>r.status!=='sprzedana')),ko=w.reduce((a,r)=>a+koszt(r),0),q=$('q').value.trim();
+  $('a-info').innerHTML=w.length?`<b>${ile(w.length,'egzemplarz','egzemplarze','egzemplarzy')}</b>${s?`, wartość ${zl(s)}`:''}${ko?`, koszt ${zl(ko)}`:''}`:B.length?`<b>${ile(B.length,'brakująca karta','brakujące karty','brakujących kart')}</b>`:'';
+  if(!w.length&&!B.length){const n=q&&kat?szukajKatalog().length*!szukajKatalog.r.bez:0;o.innerHTML=!q&&sf&&!album.some(r=>r.segregator===sf)?'<div class="note"><h2>Ten segregator jest pusty</h2><p>Wróć do wszystkich kart, naciśnij Zaznacz, wybierz karty i przenieś je tutaj.</p><button type="button" class="main" data-wsz>Pokaż wszystkie karty</button></div>':`<div class="note"><h2>${q?'Nie masz takiej karty':'Nic nie pasuje do filtrów'}</h2><p>${q?(n?`Pasujące karty w katalogu: ${n}.`:'Sprawdź pisownię albo numer.'):'Zmień status lub wyczyść pozostałe filtry.'}</p>${q?'<button type="button" class="hot" data-go="katalog">Szukaj w katalogu</button>':'<button type="button" class="main" data-clear>Wyczyść filtry</button>'}</div>`;return}
   const wstep=fw==='spr'?`<div class="note"><h2>Sprawdź rodzaj tych kart</h2><p>Istnieją w kilku rodzajach, a lista, z której je przeniosłeś, nie podawała, który masz. Wpisałem najzwyklejszy. Zaznacz karty, przy których się nie zgadza, i ustaw im właściwy rodzaj.</p><div class="sk-acts"><button type="button" class="hot" data-zrodz>Zaznacz i popraw</button><button type="button" class="main" data-sprok>Reszta się zgadza</button></div></div>`:grA()?opisG('mam'):'';
-  o.innerHTML=wstep+(widok==='lista'?`<ul class="list">${w.map(r=>`<li class="row"><span class="chip" style="--c:${kolor(r)}">${esc(String(r.numer).split('/')[0])}${obraz(zAlbumu(r),{jez:r.jezyk})}</span><button type="button" class="txt" data-id="${esc(r.id)}"><b>${esc(r.nazwa)}</b><small>${esc([r.numer,r.zestaw,ocena(r),JEZ[r.jezyk]].filter(Boolean).join(', '))}</small><small>${znakR(r.wariant)} ${esc([wariant(r.wariant).split(', ').slice(1).join(', '),nazwaS(r.segregator),r.miejsce].filter(Boolean).join(', '))}</small></button><span class="end num">${grA()?tagG(gradE(r)):''}<small>${r.status==='sprzedana'?'zysk '+zl(zysk(r)):wartosc(r)?zl(wartosc(r).zl):'bez wyceny'}</small>${r.status!=='kolekcja'?`<span class="tag">${STATUS[r.status]||''}</span>`:''}</span></li>`).join('')}</ul>`:arkusze(w))}
+  const A=zBrakami(w,B);if(widok!=='lista')return wlozKieszenie(o,wstep,A);o.innerHTML=wstep+`<ul class="list">${A.map(r=>typeof r==='number'?wierszB(r):`<li class="row"><span class="chip" style="--c:${kolor(r)}">${esc(String(r.numer).split('/')[0])}${obraz(zAlbumu(r),{jez:r.jezyk})}</span><button type="button" class="txt" data-id="${esc(r.id)}"><b>${esc(r.nazwa)}</b><small>${esc([r.numer,r.zestaw,ocena(r),JEZ[r.jezyk]].filter(Boolean).join(', '))}</small><small>${znakR(r.wariant)} ${esc([wariant(r.wariant).split(', ').slice(1).join(', '),nazwaS(r.segregator),r.miejsce].filter(Boolean).join(', '))}</small></button><span class="end num">${grA()?tagG(gradE(r)):''}<small>${r.status==='sprzedana'?'zysk '+zl(zysk(r)):wartosc(r)?zl(wartosc(r).zl):'bez wyceny'}</small>${r.status!=='kolekcja'?`<span class="tag">${STATUS[r.status]||''}</span>`:''}</span></li>`).join('')}</ul>`}
+const kiesz=x=>typeof x==='number'?kieszenB(x):kieszen(x);
+// Gdy liczba kieszeni się nie zmienia, podmieniam tylko te, które wyglądają inaczej. Dzięki temu po dodaniu karty reszta strony nie mruga.
+function wlozKieszenie(o,wstep,A){const K=A.map(kiesz),u=wstep+naKoszulce(),s=o._k;
+  if(s&&s.u===u&&s.K.length===K.length&&o.firstElementChild===s.e){const P=o.querySelectorAll('.sheet>.pocket:not([aria-hidden])');K.forEach((h,i)=>{if(h!==s.K[i])P[i].outerHTML=h})}
+  else o.innerHTML=wstep+arkusze(A);o._k={u,K,e:o.firstElementChild}}
 // koszulka ma 4, 9 albo 16 kieszeni, zależnie od wybranej wielkości kart
-function arkusze(w,min=0){const N={duze:4,male:16}[document.documentElement.dataset.karty]||9,n=Math.max(min,Math.ceil(w.length/N/2));let h='';for(let i=0;i<n;i++){const a=w.slice(i*2*N,i*2*N+N),b=w.slice(i*2*N+N,i*2*N+2*N),s=x=>`<div class="sheet">${x.map(kieszen).join('')}${pusta.repeat(N-x.length)}</div>`;h+=`<div class="spread">${s(a)}<div class="spine" aria-hidden="true"><i></i><i></i><i></i></div>${b.length?s(b):`<div class="sheet duo">${pusta.repeat(N)}</div>`}</div>`}return h}
+const naKoszulce=()=>({duze:4,male:16}[document.documentElement.dataset.karty]||9);
+function arkusze(w,min=0){const N=naKoszulce(),n=Math.max(min,Math.ceil(w.length/N/2));let h='';for(let i=0;i<n;i++){const a=w.slice(i*2*N,i*2*N+N),b=w.slice(i*2*N+N,i*2*N+2*N),s=x=>`<div class="sheet">${x.map(kiesz).join('')}${pusta.repeat(N-x.length)}</div>`;h+=`<div class="spread">${s(a)}<div class="spine" aria-hidden="true"><i></i><i></i><i></i></div>${b.length?s(b):`<div class="sheet duo">${pusta.repeat(N)}</div>`}</div>`}return h}
 /* ---------- czy warto gradować ---------- */
 // egzemplarz z albumu (gradE) albo karta z katalogu, którą można kupić (gradK); reguły liczenia są w grading.js
 const naZlG=e=>(e>0?'+':e<0?'−':'')+Math.round(Math.abs(naZl(e))).toLocaleString('pl-PL')+' zł',okG=n=>Math.round(naZl(n)).toLocaleString('pl-PL')+' zł',pr=x=>Math.round(100*x)+'%';
@@ -441,7 +473,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(h('gu')){ls.set('znajomi',(ls.get('znajomi')||[]).filter(x=>x.kod!==gosc?.kod));gosc=null;toast('Katalog usunięty z tej strony');return idz('start')}
   if(h('zn')){const x=(ls.get('znajomi')||[])[+d.zn];if(x)location.hash='k='+x.kod;return}
   if(h('pytaj'))return zapytajO();
-  if(h('tab')){if(b.closest('.dock')&&d.tab===tab&&tab==='katalog')resetK();if(b.closest('.dock')&&$('q').value&&d.tab!==tab)$('q').value='';return idz(d.tab)}
+  if(h('tab')){if(d.tab==='album'&&!b.closest('.dock'))bezSerii();if(b.closest('.dock')&&d.tab===tab&&tab==='katalog')resetK();if(b.closest('.dock')&&$('q').value&&d.tab!==tab)$('q').value='';return idz(d.tab)}
   if(h('go')){const q=$('q').value.trim();idz(d.go);if(!q)$('q').focus();return}
   if(h('brakz')){pokazK({z:d.brakz});$('kf-mam').value='nie';return rysujKatalog()}
   if(h('z')){pokazK({z:d.z});if(!d.rz)return;$('kf-rzadkosc').value=d.rz;return rysujKatalog()}if(h('d'))return pokazK({dex:+d.d});if(h('il'))return pokazK({il:+d.il});
@@ -452,8 +484,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(h('i'))return pokazKarte(+d.i);
   if(h('k')){const i=poKluczu.get(d.k);if(i!==undefined)pokazKarte(i);return}
   if(h('zu')){try{await db.usun('zyczenia',d.zu)}catch(x){toast(opisBledu(x))}return}
-  if(h('naj')){$('af-sort').value='wartosc';sf='';return idz('album')}
-  if(h('sprz')){$('af-status').value='sprzedam';sf='';idz('album');$('a-filters').hidden=false;$('a-filt').setAttribute('aria-expanded',true);return}
+  if(h('naj')){bezSerii();$('af-sort').value='wartosc';sf='';return idz('album')}
+  if(h('sprz')){bezSerii();$('af-status').value='sprzedam';sf='';idz('album');$('a-filters').hidden=false;$('a-filt').setAttribute('aria-expanded',true);return}
   if(h('reg')){reg=+d.reg;$('q').value='';rysuj();return scrollTo(0,0)}
   if(h('wyk')){const[n,v]=d.wyk.split(':');wyk[n]=v;wyk.k=-1;return rysujStat()}
   if(h('kol')){wyk.k=wyk.k===+d.kol?-1:+d.kol;return rysujStat()}
@@ -463,10 +495,12 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(h('pz')){pzO=pzO===+d.pz?-1:+d.pz;return rysujStat()}
   if(h('pzw')){pzW=!pzW;return rysujStat()}
   if(h('hist')){hist.stan='';stanHist();return dociagnijHistorie()}
+  if(h('se')){const x=slo.zestawy[d.se]?.n||'',e=$('af-zestaw');if(!e.value&&x)poNumerach();e.value=e.value===x?'':x;return rysujAlbum()}
+  if(h('sb')){serB=d.sb;if(serB!=='nie')ls.set('seriaB',serB);rysujAlbum();return $('a-ser').querySelector(`[data-sb="${serB}"]`)?.focus({preventScroll:true})}
   if(h('sg')||h('wsz')){sf=d.sg||'';return rysujAlbum()}
   if(h('gr')){const e=$('af-grading'),ma=e.value===d.gr;e.value=ma?'':d.gr;$('af-sort').value=ma?'nowe':'grading';fw='';return rysujAlbum()}
   if(h('grkup')){pokazK({});kupG(true);return rysujKatalog()}
-  if(h('grmam')){sf='';fw='';$('af-grading').value='tak';$('af-sort').value='grading';return idz('album')}
+  if(h('grmam')){bezSerii();sf='';fw='';$('af-grading').value='tak';$('af-sort').value='grading';return idz('album')}
   if(b.id==='k-grad'){kupG($('kf-grading').value!=='tak');ileK=40;return rysujKatalog()}
   if(h('grf')){grF=d.grf==='tak';document.activeElement?.blur();rysujKarte();if(grF)$('gr-p10').focus();return}
   if(h('gru')){Grading.zapiszMoje(ls,karta(kdI).karta,null);grF=false;rysujKarte();poZmianie();return toast('Usunięto Twoje dane o tej karcie')}
@@ -890,7 +924,7 @@ const Ra=utworzRadar({$,esc,ile,zl,ls,toast,wroc,mini,obraz,folia,maObraz,karta,
 /* ---------- wymiana ---------- */
 const Wym=utworzWymiane({$,esc,zl,ile,dzien,dzis,ls,lb,toast,STAN,JEZ,POLA,wroc,wAplikacji,mini,obraz,znakR,karta,klucz,kolor,kartyZ,moje,mam,dodatkowa,naLink,zLinkuI,wartosc,koszt,doSpr,odswiezCeny,opisBledu,zapytanie,idz:t=>idz(t),rysujKarte:()=>{if($('kd').open)rysujKarte()},
   nrK:id=>poKluczu.get(id),kat:()=>kat,slo:()=>slo,album:()=>album,zycz:()=>zycz,db:()=>db,tab:()=>tab,gotowy:()=>stanA==='jest',pobiera:()=>!!pobieram,trafia:(i,tk)=>pkt(H[i],tk),rysujJesli:T=>{if(T.includes(tab))rysuj()},
-  pokaz(t){tab=t;zazn=null;rysuj();scrollTo(0,0)},zaznaczW(){sf='';idz('album');zazn=new Set;widok='kieszenie';$('z-co').value='oddam';rysujAlbum()}});
+  pokaz(t){tab=t;zazn=null;rysuj();scrollTo(0,0)},zaznaczW(){bezSerii();sf='';idz('album');zazn=new Set;widok='kieszenie';$('z-co').value='oddam';rysujAlbum()}});
 
 async function polacz(){try{db=await otworzMagazyn()}catch{stanA='brak';return}
   db.sluchaj('segregatory',a=>{segr=a.sort((x,y)=>x.nazwa.localeCompare(y.nazwa,'pl'));if(sf&&!segr.some(x=>x.id===sf))sf='';poZmianie()});

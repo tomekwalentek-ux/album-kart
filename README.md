@@ -5,6 +5,7 @@ Prywatny album kart kolekcjonerskich Pokémon: katalog, kolekcja, oryginalne obr
 - **Album** zapisuje się tylko w przeglądarce, w której go używasz. W repozytorium nie ma niczyjej kolekcji. Kopię do pliku robi menu „Więcej”.
 - **Obrazy i ceny** wczytują się prosto z otwartej bazy [TCGdex](https://tcgdex.dev). Ceny pochodzą z Cardmarket, a gdy ich brakuje, z TCGplayer. Kursy walut podaje NBP.
 - **Wartość** karty to mediana trendu oraz średnich z 7 i 30 dni, z poprawką na stan. Poprawki na stan to założenia, nie notowania.
+- **Seria w albumie**: pasek nad kartami wybiera serię i układa ją według numerów. Kart, których brakuje, strona nie chowa, tylko wyszarza, a plus na takiej karcie otwiera dodawanie. Przełącznik „Wszystkie, Mam, Brakuje” je ukrywa i pamięta wybór (`brakujace` i `zBrakami` w `app.js`).
 - **Porównanie z inną listą** (np. z PokéCardex): adres z dopiskiem `#porownaj=` pokazuje, czego brakuje w albumie i co jest tylko w nim. Lista zostaje w Twojej przeglądarce.
 
 ## Katalog dla znajomego

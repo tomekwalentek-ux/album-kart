@@ -52,6 +52,7 @@
   <section id="start"></section>
   <section id="album" hidden>
     <div class="chips" id="a-segr" style="margin-top:12px" hidden></div>
+    <div class="chips" id="a-serie" role="group" aria-label="Seria" hidden></div>
     <div class="tools"><p id="a-info" role="status">Łączę z albumem…</p>
       <button type="button" id="a-wyslij" data-wyslij hidden>Wyślij</button><button type="button" id="a-zazn" hidden>Zaznacz</button><button type="button" id="a-view" hidden>Lista</button><button type="button" id="a-filt" aria-expanded="false" hidden>Filtry</button></div>
     <div class="filters" id="a-filters" hidden>
@@ -66,6 +67,7 @@
       <label>Kolejność<select id="af-sort"><option value="nowe">Ostatnio dodane</option><option value="nazwa">Nazwa</option><option value="zestaw">Zestaw i numer</option><option value="wartosc">Wartość malejąco</option><option value="koszt">Koszt malejąco</option><option value="zakup">Data zakupu</option><option value="grading" hidden disabled>Najlepsze do gradingu</option></select></label>
     </div>
     <div class="chips" id="a-rodz" role="group" aria-label="Rodzaj karty" hidden></div>
+    <div id="a-ser"></div>
     <div id="a-out"></div>
     <div id="zbar" hidden><b id="z-ile"></b><button type="button" id="z-wsz">Zaznacz wszystkie</button><select id="z-co" aria-label="Co zmienić"><option value="segregator">Segregator</option><option value="wariant">Rodzaj</option><option value="stan">Stan</option><option value="jezyk">Język</option><option value="oddam">Wymiana</option></select><select id="z-sel" aria-label="Nowa wartość"></select><button type="button" class="hot" id="z-ok">Ustaw</button><button type="button" id="z-nie">Anuluj</button></div>
   </section>
