@@ -13,6 +13,15 @@ export const mediana = a => { const s = [...a].sort((x, y) => x - y), i = s.leng
 const WLASNE = { 'sv10.5b': 'zsv10pt5', 'sv10.5w': 'rsv10pt5', 'swsh10.5': 'pgo', 'swsh4.5sv': 'swsh45sv', 'swsh4.5': 'swsh45', 'swsh3.5': 'swsh35', '30th': 'me55', '30th-c': 'me55c', 'sm3.5': 'sm35', 'sm7.5': 'sm75', cel25cc: 'cel25c', lc: 'base6' };
 export const plik = id => WLASNE[id] || id.replace(/^(sv|me)0(\d)/, '$1$2').replace(/^(swsh\d+|sv\d+|me\d+)\.5/, '$1pt5');
 export const numer = n => n.toLowerCase().replace(/^([a-z]*)0+(?=\d)/, '$1');
+// W kolekcjach przedruków karta ma w archiwum numer z pierwszego wydania (Charizard 001/030 to tam 4), więc szukam jej po numerze produktu
+// TCGplayer. Gdy ten sam numer mają dwie karty, archiwum trzyma cenę tylko jednej z nich albo miesza obie, dlatego takich kart nie biorę.
+const PRZEDRUKI = new Set(['30th-c', 'cel25cc']);
+export function wArchiwum(z, zrodlo) {
+  if (!PRZEDRUKI.has(z.id)) return numer;
+  const f = join(zrodlo, '..', '..', 'maps', 'products', 'pokemon', plik(z.id) + '.json'), M = existsSync(f) ? json(f) : {}, ile = {};
+  for (const [nr, inna] of Object.values(M)) if (!inna) ile[nr] = (ile[nr] || 0) + 1;
+  return n => { const [nr, inna] = M[z.tp?.[n]] || []; return nr && !inna && ile[nr] === 1 ? nr : ''; };
+}
 
 const era = z => /^(sv|me)\d/.test(z.id) || z.id === '30th' ? 'ex' : /^swsh\d/.test(z.id) ? 'v' : '';
 const EX = { 'Double rare': 'DR', 'Ultra Rare': 'UR', 'Illustration rare': 'IR', 'Special illustration rare': 'SIR', 'Hyper rare': 'HR', 'Mega Hyper Rare': 'HR' };

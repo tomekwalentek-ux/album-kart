@@ -38,9 +38,10 @@ jobs:
         if: steps.wiek.outputs.licz == 'tak'
         run: |
           git clone -q --depth 1 --filter=blob:none --sparse https://github.com/novaoc/rarebox-price-history.git /tmp/historia
-          git -C /tmp/historia sparse-checkout set data/pokemon
+          git -C /tmp/historia sparse-checkout set data/pokemon maps/products/pokemon
           # ceny z Europy: własny zapis cennika Cardmarket, od 31 grudnia 2026
           if git fetch -q --depth 1 origin dane-cardmarket && git cat-file -e FETCH_HEAD:historia.json 2> /dev/null; then git show FETCH_HEAD:historia.json > /tmp/europa.json; fi
+          if git cat-file -e FETCH_HEAD:radar-ceny.json 2> /dev/null; then git show FETCH_HEAD:radar-ceny.json > /tmp/ceny.json; fi
           # wcześniejsze dni, od 9 września 2026; od kwietnia 2027 własny zapis sięga kwartał wstecz i nie są już potrzebne
           if [[ "$(date +%F)" < 2027-04-10 ]]; then
             git clone -q --depth 1 --filter=blob:none --sparse https://github.com/pamatechapps-png/pokepoke-prices.git /tmp/europa && git -C /tmp/europa sparse-checkout set cardmarket || echo 'Bez cen z Europy sprzed 31 grudnia 2026'
@@ -52,7 +53,7 @@ jobs:
           node narzedzia/rzadkosci/policz.mjs --zrodlo /tmp/historia/data/pokemon --wynik /tmp/wynik/rzadkosci.json
           node narzedzia/rzadkosci/ruch.mjs --zrodlo /tmp/historia/data/pokemon --historia /tmp/europa.json --europa /tmp/europa --wynik /tmp/wynik/ruch.json
           node narzedzia/rzadkosci/trendy.mjs --zrodlo /tmp/historia/data/pokemon --zapis /tmp/trendy-zapis.json --wynik /tmp/wynik
-          node narzedzia/rzadkosci/radar.mjs --zrodlo /tmp/historia/data/pokemon --historia /tmp/europa.json --europa /tmp/europa --wynik /tmp/wynik/radar.json
+          node narzedzia/rzadkosci/radar.mjs --zrodlo /tmp/historia/data/pokemon --historia /tmp/europa.json --europa /tmp/europa --ceny /tmp/ceny.json --wynik /tmp/wynik/radar.json
       - name: Zapis w gałęzi dane-rzadkosci
         if: steps.wiek.outputs.licz == 'tak'
         env:

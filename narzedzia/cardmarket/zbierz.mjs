@@ -43,12 +43,14 @@ const S = arg('historia') && existsSync(arg('historia')) ? JSON.parse(await read
 if (S.v !== 1 || !Array.isArray(S.d) || !Object.values(S.c).every(w => w.length === S.d.length)) throw new Error('Dotychczasowa historia ma inną budowę, więc jej nie ruszam');
 /* ---------- Radar ---------- */
 // gdy lista kart akurat się nie pobrała, biorę wszystkie karty z historii, żeby strona nie została bez cen
-const RA = arg('radar') && existsSync(arg('radar')) ? JSON.parse(await readFile(arg('radar'), 'utf8')) : null, zRadaru = new Set(RA?.z ? Object.values(RA.z).flat().map(w => w[3]).filter(Boolean) : Object.keys(S.c).map(Number)), rc = {};
+const RA = arg('radar') && existsSync(arg('radar')) ? JSON.parse(await readFile(arg('radar'), 'utf8')) : null, zRadaru = new Set(RA?.z ? [...Object.values(RA.z).flat().map(w => w[3]), ...RA.x || []].filter(Boolean) : Object.keys(S.c).map(Number)), rc = {};
 for (const p of L) if (zRadaru.has(p.idProduct)) { const s = srodek(POLA.map(k => kwota(p[k]))) || srodek(POLA.map(k => kwota(p[k + '-holo']))); if (s) rc[p.idProduct] = Math.round(100 * s.eur); }
 console.log(`Radar: kart ${zRadaru.size}, z ceną ${Object.keys(rc).length}.`);
 
 /* ---------- zapis dnia ---------- */
-const dz = dzien(t), trend = new Map(L.map(p => [p.idProduct, Math.round(100 * (kwota(p.trend) || kwota(p['trend-holo']) || 0))]));
+// Trend karty bez świeżych sprzedaży bywa pusty: Cardmarket wpisuje wtedy 0,02 €, choć karta kosztuje setki. Zastępuje go cena liczona tak jak na stronie karty.
+const dnia = p => { for (const h of ['', '-holo']) { const s = srodek(POLA.map(k => kwota(p[k + h]))), x = kwota(p['trend' + h]); if (s) return Math.round(100 * (x > s.eur / 3 && x < s.eur * 3 ? x : s.eur)); } return 0; };
+const dz = dzien(t), trend = new Map(L.map(p => [p.idProduct, dnia(p)]));
 const wyscig = [...new Set(wczytaj().K.map(k => k.cm).filter(Boolean))], zCena = wyscig.filter(i => trend.get(i)).length, ids = new Set([...wyscig, ...zRadaru]);
 if (zCena < wyscig.length * .8) throw new Error(`Tylko ${zCena} z ${wyscig.length} kart z wyścigu ma cenę, zostawiam poprzednie dane`);
 // karta, która wypadła z Radaru, dalej ma swój zapis

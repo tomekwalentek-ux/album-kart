@@ -68,6 +68,10 @@ Zakładka „Radar” to filtry i wykresy dla kart, które w USA kosztują co na
 - **Tekst w wyszukiwarce**: „charizard do 200 zł, rosnące”, „stabilne z lat 2003–2007”. Słowa, które strona rozumie, są na liście `SLOWA` w `radar-filtry.js`, resztę dostaje zwykła wyszukiwarka.
 - **Link** `#radar?sila=80&cena=100..` otwiera Radar z tymi samymi filtrami.
 - W archiwum cen z USA nie ma kilku zestawów, między innymi HeartGold SoulSilver, Expedition i pierwszego Sun & Moon, więc nie ma ich też w Radarze.
+- **Przedruki** (30th Classic Collection, Celebrations Classic Collection) mają w archiwum numery z pierwszych wydań, więc szukam ich po numerze produktu TCGplayer z pola `tp` w `slowniki.json`. Dopasowanie pozostałych kart sprawdziłem tak samo 1 stycznia 2027: 18 519 zgodnych, żadnej błędnej, 397 bez numeru produktu w TCGdex.
+- **Ceny, które do siebie nie pasują:** gdy stosunek ceny w Europie do ceny w USA jest ponad osiem razy większy albo mniejszy niż zwykle, karta wypada z Radaru, bo jedna z cen może dotyczyć innej wersji. Numery tych produktów są w polu `x` pliku `radar.json`, żeby ich cena dalej się zapisywała i za tydzień dało się je sprawdzić znowu.
+- **Zmiana ceny w Europie** to porównanie dwóch tygodni z tego samego źródła. Pomijam ją, gdy cena z archiwum nie zgadza się z ceną na stronie albo wychodzi ponad dwukrotna w miesiąc lub trzykrotna w kwartał.
+- **Nowe zestawy** miały w archiwum przerwę od końca października do połowy grudnia 2026. Ich karty są na liście ze zmianą z kwartału, ale bez siły trendu, dopóki nie zbierze się dość cen.
 
 ## Czy warto gradować
 
