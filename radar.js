@@ -33,7 +33,7 @@ export function utworz(A) {
   const zap = ls.get('radar') || {}, S = { f: F.zloz(zap.f || F.WIDOKI[0].f), sort: zap.sort in SORT ? zap.sort : 'sila', wid: zap.wid in WYGLAD ? zap.wid : 'lista', ok: zap.ok in F.OKRES ? zap.ok : 'k', duzy: false, ileN: 30, wiek: '', pkt: null };
   let D = null, karty = [], DZ = [], poId = new Map(), wR = new Set(), dane = null, ceny = null, blad = false, praca = null, kursX = null, policzone = null;
   // f: filtry razem z tym, co wpisano słowami; okr: okres, który widać na liście, mapie i w zestawach (filtr zmiany może mieć inny)
-  let f = S.f, okr = S.ok, tq = null, tx = { f: {}, cz: [], reszta: '' }, szuk = null, wynik = [], O = null, Okl = '', Onr = 0, zegar = 0, panF = null, arkusz = null, okno = null, lataS = [], skala = null, obs = null, plan = 0, reszta = 0;
+  let f = S.f, okr = S.ok, tq = null, tx = { f: {}, cz: [], reszta: '' }, szuk = null, wynik = [], O = null, Okl = '', Onr = 0, zegar = 0, panF = null, arkusz = null, okno = null, lataS = [], skala = null, obs = null, plan = 0, reszta = 0, dom = null, zLink = false;
   const koszty = () => { const k = ls.get('radarK') || {}; return { p: (k.p ?? 5) / 100, w: k.w ?? 10 }; }, mojeW = () => ls.get('radarW') || [], rokT = () => new Date().getFullYear(), zloty = n => n >= 100 ? Math.round(n).toLocaleString('pl-PL') + ' zł' : A.zl(n);
 
   /* ---------- dane ---------- */
@@ -82,6 +82,8 @@ export function utworz(A) {
     ustawCeny();
     const q = $('q').value.trim();
     if (q !== tq) {
+      // pierwszy widok to tylko punkt wyjścia: po wpisaniu „charizard” szukam wśród wszystkich kart Radaru, a po wyczyszczeniu pola widok wraca
+      if (q && !tq && !zLink && F.klucz(S.f) === F.klucz(F.WIDOKI[0].f)) { dom = S.f; S.f = F.pusty(); } else if (!q) { if (dom && F.klucz(S.f) === '{}') S.f = dom; dom = null; zLink = false; }
       tq = q; tx = F.zTekstu(q, rokT()); szuk = tx.reszta ? Szukaj.szukaj(tx.reszta, { filtr: i => wR.has(i) }) : null;
       // po „pikachu” chcę karty z Pikachu, a nie wszystkie z zestawu Detective Pikachu, więc zostają tylko najtrafniejsze
       const W = szuk && new Set(szuk.wyn.filter((_, n) => szuk.pkt[n] >= szuk.pkt[0] * .6)); for (const k of karty) k.q = W ? W.has(k.i) : undefined;
@@ -91,7 +93,7 @@ export function utworz(A) {
     const p = POLE[S.sort] || (S.sort === 'zmiana' || S.sort === 'spadek' ? okr : ''), brak = k => p && !(k[p] === k[p] && (p !== 'cena' || k.cena > 0));
     wynik = DZ.filter(k => !k.mk).sort((a, b) => brak(a) - brak(b) || (brak(a) ? 0 : POR[S.sort](a, b)));
   }
-  const zapamietaj = () => ls.set('radar', { f: S.f, sort: S.sort, wid: S.wid, ok: S.ok });
+  const zapamietaj = () => ls.set('radar', { f: dom && F.klucz(S.f) === '{}' ? dom : S.f, sort: S.sort, wid: S.wid, ok: S.ok });
   // zmiana filtra: od razu lista i liczby, a sprawdzian po chwili, gdy palec się zatrzyma
   function zmien(nowe, { sort } = {}) { S.f = F.zloz(nowe); if (sort) S.sort = sort; S.ileN = 30; S.pkt = null; zapamietaj(); odswiez(); }
   function odswiez() { if (!D || !$('radar').querySelector('.rd')) return; przelicz(); rysujGore(); rysujFiltry(); rysujWynik(); zaplanuj(); }
@@ -269,7 +271,7 @@ export function utworz(A) {
   function zestawy() {
     const Z = new Map(), z = A.slo().zestawy; for (const k of wynik) if (k[okr] === k[okr]) (Z.get(k.zi) || Z.set(k.zi, []).get(k.zi)).push(k[okr]);
     const W = [...Z].filter(([, a]) => a.length > 2).map(([i, a]) => ({ i, n: a.length, v: med(a) })).sort((a, b) => z[b.i].d.localeCompare(z[a.i].d)), G = new Map(); for (const w of W) (G.get(z[w.i].serie) || G.set(z[w.i].serie, []).get(z[w.i].serie)).push(w);
-    if (!W.length) return wynik.length ? '<div class="note"><p>Żaden zestaw nie ma trzech pasujących kart. Poluzuj filtry.</p></div>' : pusto();
+    if (!W.length) return wynik.length ? `<div class="note"><p>Żaden zestaw nie ma trzech pasujących kart.</p><button type="button" class="main" data-rd="wid" data-v="lista">Pokaż ${ile(wynik.length, 'kartę', 'karty', 'kart')} na liście</button></div>` : pusto();
     return `<p class="mut mal rdh-o">Typowa zmiana ceny ${OPCR[okr]}, od najnowszych zestawów. Im mocniejszy kolor, tym większa zmiana.</p>${[...G].map(([s, L_]) => `<h3 class="rdh-t">${esc(s)}</h3><div class="rdh">${L_.map(w => `<button type="button" data-rd="zest" data-v="${esc(z[w.i].id)}" ${R.cieplo(w.v, okr)} aria-label="${esc(`${z[w.i].n}: ${zn(w.v)}, ${kart(w.n)}`)}"><span>${esc(z[w.i].n)}</span><b class="num">${zn(w.v)}</b><small class="num">${kart(w.n)}</small></button>`).join('')}</div>`).join('')}`;
   }
   function rysujWynik() {
@@ -339,15 +341,15 @@ export function utworz(A) {
   function klik(d, b) {
     const a = d.rd, v = d.v;
     if (a === 'znowu') { blad = false; $('radar').innerHTML = ''; return rysuj(); }
-    if (a === 'widok') { const w = v[0] === 'm' && /^m\d+$/.test(v) ? mojeW()[+v.slice(1)] : F.WIDOKI.find(x => x.id === v); if (!w) return; $('q').value = ''; if (w.f.zm?.some(x => x !== null)) S.ok = w.f.okres; zmien(v[0] === 'm' && /^m\d+$/.test(v) ? w.f : F.widokF(w, rokT()), { sort: w.sort }); return b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+    if (a === 'widok') { const w = v[0] === 'm' && /^m\d+$/.test(v) ? mojeW()[+v.slice(1)] : F.WIDOKI.find(x => x.id === v); if (!w) return; $('q').value = ''; dom = null; if (w.f.zm?.some(x => x !== null)) S.ok = w.f.okres; zmien(v[0] === 'm' && /^m\d+$/.test(v) ? w.f : F.widokF(w, rokT()), { sort: w.sort }); return b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
     // wejścia z innych ekranów: moje karty ze statystyk, lata z trendów
-    if (a === 'wejdz') { const l = /^(\d{4})-(\d{4})$/.exec(v), w = F.WIDOKI.find(x => x.id === v); S.f = l ? F.zloz(F.WIDOKI[0].f, { rok: [+l[1], +l[2]] }) : F.widokF(w || F.WIDOKI[0], rokT()); S.sort = 'sila'; S.wid = 'lista'; S.ileN = 30; $('q').value = ''; zapamietaj(); A.idz('radar'); return scrollTo(0, 0); }
+    if (a === 'wejdz') { const l = /^(\d{4})-(\d{4})$/.exec(v), w = F.WIDOKI.find(x => x.id === v); S.f = l ? F.zloz(F.WIDOKI[0].f, { rok: [+l[1], +l[2]] }) : F.widokF(w || F.WIDOKI[0], rokT()); S.sort = 'sila'; S.wid = 'lista'; S.ileN = 30; $('q').value = ''; dom = null; zapamietaj(); A.idz('radar'); return scrollTo(0, 0); }
     if (a === 'filtry') return otworzFiltry();
     if (a === 'zamknij') return b.closest('dialog').close();
     if (a === 'usun') return zmien(F.usun(S.f, d.k, v));
-    if (a === 'bez') { wytnij(v); return zmien(F.usun(v === 'pok' ? { ...S.f, pop: 0 } : S.f, v)); }
+    if (a === 'bez') { dom = null; wytnij(v); return zmien(F.usun(v === 'pok' ? { ...S.f, pop: 0 } : S.f, v)); }
     if (a === 'tekst') { wytnij(v); return odswiez(); }
-    if (a === 'czysc') { $('q').value = ''; return zmien(F.pusty()); }
+    if (a === 'czysc') { $('q').value = ''; dom = null; return zmien(F.pusty()); }
     if (a === 'opc') return opcja(d.g, v);
     if (a === 'okres') return okres(v);
     if (a === 'duzy') { S.duzy = !S.duzy; return rysujPanel(); }
@@ -361,14 +363,14 @@ export function utworz(A) {
     if (a === 'wyslij') return wyslij();
     if (a === 'zapisz') { const n = [tx.reszta && `„${tx.reszta}”`, ...F.opisy(f, nazwy).map(c => c.t)].filter(Boolean).slice(0, 3).join(', '); if (tx.reszta) return A.toast('Widok z wpisaną nazwą wyślij jako link. Zapisać mogę same filtry.'); ls.set('radarW', [{ n: n[0].toUpperCase() + n.slice(1), f, sort: S.sort }, ...mojeW()].slice(0, 12)); $('q').value = ''; S.f = F.zloz(f); zapamietaj(); A.toast('Widok zapisany, jest na początku listy'); odswiez(); $('radar').querySelector('.rd-w').scrollLeft = 0; return; }
     if (a === 'usunw') { ls.set('radarW', mojeW().filter((_, i) => i !== +v)); return odswiez(); }
-    if (a === 'podobne') { const k = poId.get(v); if (!k) return; $('kd').close(); $('q').value = ''; S.f = F.zloz(k.dex.length ? { pok: [k.dex[0]] } : { zest: [k.z] }); S.sort = 'sila'; S.wid = 'lista'; S.ileN = 30; zapamietaj(); return A.idz('radar'); }
+    if (a === 'podobne') { const k = poId.get(v); if (!k) return; $('kd').close(); $('q').value = ''; dom = null; S.f = F.zloz(k.dex.length ? { pok: [k.dex[0]] } : { zest: [k.z] }); S.sort = 'sila'; S.wid = 'lista'; S.ileN = 30; zapamietaj(); return A.idz('radar'); }
     if (a === 'tc') { okT = v; return A.rysujKarte(); }
     if (a === 'wczytajT') { b.textContent = 'Wczytuję…'; return wczytaj(); }
   }
   // link z filtrami od znajomego: #radar?sila=80&cena=..200
   function zHash() {
     const m = /^#radar\?(.*)$/.exec(location.hash); if (!m) return; history.replaceState(null, '', '#radar'); const x = F.zLinku(m[1]);
-    S.f = x.f; if (x.f.zm.some(y => y !== null)) S.ok = x.f.okres; S.sort = x.sort in SORT ? x.sort : 'sila'; S.ileN = 30; $('q').value = x.q; zapamietaj(); A.idz('radar');
+    S.f = x.f; if (x.f.zm.some(y => y !== null)) S.ok = x.f.okres; S.sort = x.sort in SORT ? x.sort : 'sila'; S.ileN = 30; $('q').value = x.q; dom = null; zLink = !!x.q; zapamietaj(); A.idz('radar');
   }
 
   /* ---------- strona karty ---------- */
