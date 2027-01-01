@@ -1,4 +1,5 @@
-# Raz w tygodniu liczy od nowa, które rzadkości i które zestawy drożeją, i zapisuje wynik w gałęzi "dane-rzadkosci".
+# Raz w tygodniu liczy od nowa, które rzadkości i które zestawy drożeją, oraz trzy trendy na miesiąc, kwartał i rok. Wynik zapisuje
+# w gałęzi "dane-rzadkosci". Jest tam też trendy-zapis.json, czyli wszystkie pokazane prognozy z wynikami: tego pliku nie da się odtworzyć.
 # Nie potrzebuje żadnych kluczy. Wyłączenie: zakładka Actions, "Rzadkości", trzy kropki, Disable workflow.
 name: Rzadkości
 on:
@@ -19,11 +20,17 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: Wiek danych
+      - name: Dotychczasowe dane
         id: wiek
         run: |
-          T=0
-          if git fetch -q --depth 1 origin dane-rzadkosci; then T=$(git log -1 --format=%ct FETCH_HEAD); fi
+          T=0; KOD=0
+          git ls-remote --exit-code --heads origin dane-rzadkosci > /dev/null || KOD=$?
+          # kod 2 znaczy, że gałęzi jeszcze nie ma; przy każdym innym kończę, żeby nie zgubić zapisu prognoz
+          if [ "$KOD" = 0 ]; then
+            git fetch -q --depth 1 origin dane-rzadkosci
+            T=$(git log -1 --format=%ct FETCH_HEAD)
+            if git cat-file -e FETCH_HEAD:trendy-zapis.json 2> /dev/null; then git show FETCH_HEAD:trendy-zapis.json > /tmp/trendy-zapis.json; fi
+          elif [ "$KOD" != 2 ]; then echo "GitHub nie oddał gałęzi z danymi, kod $KOD"; exit 1; fi
           DNI=$(( ($(date +%s) - T) / 86400 ))
           if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$DNI" -lt 3 ]; then echo "Dane mają $DNI dni"; echo 'licz=nie' >> "$GITHUB_OUTPUT"
           else echo 'licz=tak' >> "$GITHUB_OUTPUT"; fi
@@ -44,6 +51,7 @@ jobs:
           mkdir -p /tmp/wynik
           node narzedzia/rzadkosci/policz.mjs --zrodlo /tmp/historia/data/pokemon --wynik /tmp/wynik/rzadkosci.json
           node narzedzia/rzadkosci/ruch.mjs --zrodlo /tmp/historia/data/pokemon --historia /tmp/europa.json --europa /tmp/europa --wynik /tmp/wynik/ruch.json
+          node narzedzia/rzadkosci/trendy.mjs --zrodlo /tmp/historia/data/pokemon --zapis /tmp/trendy-zapis.json --wynik /tmp/wynik
       - name: Zapis w gałęzi dane-rzadkosci
         if: steps.wiek.outputs.licz == 'tak'
         env:
