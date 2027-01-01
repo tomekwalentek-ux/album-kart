@@ -1,5 +1,5 @@
-# Raz w tygodniu liczy od nowa, które rzadkości i które zestawy drożeją, oraz trzy trendy na miesiąc, kwartał i rok. Wynik zapisuje
-# w gałęzi "dane-rzadkosci". Jest tam też trendy-zapis.json, czyli wszystkie pokazane prognozy z wynikami: tego pliku nie da się odtworzyć.
+# Raz w tygodniu liczy od nowa, które rzadkości i które zestawy drożeją, trzy trendy na miesiąc, kwartał i rok oraz linie cen kart do „Radaru”.
+# Wynik zapisuje w gałęzi "dane-rzadkosci". Jest tam też trendy-zapis.json, czyli wszystkie pokazane prognozy z wynikami: tego pliku nie da się odtworzyć.
 # Nie potrzebuje żadnych kluczy. Wyłączenie: zakładka Actions, "Rzadkości", trzy kropki, Disable workflow.
 name: Rzadkości
 on:
@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['narzedzia/rzadkosci/**', '.github/workflows/rzadkosci.yml']
+    paths: ['narzedzia/rzadkosci/**', 'radar-licz.js', '.github/workflows/rzadkosci.yml']
 permissions:
   contents: write
 concurrency:
@@ -52,6 +52,7 @@ jobs:
           node narzedzia/rzadkosci/policz.mjs --zrodlo /tmp/historia/data/pokemon --wynik /tmp/wynik/rzadkosci.json
           node narzedzia/rzadkosci/ruch.mjs --zrodlo /tmp/historia/data/pokemon --historia /tmp/europa.json --europa /tmp/europa --wynik /tmp/wynik/ruch.json
           node narzedzia/rzadkosci/trendy.mjs --zrodlo /tmp/historia/data/pokemon --zapis /tmp/trendy-zapis.json --wynik /tmp/wynik
+          node narzedzia/rzadkosci/radar.mjs --zrodlo /tmp/historia/data/pokemon --historia /tmp/europa.json --europa /tmp/europa --wynik /tmp/wynik/radar.json
       - name: Zapis w gałęzi dane-rzadkosci
         if: steps.wiek.outputs.licz == 'tak'
         env:

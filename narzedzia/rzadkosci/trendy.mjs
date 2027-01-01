@@ -75,9 +75,9 @@ export function ceny(zrodlo) {
   return { Z: Z.sort((a, b) => a.d - b.d), kon };
 }
 // ostatnia znana cena z dnia d, nie starsza niż 60 dni
-function cena(s, d) { let a = 0, b = s.length; while (a < b) { const m = (a + b) >> 1; if (s[m][0] <= d) a = m + 1; else b = m; } return a && d - s[a - 1][0] <= 60 ? s[a - 1][1] : 0; }
+export function cena(s, d) { let a = 0, b = s.length; while (a < b) { const m = (a + b) >> 1; if (s[m][0] <= d) a = m + 1; else b = m; } return a && d - s[a - 1][0] <= 60 ? s[a - 1][1] : 0; }
 // W archiwum bywają przerwy. Gdy przez dwa tygodnie nie ma nowych cen prawie całego zestawu, tego dnia go nie znam.
-function swiezy(z, d) { let n = 0, k = 0; for (const s of z.S) { if (s[0][0] > d) continue; n++; let a = 0, b = s.length; while (a < b) { const m = (a + b) >> 1; if (s[m][0] <= d) a = m + 1; else b = m; } if (d - s[a - 1][0] < 14) k++; } return n > 0 && k >= n * .1; }
+export function swiezy(z, d) { let n = 0, k = 0; for (const s of z.S) { if (s[0][0] > d) continue; n++; let a = 0, b = s.length; while (a < b) { const m = (a + b) >> 1; if (s[m][0] <= d) a = m + 1; else b = m; } if (d - s[a - 1][0] < 14) k++; } return n > 0 && k >= n * .1; }
 
 /* ---------- panel: co tydzień od lutego 2024 ---------- */
 export function panel({ Z, kon }) {

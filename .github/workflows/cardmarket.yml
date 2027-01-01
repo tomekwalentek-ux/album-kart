@@ -1,6 +1,6 @@
-# Raz dziennie bierze publiczny cennik Cardmarket i zapisuje z niego dwie rzeczy w gałęzi "dane-cardmarket":
+# Raz dziennie bierze publiczny cennik Cardmarket i zapisuje z niego trzy rzeczy w gałęzi "dane-cardmarket":
 # ceny kart z poprawki.json, czyli tych, którym baza TCGdex przypisała cenę innej karty albo nie podaje żadnej europejskiej ceny,
-# oraz dzienny zapis cen kart z działu „Rzadkości”, z którego zadanie „Rzadkości” liczy zmiany w Europie.
+# dzisiejsze ceny kart z „Radaru” oraz dzienny zapis cen kart z „Rzadkości” i „Radaru”, z którego zadanie „Rzadkości” liczy zmiany w Europie.
 # Nie potrzebuje kluczy. Wyłączenie: zakładka Actions, "Cennik Cardmarket", trzy kropki, Disable workflow.
 name: Cennik Cardmarket
 on:
@@ -40,7 +40,9 @@ jobs:
         if: steps.wiek.outputs.zbieraj == 'tak'
         run: |
           mkdir -p /tmp/wynik
-          node narzedzia/cardmarket/zbierz.mjs --wynik /tmp/wynik --historia /tmp/historia.json
+          # które karty są w Radarze, mówi cotygodniowe zadanie „Rzadkości”
+          if git fetch -q --depth 1 origin dane-rzadkosci && git cat-file -e FETCH_HEAD:radar.json 2> /dev/null; then git show FETCH_HEAD:radar.json > /tmp/radar.json; fi
+          node narzedzia/cardmarket/zbierz.mjs --wynik /tmp/wynik --historia /tmp/historia.json --radar /tmp/radar.json
       - name: Zapis w gałęzi dane-cardmarket
         if: steps.wiek.outputs.zbieraj == 'tak'
         env:
