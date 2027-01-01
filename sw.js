@@ -1,6 +1,6 @@
 // Praca bez internetu: powłoka aplikacji i katalog w pamięci telefonu, obrazy kart w miarę oglądania.
 importScripts('tlo.js');
-const WERSJA = '59767a1290';
+const WERSJA = '455e38463e';
 // Duże pliki skanera (ok. 9,5 MB) mają osobną pamięć i osobny numer, żeby nowa wersja strony nie pobierała ich od nowa.
 const CZYTNIK = 'czytnik-d0b1248d57';
 const POWLOKA = 'powloka-' + WERSJA, OBRAZY = 'obrazy-1', LIMIT = 4000;

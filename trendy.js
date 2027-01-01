@@ -110,7 +110,7 @@ export function utworz(A, gdzie, gotowe) {
         <p class="mut mal">Między trendem minimalnym a maksymalnym ma się kończyć 8 na 10 prognoz. Liczę karty, które w USA kosztują co najmniej 10 dolarów. Cena pojedynczej karty waha się dużo mocniej.</p></div>
       <div class="tr-b"><h4>Czy to się sprawdza?</h4><p>Ta sama metoda na cenach z przeszłości, tydzień po tygodniu. Każda kreska to jedna prognoza.</p><div class="tr-x"></div>
         
-        <h4>Prognozy z tej strony</h4><p>Od ${dataZ(D.l.od || D.t, { day: 'numeric', month: 'long', year: 'numeric' })} zapisuję każdą i po terminie sprawdzam, czy cena zmieściła się w widełkach. Licznik obejmuje karty ze wszystkich lat.</p>${tablica()}</div></div>`;
+        <h4>Prognozy z tej strony</h4><p>Od ${dataZ(D.l.od || D.t, { day: 'numeric', month: 'long', year: 'numeric' })} co tydzień zapisuję prognozy i po terminie sprawdzam, czy cena zmieściła się w widełkach. Licznik obejmuje karty ze wszystkich lat.</p>${tablica()}</div></div>`;
   }
   function ustaw(odRazu) {
     const g = grupy()[nr()], s = pole.querySelector('[data-tr]'), r = g.r; s.value = nr();

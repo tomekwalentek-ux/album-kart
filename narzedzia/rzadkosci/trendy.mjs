@@ -152,8 +152,8 @@ export function dopisz(C, zapis, nowe) {
   const p = zapis.p.map(x => { if (x[6] !== null) return x; const h = H[x[2]], g = GRUPY.find(g => g[0] === x[1]); return C.kon >= x[0] + 7 * h ? [...x.slice(0, 6), wynik(C, g, x[0], h)] : x; })
     // pięć tygodni po terminie nadal bez cen: tej prognozy nie da się sprawdzić
     .filter(x => x[6] !== null || C.kon <= x[0] + 7 * H[x[2]] + 35);
-  // jedna prognoza na tydzień, nawet gdy liczenie ruszyło dwa razy
-  const ostatni = p.reduce((m, x) => Math.max(m, x[0]), 0); if (C.kon >= ostatni + 6) p.push(...nowe.map(([id, o, q]) => [C.kon, id, o, ...q, null]));
+  // gdy liczenie ruszyło drugi raz w ciągu trzech dni, zostaje wcześniejsza prognoza
+  const ostatni = p.reduce((m, x) => Math.max(m, x[0]), 0); if (C.kon >= ostatni + 3) p.push(...nowe.map(([id, o, q]) => [C.kon, id, o, ...q, null]));
   return { v: 1, p };
 }
 // dla każdego okresu: [trafione, sprawdzone, czekające, kiedy minie najbliższy termin]
