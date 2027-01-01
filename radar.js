@@ -127,9 +127,10 @@ export function utworz(A) {
   }
   // przy własnych kartach ciekawsze jest to, które z nich mają mocny trend
   function panelMoje() {
-    const n = A.mam().size, W = DZ.filter(k => k.mam && k.s === k.s), K = [['mocny', moc, 'g'], ['średni', k => k.s >= 40 && !moc(k), ''], ['słaby', k => k.s < 40, 'd']].map(([t, ok, k]) => [t, W.filter(ok).length, k]), w = W.reduce((s, x) => s + x.cena, 0);
+    const n = A.mam().size, M = DZ.filter(k => k.mam), W = M.filter(k => k.s === k.s), K = [['mocny', moc, 'g'], ['średni', k => k.s >= 40 && !moc(k), ''], ['słaby', k => k.s < 40, 'd']].map(([t, ok, k]) => [t, W.filter(ok).length, k]), w = W.reduce((s, x) => s + x.cena, 0);
     if (!n) return '<p><b>Nie masz jeszcze kart w albumie.</b> Gdy je dodasz, zobaczysz tu, które mają mocny trend, a które słabną.</p><div class="sk-acts"><button type="button" class="main" data-scan>Skanuj kartę</button><button type="button" data-tab="katalog">Otwórz katalog</button></div>';
-    if (!W.length) return `<p><b>Żadna z Twoich kart nie jest w Radarze.</b> Są tu karty, które w USA kosztują co najmniej 10 dolarów.</p>`;
+    if (!M.length) return '<p><b>Żadna z Twoich kart nie jest w Radarze.</b> Są tu karty, które w USA kosztują co najmniej 10 dolarów, bo przy tańszych prowizja i wysyłka zwykle zjadają zysk.</p><p>Trend kart z tych samych lat zobaczysz, gdy otworzysz swoją kartę w albumie.</p><div class="sk-acts"><button type="button" class="main" data-tab="album">Otwórz album</button></div>';
+    if (!W.length) return `<p><b>W Radarze masz ${kart(M.length)}.</b> Jest za mało cen z ostatniego kwartału, żeby ocenić ich trend.</p>`;
     return `<p>W Radarze ${W.length === 1 ? 'jest 1 z Twoich kart' : `masz ${kart(W.length)}`}${w ? `, razem ${zloty(w)}` : ''}. Ich trend:</p><div class="rdp-m" aria-hidden="true">${K.filter(k => k[1]).map(([, x, k]) => `<i class="${k}" style="flex:${x}"></i>`).join('')}</div><p class="rdp-e num">${K.map(([t, x, k]) => `<span><i class="kl ${k}"></i>${t} <b>${x}</b></span>`).join('')}</p>`;
   }
   function rysujPanel() { const e = $('radar').querySelector('.rd-p'); if (!e) return; e.classList.remove('liczy'); wpisz(e, panel()); }
@@ -251,7 +252,7 @@ export function utworz(A) {
   }
   // podpowiadam, który filtr najbardziej zawęża
   function pusto() {
-    if (f.mam === 'tak' && !A.mam().size) return '<p class="center"><button type="button" data-rd="bez" data-v="mam">Pokaż także karty, których nie mam</button></p>';
+    if (f.mam === 'tak' && !DZ.some(k => k.mam)) return '<p class="center"><button type="button" data-rd="bez" data-v="mam">Pokaż także karty, których nie mam</button></p>';
     const C = F.GRUPY.filter(g => DZ.some(k => k.mk === F.BIT[g])).map(g => [g, DZ.filter(k => !(k.mk & ~F.BIT[g])).length]).sort((a, b) => b[1] - a[1]).slice(0, 2), N = { cena: 'ceny', zm: 'zmiany ceny', sila: 'siły trendu', wah: 'wahań', szcz: 'szczytu', rok: 'lat', rz: 'rzadkości', zest: 'zestawu', pok: 'Pokémona', rodz: 'rodzaju karty', mam: '„Twoje karty”', eu: '„Europa”' };
     return `<div class="note"><h2>${DZ.some(k => k.q !== false) ? 'Żadna karta nie spełnia wszystkich warunków' : `Nie ma tu karty „${esc(tx.reszta)}”`}</h2><p>${DZ.some(k => k.q !== false) ? 'Zrezygnuj z jednego filtra albo zacznij od nowa.' : 'W Radarze są karty, które w USA kosztują co najmniej 10 dolarów. Pozostałe znajdziesz w katalogu.'}</p><div class="sk-acts">${C.filter(([g]) => g !== 'q' && N[g]).map(([g, n]) => `<button type="button" data-rd="bez" data-v="${g}">Bez ${N[g]}: ${kart(n)}</button>`).join('')}<button type="button" class="main" data-rd="czysc">Wyczyść filtry</button></div></div>`;
   }
