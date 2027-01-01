@@ -134,7 +134,7 @@ export function utworz(A) {
   const zestaw = id => { const Z = A.slo().zestawy, i = Z.findIndex(z => z.id === id); return i < 0 ? null : { i, z: Z[i] }; };
   // zestawy, z których są karty w albumie; galeria (tg, gg) liczy się razem ze swoim zestawem
   const maZestawy = () => { const Z = A.slo().zestawy, S = new Set([...A.moje().z.keys()].map(i => Z[i].id)); return { has: id => S.has(id) || /(tg|gg)$/.test(id) && S.has(id.replace(/(tg|gg)$/, '')) }; };
-  const odswiez = () => { if (A.tab() === 'rzadkosci') rysuj(); }, Ru = utworzRuch({ ls: A.ls, esc, zestaw, maZestawy }, $('rzadkosci'), odswiez);
+  const odswiez = () => { if (A.tab() === 'rzadkosci') rysuj(); A.poTrendach(); }, Ru = utworzRuch({ ls: A.ls, esc, zestaw, maZestawy }, $('rzadkosci'), odswiez);
   const Tr = utworzTrendy({ ls: A.ls, esc, ile, zestaw, zKat, pic, album: A.album, wartosc: A.wartosc, zAlbumu: A.zAlbumu, maObraz: A.maObraz }, $('rzadkosci'), odswiez);
 
   /* ---------- cały album według rzadkości ---------- */
@@ -197,5 +197,5 @@ export function utworz(A) {
     return `<li><button type="button" data-rzg="${g.join('.')}"><small>Rzadkość</small><b>${R.ERY[g[0]].g[g[1]].n}</b><small>${p === null ? 'Zobacz, jak drożeje' : `Ta karta: ${proc(p)} ${od}. Porównaj z innymi`}</small></button></li>`;
   }
 
-  return { rysuj, klik, otworz, naKarcie, odejscie: zatrzymaj, przygotuj: () => R.lokalne(A.ls) };
+  return { rysuj, klik, otworz, naKarcie, trendy: Tr.dane, otworzTrend(id) { pokazane = true; Tr.wybierz(id); }, odejscie: zatrzymaj, przygotuj: () => R.lokalne(A.ls) };
 }

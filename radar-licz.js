@@ -93,19 +93,28 @@ export function kwantyl(s, q) { const x = q * (s.length - 1), i = Math.floor(x);
 const srednia = a => a.reduce((s, x) => s + x, 0) / a.length;
 export const tygodnie = D => Array.from({ length: Math.max(0, D.T - 1 - MIES - ROK) + 1 }, (_, j) => ROK + j);
 // Co działo się później z kartami, które w danym tygodniu spełniały warunki. ok(i, t, P): czy karta i pasuje w tygodniu t, przy cechach P.
+// MIN: ile kart musi pasować, terminy: ile tygodni startu, od: najwcześniejszy dzień startu
+// koszty: { cena: [cena każdej karty dziś, w zł], p: prowizja od sprzedaży, w: wysyłka przy zakupie, w zł }, wtedy dochodzi czysty wynik:
+//   n_: typowy zysk z wydanych pieniędzy, plus: jaka część kart dała zysk
 // Dla każdego okresu: { n: ile terminów, kart: ile kart średnio, w: [1/4 kart niżej, typowa, 3/4 kart niżej], wsz: typowa ze wszystkich, lepiej: w ilu terminach lepiej niż wszystkie }
-export function sprawdz(D, ok, MIN = 10) {
+export function sprawdz(D, ok, { MIN = 10, terminy = 8, od = 0, koszty = null } = {}) {
   const O = OKRESY.map(() => []);
   for (const t of tygodnie(D)) {
+    if (D.kon - DNI * (D.T - 1 - t) < od) continue;
     const P = przekroj(D, t), W = P.W.filter(i => ok(i, t, P)); if (W.length < MIN) continue;
     OKRESY.forEach((o, j) => {
       if (t + Math.ceil(o) > D.T - 1) return;
       const y = Float32Array.from(W, i => potem(D, i, t, o)).filter(v => v === v).sort(); if (y.length < MIN) return;
       P.wsz ||= []; P.wsz[j] ??= kwantyl(Float32Array.from(P.W, i => potem(D, i, t, o)).filter(v => v === v).sort(), .5);
       let g = 0; for (const v of y) if (v > .02) g++;
-      O[j].push([kwantyl(y, .25), kwantyl(y, .5), kwantyl(y, .75), P.wsz[j], y.length, g / y.length]);
+      let cz = null; if (koszty) { const N = Float32Array.from(W, i => { const c = koszty.cena[i] * Math.exp(D.L[i * D.T + t]); return c > 0 ? czysto(c, potem(D, i, t, o), koszty) : NaN; }).filter(v => v === v).sort(); if (N.length >= MIN) cz = [kwantyl(N, .5), N.reduce((s, v) => s + (v > 0), 0) / N.length]; }
+      O[j].push([kwantyl(y, .25), kwantyl(y, .5), kwantyl(y, .75), P.wsz[j], y.length, g / y.length, cz]);
     });
   }
-  return O.map(R => R.length < 8 ? null : { n: R.length, kart: Math.round(srednia(R.map(r => r[4]))), w: [0, 1, 2].map(j => srednia(R.map(r => r[j]))), wsz: srednia(R.map(r => r[3])), lepiej: srednia(R.map(r => +(r[1] > r[3]))), gora: srednia(R.map(r => r[5])) });
+  return O.map(R => R.length < terminy ? null : { n: R.length, kart: Math.round(srednia(R.map(r => r[4]))), w: [0, 1, 2].map(j => srednia(R.map(r => r[j]))), wsz: srednia(R.map(r => r[3])), lepiej: srednia(R.map(r => +(r[1] > r[3]))), gora: srednia(R.map(r => r[5])), ...(R.every(r => r[6]) && { n_: srednia(R.map(r => r[6][0])), plus: srednia(R.map(r => r[6][1])) }) });
 }
 export const proc = x => 100 * (Math.exp(x) - 1);
+// ile zostaje z każdej wydanej złotówki: kupuję za cenę z wysyłką, sprzedaję po zmianie y i oddaję prowizję
+export const czysto = (cena, y, { p, w }) => cena * Math.exp(y) * (1 - p) / (cena + w) - 1;
+// o ile procent musi wzrosnąć cena, żeby wyjść na zero
+export const prog = (cena, { p, w }) => 100 * ((1 + w / cena) / (1 - p) - 1);

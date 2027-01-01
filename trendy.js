@@ -107,7 +107,7 @@ export function utworz(A, gdzie, gotowe) {
     return `${TYT}<p>Trzy trendy dla typowej karty. Przesuń suwak i wybierz, z których lat jest karta.</p>
       <div class="tr"><div class="tr-a"><div class="tr-s os"><input type="range" data-tr min="0" max="${n}" step="1" aria-label="Z których lat jest karta"><div class="lata num" aria-hidden="true">${G.map((g, i) => `<span style="--x:${(i / n).toFixed(4)}">${rok(daty(g)[0])}</span>`).join('')}</div></div>
         <div class="tr-g"><div class="tr-f"></div><div class="tr-n"></div></div>${wykres()}${tabela()}
-        <p class="mut mal">Między trendem minimalnym a maksymalnym ma się kończyć 8 na 10 prognoz. Liczę karty, które w USA kosztują co najmniej 10 dolarów. Cena pojedynczej karty waha się dużo mocniej.</p></div>
+        <p class="mut mal">Między trendem minimalnym a maksymalnym ma się kończyć 8 na 10 prognoz. Liczę karty, które w USA kosztują co najmniej 10 dolarów. Cena pojedynczej karty waha się dużo mocniej.</p><p class="tr-ra"></p></div>
       <div class="tr-b"><h4>Czy to się sprawdza?</h4><p>Ta sama metoda na cenach z przeszłości, tydzień po tygodniu. Każda kreska to jedna prognoza.</p><div class="tr-x"></div>
         
         <h4>Prognozy z tej strony</h4><p>Od ${dataZ(D.l.od || D.t, { day: 'numeric', month: 'long', year: 'numeric' })} co tydzień zapisuję prognozy i po terminie sprawdzam, czy cena zmieściła się w widełkach. Licznik obejmuje karty ze wszystkich lat.</p>${tablica()}</div></div>`;
@@ -115,6 +115,7 @@ export function utworz(A, gdzie, gotowe) {
   function ustaw(odRazu) {
     const g = grupy()[nr()], s = pole.querySelector('[data-tr]'), r = g.r; s.value = nr();
     s.setAttribute('aria-valuetext', `${nazwa(g)}. Za rok: trend optymalny ${slownie(r[1])}, minimalny ${slownie(r[0])}, maksymalny ${slownie(r[2])}`);
+    pole.querySelector('.tr-ra').innerHTML = `<button type="button" data-rd="wejdz" data-v="${daty(g).map(rok).join('-')}">Silne karty z tych lat w Radarze</button>`;
     pole.querySelector('.tr-n').innerHTML = opis(g); pole.querySelector('.tr-x').innerHTML = test(g); pole.querySelector('.zero').classList.toggle('dn', (g.h?.[0] ?? 0) > 0);
     // przy szybkim przesuwaniu obrazy wczytuję dopiero, gdy palec się zatrzyma
     clearTimeout(zegar); const obrazy = () => { const e = pole?.querySelector('.tr-f'); if (e) e.innerHTML = wachlarz(grupy()[nr()]); }; odRazu ? obrazy() : zegar = setTimeout(obrazy, 160);
@@ -130,5 +131,8 @@ export function utworz(A, gdzie, gotowe) {
     if (!sprawdzone) { sprawdzone = true; wczytaj(); }
   }
   function klik(v) { if (v === 'znowu') { blad = false; rysuj(pole); wczytaj(); } }
-  return { rysuj, klik, przygotuj: wczytaj };
+  // dla strony karty: dane, gdy już są, a pobieranie przy pierwszym pytaniu; i wybór lat, zanim ktoś tu wejdzie
+  const dane = () => { if (!D && !trwa && !blad) { sprawdzone = true; wczytaj(); } return D; };
+  function wybierz(id) { wyb = id; A.ls.set('lataT', id); if (D && pole?.querySelector('[data-tr]')) ustaw(true); }
+  return { rysuj, klik, dane, wybierz };
 }

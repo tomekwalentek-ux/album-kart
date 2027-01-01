@@ -3,7 +3,7 @@ import * as S from './szukaj.js';
 
 // zakładki, w których pole szuka w całym katalogu; w pozostałych filtruje to, co na ekranie
 const CALY = ['start', 'katalog', 'statystyki', 'rzadkosci', 'sklep', 'wymiana'];
-const OPIS = { album: 'Szukaj w albumie', zyczenia: 'Szukaj na liście życzeń', pokedex: 'Szukaj Pokémona', gosc: 'Szukaj w tym katalogu', oferta: 'Szukaj w tej ofercie' };
+const OPIS = { album: 'Szukaj w albumie', radar: 'Np. charizard do 200 zł, rosnące', zyczenia: 'Szukaj na liście życzeń', pokedex: 'Szukaj Pokémona', gosc: 'Szukaj w tym katalogu', oferta: 'Szukaj w tej ofercie' };
 const PRZYKLADY = ['pikachu 25', 'charizard ex 151', '4/102', 'tg11'];
 const LUPA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg>', ZEGAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg>';
 

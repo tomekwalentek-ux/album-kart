@@ -56,6 +56,19 @@ Zakładka „Rzadkości” pokazuje, które rzadkości drożeją i jak na ich tl
 - **Co dalej z cenami?** (`trendy.js`) pokazuje trend minimalny, optymalny i maksymalny typowej karty na miesiąc, kwartał i rok, osobno dla ośmiu grup wiekowych kart. Liczy je `narzedzia/rzadkosci/trendy.mjs` z cen w USA do pliku `trendy.json` w gałęzi `dane-rzadkosci`; opis metody jest na początku skryptu. Rok to scenariusz: własne dane obejmują tylko hossę od 2024 roku, więc dochodzi bessa z lat 2021–2023 z danych [CardTrack](https://cardtrack.com/data/seasonality) (CC BY 4.0).
 - **Zapis prognoz**: każda prognoza pokazana na stronie trafia do `trendy-zapis.json` w tej samej gałęzi, a po terminie skrypt dopisuje prawdziwy wynik. Z tego jest licznik „Prognozy z tej strony”. Tego pliku nie da się odtworzyć: nie usuwaj gałęzi `dane-rzadkosci`. Gdy GitHub jej nie odda, zadanie kończy się błędem i niczego nie nadpisuje.
 
+## Radar
+
+Zakładka „Radar” to filtry i wykresy dla kart, które w USA kosztują co najmniej 10 dolarów (około 3300 kart). Ten sam rachunek daje trend na stronie każdej z tych kart. Ekran jest w `radar.js`, obliczenia w `radar-licz.js`, filtry i rozumienie tekstu w `radar-filtry.js`, rysunki w `radar-wykresy.js`.
+
+- **Dane**: `narzedzia/rzadkosci/radar.mjs` raz w tygodniu zapisuje w gałęzi `dane-rzadkosci` plik `radar.json` z linią ceny każdej karty od lutego 2024. Linia to jeden znak na dwa tygodnie i zawiera tylko zmiany, bez cen z USA. Ceny w złotych pochodzą z `radar-ceny.json` w gałęzi `dane-cardmarket`, który codziennie zapisuje zadanie „Cennik Cardmarket”.
+- **Siła trendu** (0–100) to miejsce karty wśród kart w podobnym wieku (0–2, 2–7, 7–15 i ponad 15 lat). Liczą się po równo: zmiana z miesiąca, zmiana z kwartału, bliskość szczytu roku i małe wahania. Bez wahań na czoło trafiały karty po jednorazowych skokach, a te później często taniały.
+- **Sprawdzian**: dla wybranych filtrów strona sama liczy, co działo się później z kartami, które w przeszłości spełniały te same warunki: co dwa tygodnie od lutego 2025, po miesiącu, kwartale i pół roku. Do sprawdzianu wchodzą karty, które w pierwszych 12 tygodniach swoich danych kosztowały średnio co najmniej 10 dolarów, żeby nie wybierać tylko tych, które potem urosły. Ten okres to głównie wzrosty, więc wynik mówi o różnicy między kartami, a nie o tym, co zrobi cały rynek.
+- **Na czysto**: kupno za cenę z wysyłką (10 zł), sprzedaż z prowizją (5%, tyle bierze Cardmarket od osób prywatnych). Obie kwoty można zmienić na stronie. Z tego samego rachunku jest próg opłacalności na stronie karty.
+- **Wzór siły powstał na tych samych cenach, na których jest sprawdzany.** Dlatego w okienku „Co to jest?” osobno liczą się wyniki od 1 stycznia 2027. Zmiana wzoru oznacza, że trzeba tam wpisać nową datę startu (`START` w `radar.js`).
+- **Tekst w wyszukiwarce**: „charizard do 200 zł, rosnące”, „stabilne z lat 2003–2007”. Słowa, które strona rozumie, są na liście `SLOWA` w `radar-filtry.js`, resztę dostaje zwykła wyszukiwarka.
+- **Link** `#radar?sila=80&cena=100..` otwiera Radar z tymi samymi filtrami.
+- W archiwum cen z USA nie ma kilku zestawów, między innymi HeartGold SoulSilver, Expedition i pierwszego Sun & Moon, więc nie ma ich też w Radarze.
+
 ## Czy warto gradować
 
 Album i katalog mają filtr „Grading” i kolejność od najlepszych do najgorszych, a strona karty pokazuje rachunek. Reguły i założenia są w `grading.js`.
@@ -116,6 +129,7 @@ Czytnik tekstu ma około 9,5 MB i pobiera się przy pierwszym skanowaniu.
 | `rzadkosci.js`, `rzadkosci-widok.js`, `rzadkosci.json` | które rzadkości drożeją i jak wypada album |
 | `ruch.js` | które zestawy drożeją w miesiąc, kwartał, rok i od początku |
 | `trendy.js` | trzy trendy cen na miesiąc, kwartał i rok oraz sprawdzian prognoz |
+| `radar.js`, `radar-licz.js`, `radar-filtry.js`, `radar-wykresy.js` | filtry, sprawdzian, mapa i trend kart dla inwestujących |
 | `skaner.js`, `skaner/` | rozpoznawanie kart z aparatu i zdjęć |
 | `sklepy.js` | linki do boosterów, boxów i akcesoriów w Allegro, Ceneo i Amazon.pl |
 | `oferty.js` | ceny ze sklepów, okazje |
