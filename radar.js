@@ -372,7 +372,7 @@ export function utworz(A) {
   }
   // link z filtrami od znajomego: #radar?sila=80&cena=..200
   function zHash() {
-    const m = /^#radar\?(.*)$/.exec(location.hash); if (!m) return; history.replaceState(null, '', '#radar'); const x = F.zLinku(m[1]);
+    const m = /^#radar\?(.*)$/.exec(location.hash); if (!m) return; history.replaceState(history.state, '', '#radar'); const x = F.zLinku(m[1]);
     S.f = x.f; if (x.f.zm.some(y => y !== null)) S.ok = x.f.okres; S.sort = x.sort in SORT ? x.sort : 'sila'; S.ileN = 30; $('q').value = x.q; dom = null; zLink = !!x.q; zapamietaj(); A.idz('radar');
   }
 

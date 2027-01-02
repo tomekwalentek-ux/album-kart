@@ -6,6 +6,9 @@ Prywatny album kart kolekcjonerskich Pokémon: katalog, kolekcja, oryginalne obr
 - **Obrazy i ceny** wczytują się prosto z otwartej bazy [TCGdex](https://tcgdex.dev). Ceny pochodzą z Cardmarket, a gdy ich brakuje, z TCGplayer. Kursy walut podaje NBP.
 - **Wartość** karty to mediana trendu oraz średnich z 7 i 30 dni, z poprawką na stan. Poprawki na stan to założenia, nie notowania.
 - **Seria w albumie**: pasek nad kartami wybiera serię i układa ją według numerów. Kart, których brakuje, strona nie chowa, tylko wyszarza, a plus na takiej karcie otwiera dodawanie. Przełącznik „Wszystkie, Mam, Brakuje” je ukrywa i pamięta wybór (`brakujace` i `zBrakami` w `app.js`).
+- **Karta obok karty**: strona karty ma strzałki i licznik, a na telefonie działa też przesunięcie palcem. Kolejność bierze się z miejsca, w którym kartę otwarto: albumu, wyników szukania, Radaru, paska na starcie (`sasiedzi` w `app.js`). Po zamknięciu lista stoi na ostatniej obejrzanej karcie.
+- **Przycisk Wstecz**: każde wejście do widoku, zestawu, Pokémona i regionu ma własny wpis w historii przeglądarki, razem z filtrami i przewinięciem (`wpis`, `zapamietaj` i obsługa `popstate` w `app.js`). Nowe miejsce, do którego da się wejść, musi wywołać `wpis()`, inaczej Wstecz je pominie.
+- **Katalog** zaczyna się od zestawów, z których ktoś ma karty. Otwarta jest tylko najnowsza seria, starsze rozwija naciśnięcie.
 - **Porównanie z inną listą** (np. z PokéCardex): adres z dopiskiem `#porownaj=` pokazuje, czego brakuje w albumie i co jest tylko w nim. Lista zostaje w Twojej przeglądarce.
 
 ## Katalog dla znajomego

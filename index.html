@@ -54,7 +54,7 @@
     <div class="chips" id="a-segr" style="margin-top:12px" hidden></div>
     <div class="chips" id="a-serie" role="group" aria-label="Seria" hidden></div>
     <div class="tools"><p id="a-info" role="status">Łączę z albumem…</p>
-      <button type="button" id="a-wyslij" data-wyslij hidden>Wyślij</button><button type="button" id="a-zazn" hidden>Zaznacz</button><button type="button" id="a-view" hidden>Lista</button><button type="button" id="a-filt" aria-expanded="false" hidden>Filtry</button></div>
+      <button type="button" id="a-wyslij" data-wyslij hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M8 7l4-4 4 4M5 12v8h14v-8"/></svg><span>Wyślij</span></button><button type="button" id="a-zazn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12.3l2.8 2.8L16.3 9"/></svg><span>Zaznacz</span></button><button type="button" id="a-view" hidden><svg class="i-l" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg><svg class="i-k" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6.5v7H4zM13.5 4H20v7h-6.5zM4 14h6.5v6H4zM13.5 14H20v6h-6.5z"/></svg><span>Lista</span></button><button type="button" id="a-filt" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg><span>Filtry</span><b class="num" hidden></b></button></div>
     <div class="filters" id="a-filters" hidden>
       <label>Status<select id="af-status"><option value="mam">Mam teraz</option><option value="sprzedam">Do sprzedania</option><option value="wystawiona">Wystawione</option><option value="sprzedana">Sprzedane</option><option value="">Wszystkie</option></select></label>
       <label>Język<select id="af-jezyk"></select></label>
@@ -65,6 +65,7 @@
       <label hidden>Grading<select id="af-grading"><option value="">Każdy</option><option value="tak">Warto</option><option value="moze">Na styk</option><option value="nie">Nie warto</option><option value="brak">Brak danych</option></select></label>
       <label>Koszt w zł<span class="two"><input id="af-od" inputmode="decimal" placeholder="od" aria-label="Koszt od"><input id="af-do" inputmode="decimal" placeholder="do" aria-label="Koszt do"></span></label>
       <label>Kolejność<select id="af-sort"><option value="nowe">Ostatnio dodane</option><option value="nazwa">Nazwa</option><option value="zestaw">Zestaw i numer</option><option value="wartosc">Wartość malejąco</option><option value="koszt">Koszt malejąco</option><option value="zakup">Data zakupu</option><option value="grading" hidden disabled>Najlepsze do gradingu</option></select></label>
+      <button type="button" data-sgn>Nowy segregator</button>
     </div>
     <div class="chips" id="a-rodz" role="group" aria-label="Rodzaj karty" hidden></div>
     <div id="a-ser"></div>
@@ -74,7 +75,7 @@
   <section id="katalog" hidden>
     <div id="k-head"></div>
     <div class="tools"><p id="k-info" role="status">Wczytuję katalog…</p>
-      <button type="button" id="k-grad" aria-pressed="false" hidden>Do gradingu</button><button type="button" id="k-filt" aria-expanded="false">Filtry</button><button type="button" id="k-custom">Spoza katalogu</button></div>
+      <button type="button" id="k-grad" aria-pressed="false" hidden>Do gradingu</button><button type="button" id="k-filt" aria-expanded="false"><span>Filtry</span> <b class="num" hidden></b></button><button type="button" id="k-custom">Spoza katalogu</button></div>
     <div class="filters" id="k-filters" hidden>
       <label>Zestaw<select id="kf-zestaw"></select></label>
       <label>Rzadkość<select id="kf-rzadkosc"></select></label>
@@ -143,7 +144,7 @@
 
 <dialog id="kd" aria-labelledby="kd-t"><div class="dlg">
   <div class="dhead" style="grid-template-columns:1fr auto"><div><h2 id="kd-t"></h2><p id="kd-s"></p></div><button type="button" class="x" id="kd-x">Zamknij</button></div>
-  <div class="karta"><button type="button" class="pic blysk" id="kd-ob" aria-label="Powiększ obraz karty"></button><div class="ceny" id="kd-ceny" role="status"></div></div>
+  <div class="karta"><button type="button" class="kd-n" id="kd-po" aria-label="Poprzednia karta" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5l-7 7 7 7"/></svg></button><button type="button" class="pic blysk" id="kd-ob" aria-label="Powiększ obraz karty"></button><button type="button" class="kd-n" id="kd-na" aria-label="Następna karta" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5l7 7-7 7"/></svg></button><p class="num" id="kd-ile" aria-live="polite" hidden></p><div class="ceny" id="kd-ceny" role="status"></div></div>
   <div class="body" id="kd-b" style="align-content:start"></div>
   <div class="foot"><button type="button" class="hot" id="kd-add">Dodaj do albumu</button><button type="button" id="kd-h"></button></div></div></dialog>
 <dialog id="pow" aria-label="Obraz karty"><img id="pow-i" alt=""><button type="button" class="x">Zamknij</button></dialog>

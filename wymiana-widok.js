@@ -71,7 +71,7 @@ export function utworz(A) {
   function naStart() {
     if (!A.kat()) return '';
     const n = oddaje().length, p = S.dane?.prop?.filter(x => !x.moja && x.stan === 'czeka').length || 0;
-    return `<button type="button" class="do-stat" data-tab="wymiana">${znacznik}<span><b>Wymiana kart</b><small>${p ? `<b class="wazne">${ile(p, 'nowa propozycja', 'nowe propozycje', 'nowych propozycji')}</b>` : n ? `${kart(n)} do oddania za te, których nie masz` : 'Oddaj podwójne za te, których nie masz'}</small></span></button>`;
+    return `<button type="button" data-tab="wymiana"${p ? ` aria-label="Wymiana, ${ile(p, 'nowa propozycja', 'nowe propozycje', 'nowych propozycji')}"` : ''}>${znacznik}<b>Wymiana</b>${p ? `<i class="znak">${p}</i>` : ''}<small>${p ? `<b class="wazne">${ile(p, 'nowa propozycja', 'nowe propozycje', 'nowych propozycji')}</b>` : n ? `${kart(n)} do oddania za te, których nie masz` : 'Oddaj podwójne za te, których nie masz'}</small></button>`;
   }
   function rysuj() {
     const o = $('wymiana');
@@ -334,7 +334,7 @@ export function utworz(A) {
 
   /* ---------- wspólne ---------- */
   const rysujO = () => { if (A.tab() !== 'oferta') return; if (widok === 'ed' && ed) rysujEd(); else if (widok === 'pr' && pr) rysujPr(); else $('oferta').innerHTML = `<div class="h"><h2>Wymiana kart</h2>${A.wroc}</div><p>Otwórz link z ofertą albo wróć do strony „Wymiana”.</p>`; };
-  const wPrawo = () => { ed = pr = null; if (/^#[wp]=/.test(location.hash)) history.replaceState(null, '', '#wymiana'); A.idz('wymiana'); };
+  const wPrawo = () => { ed = pr = null; if (/^#[wp]=/.test(location.hash)) history.replaceState(history.state, '', '#wymiana'); A.idz('wymiana'); };
   async function pokazQr() {
     try {
       const u = await mojLink(), { default: q } = await import('./lib/qrcode.mjs'), k = q(0, 'L'); k.addData(u); k.make();

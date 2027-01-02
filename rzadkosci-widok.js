@@ -50,7 +50,7 @@ export function utworz(A) {
   function gablota(o, M) {
     const D = R.dane(), n = D.ile - 1;
     if (!o.querySelector('.gab')) {
-      o.innerHTML = `<div class="gab"><div class="wrap"><div class="gab-g"><div><h2>Rzadkości</h2><p>Które karty drożeją najmocniej</p></div><button type="button" class="x" data-tab="start">Wróć</button></div>
+      o.innerHTML = `<div class="gab"><div class="wrap"><div class="gab-g"><div><h2>Rzadkości</h2><p>Które karty drożeją najmocniej</p></div><button type="button" class="x" data-wroc>Wróć</button></div>
         <div class="gab-h"><p><b></b><span>typowa zmiana od lutego 2024</span></p><strong class="num"></strong></div><div class="gab-m"></div>
         <div class="gab-c"><button type="button" class="hot" data-rzs="graj" aria-label="Odtwórz od początku">${GRAJ}</button><div class="os"><output class="mies"></output><input type="range" min="0" max="${n}" step="1" value="${n}" aria-label="Miesiąc"><div class="lata num" aria-hidden="true">${R.lataOsi().map(r => { const i = R.poczatekRoku(r); return `<span style="--x:${(Math.max(0, i) / n).toFixed(4)}">${r}</span>`; }).join('')}</div></div></div>
         <p class="gab-l">Wysokość słupka pokazuje, jak zmieniła się typowa cena karty. <span><i></i>poziom z lutego 2024.</span></p>
@@ -152,7 +152,7 @@ export function utworz(A) {
 
   function panel(o, M) {
     const g = R.jedna(era, wybrana()), L = M.get(era + '.' + g.id) || [], e = o.querySelector('.rzs'), x = [...e.querySelectorAll('.reel')].map(y => y.scrollLeft), ten = e._g === era + g.id, otw = e.querySelector('.jak')?.open, a = e.contains(document.activeElement) && document.activeElement, at = a && [...a.attributes].find(y => y.name.startsWith('data-'));
-    const nowe = wpisz(e, `<div class="rzs-1">${opis(g, L)}${czekac(g)}</div><div class="rzs-z"></div><div class="rzs-t"></div>${L.length ? wAlbumie(g, L) : ''}${rekord(g)}${!L.length && A.album().length ? wAlbumie(g, L) : ''}${album()}${skad()}`), rz = FILTR[era][g.id];
+    const nowe = wpisz(e, `<div class="chips rzs-n" role="group" aria-label="Na tej stronie">${[['z', 'Zestawy'], ['t', 'Co dalej z cenami'], ...(A.album().length ? [['m', 'Twoje karty']] : []), ...(g.rek.length > 2 ? [['r', 'Rekordziści']] : []), ...(A.album().length ? [['a', 'Cały album']] : [])].map(([k, n]) => `<button type="button" data-rzs="skok" data-v="${k}">${n}</button>`).join('')}</div><div class="rzs-1">${opis(g, L)}${czekac(g)}</div><div class="rzs-z"></div><div class="rzs-t"></div>${L.length ? wAlbumie(g, L) : ''}${rekord(g)}${!L.length && A.album().length ? wAlbumie(g, L) : ''}${album()}${skad()}`), rz = FILTR[era][g.id];
     // w serii Mega Evolution złote karty nazywają się w katalogu inaczej; VSTAR ma własną nazwę, więc przy VMAX nie zawężam
     Ru.rysuj(e.querySelector('.rzs-z'), era + '.' + g.id, R.ERY[era].g[g.id].n, g.id === 'VMAX' ? '' : g.id === 'HR' ? z => z.startsWith('me') ? 'Mega Hyper Rare' : rz : rz);
     Tr.rysuj(e.querySelector('.rzs-t'));
@@ -183,6 +183,7 @@ export function utworz(A) {
     if (d.rze) { if (d.rze === era) return; zatrzymaj(); era = d.rze; return rysuj(); }
     if (d.rzs?.startsWith('ru-')) return Ru.klik(d.rzs.slice(3));
     if (d.rzs?.startsWith('tr-')) return Tr.klik(d.rzs.slice(3));
+    if (d.rzs === 'skok') { const e = $('rzadkosci').querySelector({ z: '.rzs-z', t: '.rzs-t', m: '.rzs-m', r: '.rzs-r', a: '.rzs-a' }[d.v]); if (e) scrollTo({ top: scrollY + e.getBoundingClientRect().top - (document.querySelector('.bar')?.offsetHeight || 0) - 14, behavior: spokoj.matches ? 'auto' : 'smooth' }); return; }
     if (d.rzs === 'graj') return gra !== null ? zatrzymaj() : graj();
     if (d.rzs === 'wyslij') return wyslij();
     if (d.rzs === 'znowu') { blad = false; $('rzadkosci').innerHTML = ''; return rysuj(); }

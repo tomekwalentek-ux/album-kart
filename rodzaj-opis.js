@@ -17,6 +17,30 @@ const DODATKI = {
   jumbo: 'Duży format, kilka razy większy od zwykłej karty.'
 };
 
+// Krótkie nazwy wersji po polsku. Nazwy własne, których używają kolekcjonerzy i sklepy (Shadowless, Cosmos, Master Ball), zostają bez zmian.
+const TYPY = { normal: 'Standard', holo: 'Holo', reverse: 'Reverse holo', metal: 'Metalowa', lenticular: 'Lenticular' };
+const PODTYPY = {
+  '1999-2000-copyright': 'rok 1999-2000 na dole', '1999-copyright': 'rok 1999 na dole', 'shadowless-red-cheek': 'Shadowless, czerwone policzki', 'no-e-reader': 'bez paska e-Reader', 'missing-expansion-symbol': 'bez symbolu zestawu', 'japanese-back': 'japoński tył',
+  'blue-border': 'niebieska ramka', 'gold-border': 'złota ramka', 'missing-hp': 'bez HP', 'no-holo-error': 'bez folii, błąd druku', glossy: 'błyszczący papier', 'peelable-ditto': 'Ditto pod naklejką', 'missing-retreat-cost': 'bez kosztu odwrotu', 'shifted-energy-cost': 'przesunięty koszt energii',
+  'energy-symbol-error': 'zły symbol energii', 'rarity-error': 'zły symbol rzadkości', 'text-error': 'błąd w tekście', 'evolution-box-error': 'błąd w ramce ewolucji', 'd-ink-dot-error': 'błąd druku, kropka tuszu', 'aoki-error': 'błąd druku Aoki', 'phanphy-error': 'błąd druku Phanphy'
+};
+const STEMPLE = {
+  '1st-edition': '1. edycja', '1st-edition-error': '1. edycja, błąd druku', '1st-edition-scratch-error': '1. edycja, starty znaczek', 'set-logo': 'logo zestawu', 'player-rewards-program': 'stempel Player Rewards', staff: 'stempel STAFF', 'pre-release': 'stempel PRERELEASE', winner: 'stempel WINNER',
+  snowflake: 'stempel płatek śniegu', '30th-anniversary': 'stempel 30-lecia', '25th-celebration': 'stempel 25-lecia', '10th-anniversary': 'stempel 10-lecia', 'pokemon-center': 'stempel Pokémon Center', 'pokemon-center-ny': 'stempel Pokémon Center NY', mcdonalds: 'stempel McDonald’s', wotc: 'stempel WOTC', 'countdown-calendar': 'stempel z kalendarza',
+  'regional-championships': 'stempel mistrzostw regionu', 'national-championships': 'stempel mistrzostw kraju', 'state-championships': 'stempel mistrzostw stanu', 'city-championships': 'stempel mistrzostw miasta', 'pokemon-day': 'stempel Pokémon Day', 'poketour-99': 'stempel PokéTour 99', 'pikachu-tail': 'stempel ogon Pikachu', 'grey-star': 'szara gwiazdka', 'd-edition-error': '1. edycja, jedynka jak „d”',
+  finalist: 'finalista', 'semi-finalist': 'półfinalista', 'quarter-finalist': 'ćwierćfinalista', champion: 'mistrz', judge: 'sędzia', 'top-eight': 'top 8', 'top-sixteen': 'top 16', 'top-thirty-two': 'top 32', '1st-place': '1. miejsce', '2nd-place': '2. miejsce', '3rd-place': '3. miejsce', '4th-place': '4. miejsce',
+  '1st-movie': 'stempel z filmu', '1st-movie-inverted': 'stempel z filmu, odwrócony', 'poke-ball-league': 'Poké Ball League'
+};
+const FOLIE = { pokeball: 'folia Poké Ball', masterball: 'folia Master Ball', duskball: 'folia Dusk Ball', loveball: 'folia Love Ball', quickball: 'folia Quick Ball', friendball: 'folia Friend Ball', greatball: 'folia Great Ball', energy: 'folia z energią', firework: 'folia fajerwerki', rainbow: 'tęczowa', gold: 'złota', league: 'folia ligowa', mirror: 'folia lustrzana', 'player-reward': 'folia Player Rewards' };
+// gracze, których podpis jest nadrukowany na kartach z talii mistrzów świata
+const GRACZE = new Set('jason-klaczynski david-cohen michael-pramawat takashi-yoneda chris-fulop dylan-lefavour miska-saari jason-martinez stephen-silvestro tsubasa-nakamura michael-gonzalez yuta-komatsuda jeremy-scharff-kim reed-weichler yuka-furusawa mychael-bryan kevin-nguyen jun-hasebe jimmy-ballard tsuguyoshi-yamato hiroki-yano gustavo-wada ross-cawthon paul-atanassov akira-miyazaki tristan-robinson jeremy-maron tom-roos curran-hill christopher-kan igor-costa shuto-itagaki zachary-bokhari liao-fu-guan chase-moloney gabriel-fernandez shao-tong-yen jose-cruz-galindo-resendiz jesse-parker sakuya-ota'.split(' '));
+const duze = x => x.replace(/-/g, ' ').replace(/(^| )\S/g, c => c.toUpperCase());
+export function nazwaW(w) {
+  if (!w) return '';
+  const [t, sub, st, fo, ju] = w.split('/');
+  return [TYPY[t] || t, sub && (PODTYPY[sub] || duze(sub)), ...(st ? st.split('+').map(x => STEMPLE[x] || (GRACZE.has(x) ? 'podpis ' : 'stempel ') + duze(x)) : []), fo && (FOLIE[fo] || 'folia ' + duze(fo)), ju && 'jumbo'].filter(Boolean).join(', ');
+}
+
 // w: rodzaj z bazy, np. „reverse///pokeball/”; k: { zestawId, rzadkosc }
 export function opis(w, k = {}) {
   const [t, sub, st, fo, ju] = String(w || 'normal').split('/'), znaczki = st ? st.split('+') : [], ex = W_OBRAZKU.test(k.zestawId || ''), logo = ex && znaczki.includes('set-logo');
