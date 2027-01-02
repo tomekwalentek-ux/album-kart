@@ -2,10 +2,10 @@
 (function () {
   var DOM = { okladka: 'czerwona', tryb: '', karty: 'srednie', folia: true, nazwa: '', polki: 'ruch' };
   var OKLADKI = { czerwona: 'Czerwona', granatowa: 'Granatowa', morska: 'Morska', zielona: 'Zielona', fioletowa: 'Fioletowa', rozowa: 'Różowa', grafitowa: 'Grafitowa' };
-  function wczytaj() { var w = {}; try { w = JSON.parse(localStorage.getItem('wyglad')) || {}; } catch (e) { } return Object.assign({}, DOM, w); }
+  function wczytaj() { var w = {}; try { w = JSON.parse(localStorage.getItem('wyglad')) || {}; } catch (e) { } w = Object.assign({}, DOM, w); if (w.polki !== 'nie') w.polki = 'ruch'; return w; } // polki: panele po bokach, 'nie' je ukrywa
   function zastosuj(w) {
     var r = document.documentElement;
-    r.dataset.okladka = OKLADKI[w.okladka] ? w.okladka : 'czerwona'; r.dataset.karty = w.karty; r.dataset.folia = w.folia ? 'tak' : 'nie';
+    r.dataset.okladka = OKLADKI[w.okladka] ? w.okladka : 'czerwona'; r.dataset.karty = w.karty; r.dataset.folia = w.folia ? 'tak' : 'nie'; r.dataset.boki = w.polki === 'nie' ? 'nie' : 'tak';
     if (w.tryb) r.dataset.theme = w.tryb; else delete r.dataset.theme;
     // pasek przeglądarki w kolorze okładki
     var k = getComputedStyle(r).getPropertyValue('background-color');

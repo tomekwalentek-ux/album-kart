@@ -111,6 +111,14 @@ Okno liczy z kart, których brakuje w albumie, co wyjdzie taniej: otwieranie boo
 - „Zwykle” to środkowy wynik z 200 do 1000 losowań, z tym samym ziarnem, żeby liczba nie zmieniała się przy każdym otwarciu okna. Średnie (nowe karty, koszt reszty zestawu) liczy wzór, zgodny z losowaniem do 1 karty na box.
 - Do ceny karty z Cardmarketu dochodzi kwota wybrana w oknie, na start 1 zł. To założenie, nie dane.
 
+## Panele po bokach
+
+Na szerokim ekranie obok treści stoją panele z `boki.js`: po lewej zestawy, po prawej karty, których brakuje w oglądanym zestawie, albo lista życzeń, gdy ma co najmniej 3 karty. Dwa panele są od 1765 pikseli szerokości okna, jeden (prawy) od 1515. Te progi są też w `styl.css`, więc zmieniaj je w obu miejscach.
+
+- Komuś, kto zbiera zestaw, podpowiadamy karty do 300 zł (`LIMIT`). Kto nie ma z niego żadnej karty, widzi najcenniejsze.
+- Produktów nie rysujemy. Rysunek boostera wyglądał jak prawdziwy towar i wprowadzał w błąd. Zdjęcie pojawia się tylko w oknie z cenami i tylko takie, do którego mamy prawo (`zdjecia.json`, `narzedzia/zdjecia/dodaj.py`).
+- Panele można ukryć w „Dopasuj wygląd”.
+
 ## Linki partnerskie
 
 Każdy link do sklepu przechodzi przez `partnerzy.js`. Jeden wpis w `partnerzy.json` zamienia wszystkie linki do danego sklepu, także przyszłe, i dodaje przy nich oznaczenie „reklama”. Pusta lista to zwykłe linki.
@@ -148,6 +156,7 @@ Czytnik tekstu ma około 9,5 MB i pobiera się przy pierwszym skanowaniu.
 | `rzadkosci.js`, `rzadkosci-widok.js`, `rzadkosci.json` | które rzadkości drożeją i jak wypada album |
 | `ruch.js` | które zestawy drożeją w miesiąc, kwartał, rok i od początku |
 | `trendy.js` | trzy trendy cen na miesiąc, kwartał i rok oraz sprawdzian prognoz |
+| `boki.js` | panele po bokach strony na szerokim ekranie: zestawy i karty do zdobycia |
 | `oplaca.js`, `oplaca-widok.js` | „Booster czy pojedyncze karty?”: szanse trafienia, rachunek i okno |
 | `radar.js`, `radar-licz.js`, `radar-filtry.js`, `radar-wykresy.js` | filtry, sprawdzian, mapa i trend kart dla inwestujących |
 | `skaner.js`, `skaner/` | rozpoznawanie kart z aparatu i zdjęć |

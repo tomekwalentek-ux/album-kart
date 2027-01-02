@@ -6,7 +6,7 @@ import { zakoduj, odkoduj } from './katalog.js';
 import * as Partner from './partnerzy.js';
 import * as Oferty from './oferty.js';
 import * as Alerty from './alerty.js';
-import * as Polki from './polki.js';
+import { utworz as utworzBoki } from './boki.js';
 import * as Historia from './historia.js';
 import { nrDnia } from './historia.js';
 import * as Staty from './staty.js';
@@ -226,7 +226,8 @@ const plus=k=>zazn?'':`<button type="button" class="plus" data-add="${poKluczu.g
 function kieszenB(i){const k=karta(i),c=cenaK(k);return`<div class="pocket brk"><button type="button" class="brk-k" data-i="${i}" ${zazn?'disabled':''} aria-label="${esc(`${k.nazwa} ${k.numer}, brakuje`)}"><span class="pic">${mini(k)}${obraz(k)}</span><span class="op"><b>${esc(k.nazwa)}</b><span><small>${esc(k.nr)}</small>${c?`<small class="cena num">${c}</small>`:''}</span></span></button><span class="brk-p">${plus(k)}</span></div>`}
 const wierszB=i=>{const k=karta(i),c=cenaK(k);return`<li class="row brk"><span class="chip" style="--c:${kolor(k)}">${esc(k.nr)}${obraz(k)}</span><button type="button" class="txt" data-i="${i}"><b>${esc(k.nazwa)}</b><small>${esc([k.numer,k.rzadkosc].filter(Boolean).join(', '))}</small><small>${c?`brakuje, cena ${c}`:'brakuje'}</small></button><span class="acts">${plus(k)}</span></li>`};
 // Pasek serii, z których mam karty (w otwartym segregatorze: tylko z tych, które w nim są). Pierwsza ta, z której mam najwięcej.
-function paskiZ(z){const o=$('a-serie'),{M,z:Z}=moje(),S=new Set;if(kat)for(const r of album)if(r.status!=='sprzedana'&&(!sf||r.segregator===sf)){const i=poKluczu.get(r.karta);if(i!==undefined)S.add(kat[i][0])}if(z>=0)S.add(z);
+function serieA(z){const S=new Set;if(kat)for(const r of album)if(r.status!=='sprzedana'&&(!sf||r.segregator===sf)){const i=poKluczu.get(r.karta);if(i!==undefined)S.add(kat[i][0])}if(z>=0)S.add(z);return S}
+function paskiZ(z){const o=$('a-serie'),{M,z:Z}=moje(),S=serieA(z);
   o.hidden=!S.size;const h=S.size?`<button type="button" data-se="" aria-pressed="${z<0}">Wszystkie serie</button>`+[...S].sort((a,b)=>(Z.get(b)||0)-(Z.get(a)||0)||slo.zestawy[b].d.localeCompare(slo.zestawy[a].d)).map(i=>`<button type="button" data-se="${i}" aria-pressed="${i===z}">${esc(slo.zestawy[i].n)} <b class="num">${Z.get(i)||0}/${ilZ[i]}</b></button>`).join(''):'';
   if(o._h!==h){const x=o.scrollLeft,b0=o._z;o._h=h;o._z=z;o.innerHTML=h;o.scrollLeft=x;const b=o.querySelector('[aria-pressed=true]');if(b&&b0!==z){const l=b.offsetLeft-o.offsetLeft,p=l+b.offsetWidth-o.clientWidth;if(l<x)o.scrollLeft=l-16;else if(p>x)o.scrollLeft=p+16}}
   const n=Z.get(z)||0,t=ilZ[z]||0,g=z<0?'':`<div class="zhead ser"><div class="kt"><h2>${esc(slo.zestawy[z].n)}</h2><p class="num"><b>${n} z ${t}</b>, ${esc(proc(n,t))}%</p></div>${pasek(n,t)}${n>=t?'<p>Masz każdą kartę z tej serii.</p>':filtrSzt()?'<p class="mut">Brakujące karty wrócą, gdy wyłączysz filtr, który dotyczy Twoich sztuk.</p>':`${(x=>x?`<p class="num">Brakujące karty kosztują ${x}.${Ceny.zbiorczeZ()?` <span class="mut">Ceny: Cardmarket z ${dzien(Ceny.zbiorczeZ())}.</span>`:''}</p>`:'')(resztaZ(kartyZ(z).filter(i=>!M.has(klucz(i)))))}<div class="seg caly">${[['','Wszystkie'],['tak','Mam'],['nie',`Brakuje ${t-n}`]].map(([v,l])=>`<button type="button" data-sb="${v}" aria-pressed="${serB===v}">${l}</button>`).join('')}</div>${Opl.guzik(z)}`}</div>`;
@@ -472,15 +473,16 @@ async function przenies(){const pole=$('z-co').value,v=$('z-sel').value,L=[...za
   try{await db.wsad(L.map(x=>['zmien','karty',x,{[pole]:v}]));toast(`${ile(L.length,'karta','karty','kart')}: ${pole==='segregator'?v?nazwaS(v):'bez segregatora':pole==='stan'?'stan '+v:'język '+JEZ[v]}`);zazn=null;rysuj()}
   catch(e){toast(opisBledu(e))}}
 function rysuj(){document.body.dataset.tab=tab;for(const t of WID)$(t).hidden=t!==tab;document.querySelectorAll('.dock [data-tab]').forEach(b=>b.dataset.tab===tab||b.dataset.tab==='sklep'&&tab==='zyczenia'||b.dataset.tab==='start'&&['statystyki','rzadkosci','radar','pokedex','gosc','wymiana','oferta'].includes(tab)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  liczby();znakZ();Szk.zakladka();({start:rysujStart,album:rysujAlbum,katalog:rysujKatalog,zyczenia:rysujZyczenia,statystyki:rysujStat,rzadkosci:Rz.rysuj,radar:Ra.rysuj,pokedex:rysujDex,sklep:rysujSklep,gosc:rysujGosc,wymiana:Wym.rysuj,oferta:Wym.rysujO})[tab]();polki()}
+  liczby();znakZ();Szk.zakladka();({start:rysujStart,album:rysujAlbum,katalog:rysujKatalog,zyczenia:rysujZyczenia,statystyki:rysujStat,rzadkosci:Rz.rysuj,radar:Ra.rysuj,pokedex:rysujDex,sklep:rysujSklep,gosc:rysujGosc,wymiana:Wym.rysuj,oferta:Wym.rysujO})[tab]();boki()}
 /* ---------- przycisk Wstecz ---------- */
 // Każde wejście do widoku, zestawu, Pokémona i regionu ma własny wpis w historii przeglądarki. Dzięki temu Wstecz w telefonie i „Wróć” prowadzą tam,
-// skąd ktoś przyszedł, w to samo miejsce strony. history.state: n numer wpisu, g ile wpisów aplikacji jest przed nim, l wejście z odnośnika, p filtry.
+// skąd ktoś przyszedł, w to samo miejsce strony. history.state: n numer wpisu, g ile wpisów aplikacji jest przed nim, l wejście z odnośnika,
+// zz wejście do zestawu prosto z innego zestawu, p filtry.
 // POZ pamięta do każdego wpisu przewinięcie, liczbę pokazanych wierszy i filtry z chwili wyjścia.
 const POZ=new Map,KF=['zestaw','rzadkosc','typ','mam','grading','sort'];let wpisN=0,wpisG=0,wpisO=Date.now();
 const filtryW=()=>({q:$('q').value,...(tab==='katalog'?{dex:fx.dex,il:fx.il,f:KF.map(x=>$('kf-'+x).value)}:tab==='pokedex'?{reg}:{})});
 const zapamietaj=()=>POZ.set(wpisN,{y:scrollY,ile:ileK,p:filtryW()});
-function wpis(zamien,l){const s={n:++wpisO,g:zamien?wpisG:wpisG+1,l:!!l,p:filtryW()};wpisN=s.n;wpisG=s.g;try{history[zamien?'replaceState':'pushState'](s,'','#'+tab)}catch{}}
+function wpis(zamien,l){const s={n:++wpisO,g:zamien?wpisG:wpisG+1,l:!!l,zz:!!(zamien?history.state?.zz:tab==='katalog'&&history.state?.p?.f?.[0]),p:filtryW()};wpisN=s.n;wpisG=s.g;try{history[zamien?'replaceState':'pushState'](s,'','#'+tab)}catch{}}
 function zWpisu(p={}){$('q').value=p.q||'';if(tab==='pokedex')reg=p.reg??-1;if(tab==='katalog'){fx={dex:p.dex||0,il:p.il??-1};KF.forEach((x,i)=>$('kf-'+x).value=p.f?.[i]||'')}}
 // strona bywa jeszcze za krótka, bo widok dociąga dane, więc próbuję kilka razy, dopóki ktoś sam nie ruszy
 let naY=0;function wroc2(y,ile=12){clearTimeout(naY);scrollTo(0,y);if(ile&&Math.abs(scrollY-y)>2)naY=setTimeout(()=>wroc2(y,ile-1),80)}
@@ -494,7 +496,7 @@ const wstecz=()=>wpisG>0?history.back():idz('start');
 function idz(t,zamien){if(t!==tab){Wym.odejscie();Rz.odejscie();Ra.odejscie();if(tab==='pokedex')reg=-1;tab=t;ileK=60;zazn=null;wpis(zamien||location.hash==='#'+t);scrollTo(0,0)}rysuj()}
 document.addEventListener('click',zapamietaj,true);// filtry i przewinięcie z chwili, zanim przycisk coś zmieni
 // jeden słuchacz dla wszystkich przycisków z atrybutem data-
-document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!b.closest('main,.dock,.find,#kd,#wmd,.polka'))return;if(b.id==='kd-ob')return powieksz();const d=b.dataset,h=k=>k in d;
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||!b.closest('main,.dock,.find,#kd,#wmd,.bk'))return;if(b.id==='kd-ob')return powieksz();const d=b.dataset,h=k=>k in d;
   if(h('scan'))return otworzSkaner();
   if(h('wy'))return Wym.klik(d,b);
   if(h('rzs')||h('rze'))return Rz.klik(d);
@@ -511,7 +513,6 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(h('al'))return otworzAl(d.al);
   if(h('pow'))return d.pow==='nie'?wylaczPow():wlaczPow();
   if(h('gt')){gkTyp=d.gt;const e=b.closest('.gk'),x=e?.querySelector('.gtyp')?.scrollLeft||0;if(e){const o=document.createElement('div');o.innerHTML=gdzieKupic(+d.gz);const n=o.firstElementChild;e.replaceWith(n);n.querySelector('.gtyp').scrollLeft=x;n.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})}return}
-  if(h('polki')){const w={...Wyglad.wczytaj(),polki:d.polki};Wyglad.zapisz(w);Polki.ustawTryb(d.polki);rysuj();if(d.polki==='nie')toast('Półki ukryte. Włączysz je w menu Więcej, „Dopasuj wygląd”.');return}
   if(h('akc'))return otworzKup({akc:d.akc,skad:d.skad});
   if(h('gf')){goscF=d.gf;ileG=90;return rysujGosc()}
   if(h('gw')){ileG+=90;return rysujGosc()}
@@ -524,7 +525,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(h('z')){pokazK({z:d.z});if(!d.rz)return;$('kf-rzadkosc').value=d.rz;return rysujKatalog()}if(h('d'))return pokazK({dex:+d.d});if(h('il'))return pokazK({il:+d.il});
   if(h('zw')){otwS.set('*',true);b.previousElementSibling.classList.remove('krotka');return b.remove()}
   if(h('wroc'))return wstecz();
-  if(h('reset')){if(history.state?.l&&wpisG>0)return history.back();return pokazK({})}
+  if(h('reset')){if(history.state?.l&&!history.state.zz&&wpisG>0)return history.back();return pokazK({})}
   if(h('mam')){$('kf-mam').value=d.mam;ileK=60;return rysujKatalog()}
   if(h('krz')){const e=$('kf-rzadkosc');e.value=e.value===d.krz?'':d.krz;ileK=60;rysujKatalog();return $('k-head').querySelector(`[data-krz="${CSS.escape(d.krz)}"]`)?.focus({preventScroll:true})}
   if(h('h')){await zyczenie(karta(+d.h));return}
@@ -543,7 +544,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   if(h('pz')){pzO=pzO===+d.pz?-1:+d.pz;return rysujStat()}
   if(h('pzw')){pzW=!pzW;return rysujStat()}
   if(h('hist')){hist.stan='';stanHist();return dociagnijHistorie()}
-  if(h('se')){const x=slo.zestawy[d.se]?.n||'',e=$('af-zestaw');if(!e.value&&x)poNumerach();e.value=e.value===x?'':x;return rysujAlbum()}
+  if(h('se')){const x=slo.zestawy[d.se]?.n||'',e=$('af-zestaw');if(!e.value&&x)poNumerach();e.value=e.value===x?'':x;rysujAlbum();boki();if(b.closest('.bk'))scrollTo(0,0);return}
+  if(h('zest'))return pokazK({});
   if(h('sb')){serB=d.sb;if(serB!=='nie')ls.set('seriaB',serB);rysujAlbum();return $('a-ser').querySelector(`[data-sb="${serB}"]`)?.focus({preventScroll:true})}
   if(h('sg')||h('wsz')){sf=d.sg||'';return rysujAlbum()}
   if(h('gr')){const e=$('af-grading'),ma=e.value===d.gr;e.value=ma?'':d.gr;$('af-sort').value=ma?'nowe':'grading';fw='';return rysujAlbum()}
@@ -581,9 +583,9 @@ let wg=null;
 function rysujWyglad(){const w=wg,seg=(n,a)=>`<div class="seg">${a.map(([v,l])=>`<button type="button" data-wg="${n}:${v}" aria-pressed="${w[n]===v}">${l}</button>`).join('')}</div>`,mm=mamTeraz(),I=mm.length?najcenniejsze(mm,8).map(r=>zAlbumu(r)):kat?ladne(kat.map((c,i)=>i).slice(-400),8).map(karta):[],N={duze:2,male:4}[w.karty]||3;
   $('wg-pod').innerHTML=I.length?`<div class="sheet">${I.slice(0,N).map(k=>`<span class="pocket"><span class="pic">${mini(k)}${obraz(k,{leniwie:false})}</span></span>`).join('')}</div>`:'';
   $('wg-okl').innerHTML=Object.entries(Wyglad.OKLADKI).map(([k,n])=>`<button type="button" class="prob" data-okladka="${k}" data-wg="okladka:${k}" aria-pressed="${w.okladka===k}"><i></i>${n}</button>`).join('');
-  $('wg-tryb').innerHTML=seg('tryb',[['',TEL?'Jak w telefonie':'Jak w systemie'],['light','Jasny'],['dark','Ciemny']]);$('wg-karty').innerHTML=seg('karty',[['duze','Duże'],['srednie','Średnie'],['male','Małe']]);$('wg-folia').checked=w.folia;$('wg-polki').innerHTML=seg('polki',[['ruch','Z ruchem'],['stoj','Bez ruchu'],['nie','Ukryte']])}
+  $('wg-tryb').innerHTML=seg('tryb',[['',TEL?'Jak w telefonie':'Jak w systemie'],['light','Jasny'],['dark','Ciemny']]);$('wg-karty').innerHTML=seg('karty',[['duze','Duże'],['srednie','Średnie'],['male','Małe']]);$('wg-folia').checked=w.folia;$('wg-polki').innerHTML=seg('polki',[['ruch','Pokazuj'],['nie','Ukryj']])}
 function otworzWyglad(){wg=Wyglad.wczytaj();$('wg-nazwa').value=wg.nazwa;rysujWyglad();$('wyg').showModal();$('wyg').scrollTop=0}
-const zapiszWyglad=()=>{Wyglad.zapisz(wg);Polki.ustawTryb(wg.polki);rysuj()};
+const zapiszWyglad=()=>{Wyglad.zapisz(wg);rysuj()};
 $('wyg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='wg-x'||b.id==='wg-ok')return $('wyg').close();if(!b.dataset.wg)return;const[n,v]=b.dataset.wg.split(':');wg[n]=v;zapiszWyglad();rysujWyglad();$('wyg').querySelector(`[data-wg="${n}:${v}"]`)?.focus({preventScroll:true})});
 $('wg-folia').addEventListener('change',e=>{wg.folia=e.target.checked;zapiszWyglad()});$('wg-nazwa').addEventListener('input',e=>{wg.nazwa=e.target.value.trim().slice(0,30);zapiszWyglad()});
 $('m-pow').addEventListener('click',()=>{$('menu').close();idz('zyczenia')});
@@ -615,7 +617,7 @@ function rysujKup(){const a=zak.akc&&Sklepy.AKCESORIA[zak.akc],p=a?null:kup1(zak
   if(a){$('kup-t').textContent=a[0];$('kup-s').textContent=a[1]+(O.length?', ceny '+kiedyC():'')}
   else{$('kup-t').textContent=p.nazwa;$('kup-s').textContent=O.length?`Ceny z ${ile(Oferty.ileSklepow(),'sklepu','sklepów','sklepów')}, ${kiedyC()}`:p.stary?'Zestaw wycofany ze sprzedaży':'Wybierz produkt i sklep'}
   $('kup-b').innerHTML=(T0.length>1?`<div class="seg">${T0.map(t=>`<button type="button" data-kt="${t}" aria-pressed="${t===zak.typ}">${Sklepy.PRODUKTY[t][0]}</button>`).join('')}</div>`:'')
-    +obrazK(p?rzeczBox(zak.zestaw,zak.typ):polkaAkc('okno').find(x=>x.id===zak.akc),O,p?Sklepy.PRODUKTY[zak.typ][0]:a[0])+glowne(L.slice(0,2),sub)
+    +(T0.length===1?`<h3 style="margin:0">${Sklepy.PRODUKTY[zak.typ][0]}</h3>`:'')+cenaZeZdj(p?p.id+'.'+zak.typ:zak.akc,O)+glowne(L.slice(0,2),sub)
     +(p?`<label class="tak"><input type="checkbox" id="kup-azja"${ls.get('azja')===true?'':' checked'}><span>Pomiń wersje azjatyckie<small>Są zwykle najtańsze. Filtr działa tylko w Allegro.</small></span></label>`:'')
     +(p?.stary?'<p class="hint">Stare boostery bywają podrabiane albo ważone, żeby wybrać te bez rzadkich kart. Kupuj tylko od sprzedawców z dobrą historią.</p>':'')
     +(p?Opl.guzik(zak.zestaw):'')
@@ -634,7 +636,7 @@ function rysujSklep(){const o=$('sklep');noweOferty();if(!kat){o.innerHTML='<p>W
   const ok=okazje().map(x=>({...x,i:slo.zestawy.findIndex(z=>z.id===x.id)})).filter(x=>x.i>=0);
   const naz=new Set,tw=[...z.keys()].filter(i=>z.get(i)<ilZ[i]&&kup1(i)&&!kup1(i).stary).sort((a,b)=>z.get(b)-z.get(a)).filter(i=>{const n=kup1(i).nazwa;return!naz.has(n)&&naz.add(n)}).slice(0,6),no=slo.zestawy.map((x,i)=>i).filter(i=>{const p=kup1(i);if(!p||p.stary||p.nazwa!==slo.zestawy[i].n||naz.has(p.nazwa))return false;return true}).sort(nz).slice(0,6);
   const al=potaniale();if(al.length)przeczytane();
-  if(o.children.length!==3)o.innerHTML='<div></div><div class="polka srodek" hidden></div><div></div>';o.firstElementChild.innerHTML=naglZak();
+  if(o.children.length!==2)o.innerHTML='<div></div><div></div>';o.firstElementChild.innerHTML=naglZak();
   o.lastElementChild.innerHTML=(al.length?`<div class="h"><h2>Potaniało z Twojej listy</h2></div><ul class="ok">${al.slice(0,5).map(wierszAl).join('')}</ul>`:'')
     +(ok.length?`<div class="h"><h2>Okazje</h2><small class="mut">ceny ${kiedyC()}</small></div><ul class="ok">${ok.map(x=>`<li><button type="button" data-kupz="${x.i}" data-typ="${x.typ}" data-skad="okazja"><span class="okob">${obrZ(x.i)}<span class="proc num">−${Math.round(x.taniej*100)}%</span></span><span><b>${esc(slo.zestawy[x.i].n)}, ${Oferty.TYPY[x.typ][0]}</b><small>${esc(x.sklep)}, w innych sklepach zwykle ${zl(x.reszta)}</small></span><strong class="num">${zl(x.cena)}</strong></button></li>`).join('')}</ul>`:'')
     +`<button type="button" class="opl-z2" data-opl=""><b>Booster czy pojedyncze karty?</b><span>Policzę z kart, których brakuje w Twoim albumie.</span></button>`
@@ -642,31 +644,18 @@ function rysujSklep(){const o=$('sklep');noweOferty();if(!kat){o.innerHTML='<p>W
     +`<div class="h"><h2>Najnowsze zestawy</h2></div><ul class="zl">${no.map(i=>w(i,new Date(slo.zestawy[i].d+'T12:00').toLocaleDateString('pl-PL',{month:'long',year:'numeric'}))).join('')}</ul>`
     +`<div class="h"><h2>Akcesoria</h2></div>${n?`<p style="margin:0 0 10px">Na ${ile(n,'kartę','karty','kart')} wystarczy ${ile_.koszulki} koszulek i ${ile(ile_.strony,'strona','strony','stron')} po 18 kart.${D?` Toploader przyda się do ${ile(D,'karty wartej','kart wartych','kart wartych')} ponad 50 zł.`:''}</p>`:''}<div class="tiles">${Object.entries(Sklepy.AKCESORIA).map(([k,a])=>{const o=Oferty.akc(k)[0];return`<button type="button" data-akc="${k}"><b>${a[0]}</b><small>${a[1]}</small>${o?`<strong class="num">od ${zl(o.cena)}</strong>`:''}</button>`}).join('')}</div>`}
 
-/* ---------- półki po bokach ---------- */
-const KSZTALT={box:'box',pol:'pol',etb:'etb',etbpc:'etb',bundle:'bun',bnb:'pol'};
-// Zdjęcia produktów: własne z pliku zdjecia.json albo od sklepów, które się zgodziły. Gdy zdjęcie się nie wczyta, wraca rysunek.
-let ZDJ={};const zleZ=new Set,zdjecie=k=>{const w=!zleZ.has(k)&&(ZDJ[k]||Oferty.zdjecie(k));return w?{klucz:k,src:w.p,zrodlo:w.z==='wlasne'?'':w.z,biale:!!w.b}:null};
-async function zdjecia(){try{const r=await fetch('zdjecia.json');if(r.ok){ZDJ=await r.json();if(Object.keys(ZDJ).length)poZmianie()}}catch{}}
-document.addEventListener('error',e=>{const k=e.target.dataset?.fot;if(!k||zleZ.has(k))return;zleZ.add(k);poZmianie();if($('kup').open)rysujKup()},true);
-const rzeczBox=(i,t)=>{const p=kup1(i),x=naKafelek(i),k=x!==undefined&&karta(x);return p&&k&&Oferty.TYPY[t]?{id:p.id+t,foto:zdjecie(p.id+'.'+t),rys:t==='booster'?'booster':/^blister/.test(t)?'blister':'bryla',ksztalt:KSZTALT[t],kolor:kolor(k),obraz:mini(k)+obraz(k),nazwa:p.nazwa,opis:Oferty.TYPY[t][0]}:null};
-const naPolke=(i,t,skad)=>{const p=kup1(i),c=p&&Oferty.od(p.id,t),b=c&&rzeczBox(i,t);return b?{...b,cena:'od '+zl(c),a:`data-kupz="${i}" data-typ="${t}" data-skad="${skad}"`}:null};
-// Obrazek w oknie z cenami: to samo zdjęcie albo rysunek co na półce
-const obrazK=(x,O,t)=>x?`<div class="kupw">${Polki.rysunek(x)}<div>${najC(O)||`<b>${esc(t)}</b><small class="mut">W sklepach z listy nie ma teraz ceny.</small>`}<small class="mut">${x.foto?x.foto.zrodlo?'Zdjęcie: '+esc(x.foto.zrodlo):'':'Rysunek poglądowy'}</small></div></div>`:najC(O);
-// Lewa półka: najpierw oglądany zestaw, potem to, co potaniało, okazje, zestawy w toku i najnowsze. Obok siebie stoją różne rodzaje opakowań.
-// Stoją na niej tylko rzeczy, których najniższą cenę ma sklep z linkiem, żeby cena z półki była tą samą, którą widać po kliknięciu.
-const zLinkiem=(id,t)=>{const L=id?Oferty.dla(id,t):[];return L.some(o=>o.cena===L[0].cena&&Partner.sklep(o.url).href)};
-function polkaBox(skad){if(!kat||!Oferty.jest())return[];const L=[],byly=new Set,d=(i,t,kazda)=>{const p=i>=0&&kup1(i),x=p&&(kazda||zLinkiem(p.id,t))&&naPolke(i,t,skad);if(x&&!byly.has(x.id)){byly.add(x.id);L.push(x)}},f=tab==='katalog'&&$('kf-zestaw').value;
-  if(f!==''&&f!==false&&kup1(+f)){const T=Oferty.typy(kup1(+f).id);for(const t of T)d(+f,t);for(const t of T)d(+f,t,true)}
-  for(const w of potaniale())if(Alerty.zKlucza(w.karta))d(zestP(w),Alerty.zKlucza(w.karta)[1]);
-  if(skad!=='polka-srodek')for(const x of okazje())d(slo.zestawy.findIndex(z=>z.id===x.id),x.typ);
-  const{z}=moje(),tw=[...z.keys()].filter(i=>z.get(i)<ilZ[i]).sort((a,b)=>z.get(b)-z.get(a)).slice(0,5),no=slo.zestawy.map((x,i)=>i).filter(i=>kup1(i)&&!kup1(i).stary).sort((a,b)=>slo.zestawy[b].d.localeCompare(slo.zestawy[a].d)).slice(0,7),I=[...new Set([...tw,...no])];
-  const G=['booster','etb','box','bundle'].map((t,n)=>{const J=I.filter(i=>zLinkiem(kup1(i)?.id,t)),k=J.length?n%J.length:0;return[t,[...J.slice(k),...J.slice(0,k)]]});for(let r=0;r<I.length;r++)for(const[t,J]of G)if(J[r]!==undefined)d(J[r],t);return L.slice(0,f?16:14)}
-// Prawa półka: akcesoria narysowane z kartami użytkownika
-function polkaAkc(skad){if(!kat)return[];const mm=mamTeraz(),T=mm.length?najcenniejsze(mm,9):[],K=T.length?T.map(r=>({k:zAlbumu(r),n:r.nazwa,c:wartosc(r)?.zl||0,o:mini(zAlbumu(r))+obraz(zAlbumu(r),{jez:r.jezyk})})):ladne(kat.map((c,i)=>i).slice(-600),9).map(i=>{const k=karta(i);return{k,n:k.nazwa,c:0,o:mini(k)+obraz(k)}});
-  if(!K.length)return[];const nz=Wyglad.wczytaj().nazwa,n=mm.length;
-  return['magnes','koszulki','toploadery','albumy','strony','pudelka'].map((r,i)=>{const o=Oferty.akc(r)[0],x=K[i%Math.min(K.length,4)],d=T.length&&x.c>=50&&(r==='magnes'||r==='toploadery');return{id:r,foto:zdjecie(r),rys:r,ksztalt:'',kolor:kolor(x.k),obraz:x.o,obrazy:K.map(y=>y.o),podpis:nz,nazwa:Sklepy.AKCESORIA[r][0],opis:d?`na kartę ${x.n}, wartą ${Math.round(x.c)} zł`:r==='strony'&&n?`na ${ile(n,'kartę','karty','kart')}: ${Sklepy.naAlbum(n).strony}`:Sklepy.AKCESORIA[r][1],cena:o?'od '+zl(o.cena):'Zobacz ceny',a:`data-akc="${r}" data-skad="${skad}"`}})}
-function polki(){if(Polki.szeroko()&&kat)noweOferty();Polki.odswiez();if(tab==='sklep'){const e=$('sklep').querySelector('.polka.srodek');if(e){const A=polkaBox('polka-srodek'),B=polkaAkc('polka-srodek');Polki.wSrodku(e,A.flatMap((x,i)=>i%3===2&&B[(i-2)/3]?[x,B[(i-2)/3]]:[x]))}}}
-Polki.start({tryb:Wyglad.wczytaj().polki,zmiana:()=>polki(),dane:()=>({tytulL:'Boostery i boxy',tytulP:mamTeraz().length?'Dla Twoich kart':'Akcesoria do kart',lewa:polkaBox('polka-lewa'),prawa:polkaAkc('polka-prawa'),reklama:Partner.aktywni().length>0})});
+/* ---------- zdjęcia produktów ---------- */
+// Tylko prawdziwe: własne z pliku zdjecia.json albo od sklepów, które się zgodziły. Produkt bez zdjęcia ma samą nazwę i cenę, bez rysunku.
+let ZDJ={};const zleZ=new Set,zdjecie=k=>{const w=!zleZ.has(k)&&(ZDJ[k]||Oferty.zdjecie(k));return w?{src:w.p,zrodlo:w.z==='wlasne'?'':w.z,biale:!!w.b}:null};
+async function zdjecia(){try{const r=await fetch('zdjecia.json');if(r.ok)ZDJ=await r.json()}catch{}}
+document.addEventListener('error',e=>{const k=e.target.dataset?.fot;if(!k||zleZ.has(k))return;zleZ.add(k);if($('kup').open)rysujKup()},true);
+function cenaZeZdj(klucz,O){const f=zdjecie(klucz),c=najC(O)||'<p class="mut" style="margin:0">W sklepach z listy nie ma teraz ceny.</p>';
+  return f?`<div class="kupw"><span class="foto${f.biale?' biale':''}"><img data-fot="${esc(klucz)}" src="${esc(f.src)}" alt="" decoding="async"></span><div>${c}${f.zrodlo?`<small class="mut">Zdjęcie: ${esc(f.zrodlo)}</small>`:''}</div></div>`:c}
+
+/* ---------- panele po bokach ---------- */
+const Boki=utworzBoki({esc,zl,ile,karta,klucz,kartyZ,moje,cenaL:k=>Ceny.zbiorcza(k.karta)||cenaE(k),cenaK,naZl,kolor,obraz,maZycz,SERCE,kup1,dodatkowa,cenyList,serieAlbumu:serieA,od:Oferty.od,opl:i=>Opl.guzik(i),kat:()=>kat,slo:()=>slo,ilZ:()=>ilZ,tab:()=>tab,zycz:()=>zycz,poKluczu:()=>poKluczu,
+  zestaw:()=>tab==='katalog'?($('kf-zestaw').value===''?-1:+$('kf-zestaw').value):tab==='album'&&stanA==='jest'?seriaI():-1});
+function boki(){if(Boki.szeroko()&&kat)noweOferty();Boki.odswiez()}
 
 /* ---------- pilnowanie cen i powiadomienia ---------- */
 const naglZak=()=>{const n=zycz.length+obs.length;return`<div class="h"><h2>Zakupy</h2></div><div class="seg caly">${[['sklep','Boostery i boxy'],['zyczenia','Lista życzeń'+(n?` (${n})`:'')]].map(([t,l])=>`<button type="button" data-tab="${t}" aria-pressed="${tab===t}">${l}</button>`).join('')}</div>`};
