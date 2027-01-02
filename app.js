@@ -984,13 +984,16 @@ async function polacz(){try{db=await otworzMagazyn()}catch{stanA='brak';return}
 let plan=0;const poZmianie=()=>{if(!plan)plan=requestAnimationFrame(()=>{plan=0;rysuj();Opl.rysuj()})};
 function stopka(){if(!slo)return;const A=Partner.aktywni();$('foot-t').textContent='Katalog: otwarta baza TCGdex, stan z '+new Date(slo.stan+'T12:00').toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric'})+'. Nazwy i obrazy kart należą do Nintendo, Creatures, GAME FREAK i The Pokémon Company. Ta strona nie jest z nimi powiązana.'+(A.length?' Linki oznaczone „reklama” są partnerskie: za zakup możemy dostać prowizję.'+(A.some(n=>/amazon/i.test(n))?' Jako Partner Amazon zarabiam na kwalifikujących się zakupach.':''):'')}
 async function partnerzy(){try{const r=await fetch('partnerzy.json');if(r.ok&&Partner.ustaw(await r.json())){stopka();poZmianie()}}catch{}}
+// Przed przeładowaniem na nową wersję zapisuję miejsce na stronie, a po nim do niego wracam
+const doNowej=()=>{try{sessionStorage.setItem('miejsce',JSON.stringify({n:wpisN,y:scrollY,ile:ileK,p:filtryW()}))}catch{}location.reload()};
+const poNowej=()=>{try{const m=JSON.parse(sessionStorage.getItem('miejsce'));sessionStorage.removeItem('miejsce');return m?.n===wpisN?m:null}catch{return null}};
 async function rusz(){Oferty.zPamieci(ls);Grading.zPamieci(ls);Grading.wczytaj(ls).then(x=>{if(x){poZmianie();if($('kd').open)rysujKarte()}});partnerzy();zdjecia();const t=location.hash.slice(1),t0=t.split('?')[0];tab=WID.includes(t0)?t0:'start';const s=history.state;if(s?.n){wpisN=s.n;wpisG=s.g}else{wpisN=++wpisO;try{history.replaceState({n:wpisN,g:0,p:{}},'')}catch{}}rysuj();
-  await Promise.all([wczytajKatalog(),polacz()]);if(s?.p&&!$('q').value&&tab===t0)zWpisu(s.p);rysuj();zLinku();zKatalogu();zCeny();Wym.zHash();Ra.zHash();Wym.odswiez();odswiezKurs().then(pilnujCen);
+  await Promise.all([wczytajKatalog(),polacz()]);const P=poNowej(),p0=P?.p||s?.p;if(p0&&!$('q').value&&tab===t0){zWpisu(p0);if(P)ileK=P.ile}rysuj();if(P&&tab===t0&&!scrollY)wroc2(P.y);zLinku();zKatalogu();zCeny();Wym.zHash();Ra.zHash();Wym.odswiez();odswiezKurs().then(pilnujCen);
   const pr=/^proba-skanera(?:=(\d+))?$/.exec(t);if(pr&&kat)(await import('./proba.js')).proba({kat,slo,karta,adresObrazu,album,ile:+pr[1]||20});
   if(album.length)utrwal();Rz.przygotuj();await odswiezCeny(mojeKarty());zapiszDzien()}
 addEventListener('hashchange',zLinku);addEventListener('hashchange',zCeny);addEventListener('hashchange',zKatalogu);addEventListener('hashchange',Wym.zHash);addEventListener('hashchange',Ra.zHash);addEventListener('online',()=>{odswiezKurs();odswiezCeny(mojeKarty())});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&kat){Wym.odswiez();odswiezKurs();odswiezCeny(mojeKarty())}});
 Staty.obsluga($('statystyki'));
 rusz();
-if('serviceWorker'in navigator&&location.protocol==='https:'){const mial=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').catch(()=>{});const od=Date.now();navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!mial)return;if(Date.now()-od<2e4&&!document.querySelector('dialog[open]')&&!$('q').value)location.reload();else $('nowa').hidden=false});let spr=od;document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-spr>18e5){spr=Date.now();navigator.serviceWorker.getRegistration().then(r=>r?.update()).catch(()=>{})}})}
-$('nowa-ok').addEventListener('click',()=>location.reload());
+if('serviceWorker'in navigator&&location.protocol==='https:')import('./wersja.js').then(m=>{const W=m.pilnuj({$,toast,przeladuj:doNowej,zajety:()=>!!document.querySelector('dialog[open]')||!!$('q').value});$('menu').addEventListener('toggle',()=>{if($('menu').open)W.opis()});$('m-wersja').hidden=false}).catch(()=>{});
+$('nowa-ok').addEventListener('click',doNowej);

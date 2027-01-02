@@ -157,6 +157,7 @@ Czytnik tekstu ma około 9,5 MB i pobiera się przy pierwszym skanowaniu.
 | `rzadkosci.js`, `rzadkosci-widok.js`, `rzadkosci.json` | które rzadkości drożeją i jak wypada album |
 | `ruch.js` | które zestawy drożeją w miesiąc, kwartał, rok i od początku |
 | `trendy.js` | trzy trendy cen na miesiąc, kwartał i rok oraz sprawdzian prognoz |
+| `wersja.js` | pilnuje nowej wersji strony: pyta o nią przy każdym powrocie do aplikacji i sam ją wczytuje, a gdy ktoś ma otwarte okno, pokazuje pasek |
 | `boki.js` | panele po bokach strony na szerokim ekranie: zestawy i karty do zdobycia |
 | `oplaca.js`, `oplaca-widok.js` | „Booster czy pojedyncze karty?”: szanse trafienia, rachunek i okno |
 | `radar.js`, `radar-licz.js`, `radar-filtry.js`, `radar-wykresy.js` | filtry, sprawdzian, mapa i trend kart dla inwestujących |

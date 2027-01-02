@@ -1,7 +1,7 @@
 # Wpisuje do sw.js listy plików i numery wersji policzone z ich zawartości.
 # Uruchom po każdej zmianie plików strony: python3 narzedzia/wydaj.py
 # Nazwę, domenę i dane prowadzącego bierze ze strona.json i wpisuje je wszędzie, gdzie trzeba.
-import hashlib,html,json,os,re,sys
+import datetime,hashlib,html,json,os,re,sys
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 
 def zapisz(n,t):
@@ -57,13 +57,15 @@ def modul(n,plik,co):
     k=re.sub(r'^export ','',open(R+plik,encoding='utf8').read(),flags=re.M);assert not re.search(r'^import ',k,re.M),plik
     return f"const {n} = (() => {{\n{k}\nreturn {{ {co} }};\n}})();\n"
 open(R+'tlo.js','w',encoding='utf8').write("// Plik składany przez narzedzia/wydaj.py z ceny.js, oferty.js i alerty.js. Zmieniaj tamte pliki.\n'use strict';\n"+modul('Ceny','ceny.js','pobierz, rynek, kursEuro, zHistoria, ustawDolara')+modul('Oferty','oferty.js','wczytaj, najtaniej')+modul('Alerty','alerty.js','przejrzyj, powiadomienie, zKlucza'))
-PL=['./','styl.css','wyglad.js','app.js','rodzaj-opis.js','szukaj.js','szukaj-okno.js','folia.js','boki.js','historia.js','staty.js','grading.js','rzadkosci.js','rzadkosci-widok.js','rzadkosci.json','ruch.js','trendy.js','radar.js','radar-licz.js','radar-filtry.js','radar-wykresy.js','oplaca.js','oplaca-widok.js','wymiana.js','wymiana-widok.js','wymiana-siec.js','alerty.js','tlo.js','magazyn.js','ceny.js','skaner.js','sklepy.js','katalog.js','oferty.js','partnerzy.js','partnerzy.json','zdjecia.json','poprawki.json','karty.json','slowniki.json','manifest.webmanifest','zasady.html','prywatnosc.html','ikony/ikona-192.png','ikony/znak-96.png']+['skaner/'+f for f in('pracownik.js','decyzja.js','odcisk.wasm','odciski.bin','znaki.json')]+sorted('czcionki/'+f for f in os.listdir(R+'czcionki') if f.endswith('.woff2'))
+PL=['./','styl.css','wyglad.js','app.js','rodzaj-opis.js','szukaj.js','szukaj-okno.js','folia.js','boki.js','historia.js','staty.js','grading.js','rzadkosci.js','rzadkosci-widok.js','rzadkosci.json','ruch.js','trendy.js','radar.js','radar-licz.js','radar-filtry.js','radar-wykresy.js','oplaca.js','oplaca-widok.js','wersja.js','wymiana.js','wymiana-widok.js','wymiana-siec.js','alerty.js','tlo.js','magazyn.js','ceny.js','skaner.js','sklepy.js','katalog.js','oferty.js','partnerzy.js','partnerzy.json','zdjecia.json','poprawki.json','karty.json','slowniki.json','manifest.webmanifest','zasady.html','prywatnosc.html','ikony/ikona-192.png','ikony/znak-96.png']+['skaner/'+f for f in('pracownik.js','decyzja.js','odcisk.wasm','odciski.bin','znaki.json')]+sorted('czcionki/'+f for f in os.listdir(R+'czcionki') if f.endswith('.woff2'))
 DU=['skaner/'+f for f in('ort.wasm.min.mjs','ort-wasm-simd-threaded.mjs','ort-wasm-simd-threaded.wasm.gz','czytnik.onnx.gz','wykrywacz.onnx.gz')]
 def skrot(l):
     h=hashlib.sha256()
     for f in l:h.update(open(R+(f if f!='./' else 'index.html'),'rb').read())
     return h.hexdigest()[:10]
 p=R+'sw.js';s=open(p,encoding='utf8').read()
+# data wersji zmienia się tylko razem z plikami strony
+if f"const WERSJA = '{skrot(PL)}';" not in s or "const ZDNIA = '';" in s:s=re.sub(r"const ZDNIA = '[^']*';",f"const ZDNIA = '{datetime.datetime.now(datetime.timezone.utc):%Y-%m-%dT%H:%MZ}';",s)
 for a,b in((r"const WERSJA = '[^']*';",f"const WERSJA = '{skrot(PL)}';"),(r"const CZYTNIK = '[^']*';",f"const CZYTNIK = 'czytnik-{skrot(DU)}';"),(r'const DUZE = .*?;\n','const DUZE = '+json.dumps(DU)+';\n'),(r'const PLIKI = .*?;\n','const PLIKI = '+json.dumps(PL)+';\n')):
     assert len(re.findall(a,s))==1,a;s=re.sub(a,lambda m:b,s)
 open(p,'w',encoding='utf8').write(s);print('wersja',skrot(PL),len(PL),'plików; czytnik',skrot(DU))

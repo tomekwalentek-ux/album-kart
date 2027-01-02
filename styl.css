@@ -129,7 +129,7 @@ dialog::backdrop{background:#1d1514aa}
 #toast{position:fixed;inset:auto 16px 92px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;z-index:20;font-weight:600;border:0}
 
 /* ---- wersja z obrazami i cenami ---- */
-.nowa{display:flex;gap:12px;align-items:center;justify-content:center;background:var(--ink);color:var(--bg);padding:8px 16px}
+.nowa{position:fixed;inset:auto 12px calc(78px + env(safe-area-inset-bottom));z-index:20;max-width:420px;margin-inline:auto;display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:10px;box-shadow:0 12px 30px -10px #000b}.nowa[hidden]{display:none}@media(min-width:900px){.nowa{bottom:16px}}
 .pic,.chip{position:relative}.pocket .pic .ob,.karta .pic .ob,.chip .ob{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cena{color:var(--ink)!important;font-weight:600}
 .body h3{font-size:21px;margin-bottom:6px}.body h3+p{margin:0 0 10px}
