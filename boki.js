@@ -26,7 +26,7 @@ export function utworz(A) {
 
   /* ---------- prawy: karty do zdobycia ---------- */
   const wiersz = i => { const k = A.karta(i), c = A.cenaK(k), z = A.maZycz(k.karta); return `<li><button type="button" class="bk-k" data-i="${i}"><span class="chip" style="--c:${A.kolor(k)}">${esc(k.nr)}${A.obraz(k)}</span><span><b>${esc(k.nazwa)}</b><small>${esc(k.numer)}</small>${c ? `<strong class="num">${c}</strong>` : ''}</span></button><button type="button" class="serce" data-h="${i}" aria-pressed="${z}" aria-label="${z ? 'Usuń z życzeń' : 'Dodaj do życzeń'}: ${esc(k.nazwa)}">${A.SERCE}</button></li>`; };
-  const C = i => A.cenaL(A.karta(i)) || 0; // kolejność z jednej listy cen, żeby karta nie skakała, gdy dojdzie jej dokładna cena
+  const C = i => A.cenaL(A.karta(i)) || 0; // kolejność z jednej listy cen, żeby karta nie skakała, gdy dojdzie jej dokładna cena; bez tej listy nic nie podpowiadamy
   function prawy(f, n) {
     const { M, z: Ma } = A.moje(), brak = i => !M.has(A.klucz(i)), ilZ = A.ilZ();
     if (f >= 0 && !A.kartyZ(f).some(C)) f = -1; // zestaw bez cen

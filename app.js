@@ -653,7 +653,7 @@ function cenaZeZdj(klucz,O){const f=zdjecie(klucz),c=najC(O)||'<p class="mut" st
   return f?`<div class="kupw"><span class="foto${f.biale?' biale':''}"><img data-fot="${esc(klucz)}" src="${esc(f.src)}" alt="" decoding="async"></span><div>${c}${f.zrodlo?`<small class="mut">Zdjęcie: ${esc(f.zrodlo)}</small>`:''}</div></div>`:c}
 
 /* ---------- panele po bokach ---------- */
-const Boki=utworzBoki({esc,zl,ile,karta,klucz,kartyZ,moje,cenaL:k=>Ceny.zbiorcza(k.karta)||cenaE(k),cenaK,naZl,kolor,obraz,maZycz,SERCE,kup1,dodatkowa,cenyList,serieAlbumu:serieA,od:Oferty.od,opl:i=>Opl.guzik(i),kat:()=>kat,slo:()=>slo,ilZ:()=>ilZ,tab:()=>tab,zycz:()=>zycz,poKluczu:()=>poKluczu,
+const Boki=utworzBoki({esc,zl,ile,karta,klucz,kartyZ,moje,cenaL:k=>Ceny.zbiorczeZ()?Ceny.zbiorcza(k.karta)||cenaE(k):0,cenaK,naZl,kolor,obraz,maZycz,SERCE,kup1,dodatkowa,cenyList,serieAlbumu:serieA,od:Oferty.od,opl:i=>Opl.guzik(i),kat:()=>kat,slo:()=>slo,ilZ:()=>ilZ,tab:()=>tab,zycz:()=>zycz,poKluczu:()=>poKluczu,
   zestaw:()=>tab==='katalog'?($('kf-zestaw').value===''?-1:+$('kf-zestaw').value):tab==='album'&&stanA==='jest'?seriaI():-1});
 function boki(){if(Boki.szeroko()&&kat)noweOferty();Boki.odswiez()}
 
