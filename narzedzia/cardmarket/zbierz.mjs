@@ -1,7 +1,8 @@
-// Pobiera publiczny cennik Cardmarket i robi z niego trzy pliki:
+// Pobiera publiczny cennik Cardmarket i robi z niego cztery pliki:
 // cardmarket.json: ceny kart z poprawki.json, czyli tych, którym baza TCGdex przypisała cenę innej karty
 //   albo nie podaje żadnej europejskiej ceny. { v: 1, t: dzień cennika, c: { produkt: [[avg, low, trend, avg1, avg7, avg30], [to samo dla reverse holo]] } }
 // radar-ceny.json: cena każdej karty z „Radaru”, liczona tak samo jak na stronie karty. { v: 1, t: dzień cennika, c: { produkt: centy } }
+// ceny-kart.json: jedna cena dla każdej karty katalogu, na listy. { v: 1, t: dzień cennika, c: { zestaw: { numer: centy } } }
 // historia.json: cena kart z wyścigu rzadkości i z Radaru dzień po dniu, z niej ruch.mjs i radar.mjs liczą zmiany w Europie.
 //   { v: 1, d: [dni od 1970], c: { produkt: [centy, 0 gdy nie było ceny] } }
 // Użycie: node narzedzia/cardmarket/zbierz.mjs --wynik katalog [--historia dotychczasowa historia.json] [--radar radar.json] [--cennik plik.json]
@@ -9,7 +10,7 @@ import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { wczytaj, dzien, tekst } from '../rzadkosci/karty.mjs';
-import { srodek } from '../../ceny.js';
+import { srodek, ranga } from '../../ceny.js';
 
 const ADRES = 'https://downloads.s3.cardmarket.com/productCatalog/priceGuide/price_guide_6.json';
 const POLA = ['avg', 'low', 'trend', 'avg1', 'avg7', 'avg30'];
@@ -38,6 +39,17 @@ const ile = Object.keys(c).length;
 console.log(`Cennik z ${t}, produktów ${L.length}. Szukanych ${szukane.size}, z ceną ${ile}.`);
 if (ile < szukane.size / 2) throw new Error('Za mało trafień, zostawiam poprzednie ceny');
 
+/* ---------- wszystkie karty ---------- */
+// Ta sama wersja karty i ten sam produkt, które wybiera strona: najzwyklejszy wariant z numerem Cardmarket, a gdy baza ma zły numer, ten z poprawki.json
+const czytaj = async n => JSON.parse(await readFile(new URL('../../' + n, import.meta.url), 'utf8')), SL = await czytaj('slowniki.json'), P = new Map(L.map(p => [p.idProduct, p])), ck = {};
+let zc = 0, bez = 0;
+for (const k of await czytaj('karty.json')) {
+  const z = SL.zestawy[k[0]].id, W = k[8].map(v => [SL.warianty[v[0]], v[1]]).sort((a, b) => ranga(a[0]) - ranga(b[0])), w = W.find(x => x[1]) || W[0] || ['', 0], [zly, dobry] = zle[z]?.[k[1]] || [];
+  const p = /1st-edition/.test(w[0]) ? null : P.get(w[1] && w[1] !== zly ? w[1] : dobry || 0), ce = h => p ? srodek(POLA.map(x => kwota(p[x + h]))) : null, s = /^reverse/.test(w[0]) ? ce('-holo') || ce('') : ce('') || ce('-holo');
+  if (s) { (ck[z] ??= {})[k[1]] = Math.round(100 * s.eur); zc++; } else bez++;
+}
+console.log(`Wszystkie karty: z ceną ${zc}, bez ceny ${bez}.`);
+
 /* ---------- historia ---------- */
 const S = arg('historia') && existsSync(arg('historia')) ? JSON.parse(await readFile(arg('historia'), 'utf8')) : { v: 1, d: [], c: {} };
 if (S.v !== 1 || !Array.isArray(S.d) || !Object.values(S.c).every(w => w.length === S.d.length)) throw new Error('Dotychczasowa historia ma inną budowę, więc jej nie ruszam');
@@ -63,4 +75,5 @@ console.log(`Historia: ${dni.length} dni, od ${tekst(dni[0])} do ${tekst(dni[dni
 const kat = arg('wynik') || '.';
 await writeFile(join(kat, 'cardmarket.json'), JSON.stringify({ v: 1, t, c }));
 if (Object.keys(rc).length > 1000) await writeFile(join(kat, 'radar-ceny.json'), JSON.stringify({ v: 1, t, c: rc }));
+if (zc > 15000) await writeFile(join(kat, 'ceny-kart.json'), JSON.stringify({ v: 1, t, c: ck }));
 await writeFile(join(kat, 'historia.json'), JSON.stringify({ v: 1, d: dni, c: h }));

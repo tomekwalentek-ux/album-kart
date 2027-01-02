@@ -36,6 +36,25 @@ async function zCennika(k, nr) {
   return x ? { ...k, v: { ...k.v, [nr]: { n: x[0], h: x[1] || PUSTE } }, u: d.t, g: nr, r: 1 } : k;
 }
 
+// Najzwyklejszy wariant na początku: zwykła, holo, reverse, a dopiero potem folie, stemple i edycje. Od tego zależy, którą cenę widać na listach.
+export function ranga(k) { const [t, sub, st, fo, ju] = k.split('/'); return ({ normal: 0, holo: 1, reverse: 2 }[t] ?? 3) + (sub && sub !== 'unlimited' ? 10 : 0) + (st ? 10 : 0) + (fo ? 10 : 0) + (ju ? 20 : 0); }
+
+// Ceny wszystkich kart katalogu, po jednej na kartę, z tego samego zadania: { v, t: dzień cennika, c: { zestaw: { numer: centy } } }.
+// Służą listom, gdy przeglądarka nie zna jeszcze dokładnej ceny karty. Pobieram je dopiero wtedy, gdy ktoś otworzy listę kart.
+const KARTY = CENNIK.replace('cardmarket.json', 'ceny-kart.json');
+let zb = null, zbDo = 0;
+export const zbiorcza = id => { const i = id.lastIndexOf('-'), c = zb?.c[id.slice(0, i)]?.[id.slice(i + 1)]; return c ? c / 100 : 0; };
+export const zbiorczeZ = () => zb?.t || '';
+export async function wczytajZbiorcze() {
+  if (Date.now() < zbDo) return false;
+  zbDo = Date.now() + 3 * GODZINA;
+  try {
+    const r = await fetch(KARTY, { cache: 'no-cache' }), d = r.ok ? await r.json() : null, ok = d?.v === 1 && d.c && Date.now() - Date.parse(d.t) < 14 * 24 * GODZINA;
+    if (!ok) { zbDo = Date.now() + 6e4; return false; }
+    const nowe = d.t !== zb?.t; zb = d; return nowe;
+  } catch { zbDo = Date.now() + 6e4; return false; }
+}
+
 // Ceny w dolarach: h holo, n zwykła, r reverse, p pierwsza edycja. Najpierw główny produkt karty, potem jej rodzaje bez stempla.
 function zUSA(d) {
   const L = [d.pricing?.tcgplayer, ...(d.variants_detailed || []).filter(x => !x?.stamp?.some(s => s !== '1st-edition')).map(x => x?.pricing?.tcgplayer)].filter(Boolean);
