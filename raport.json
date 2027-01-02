@@ -1,0 +1,2241 @@
+{
+ "t": "2027-01-02T18:58:14.968Z",
+ "sklepy": [
+  {
+   "id": "crunnchy",
+   "nazwa": "Crunnchy",
+   "adres": "www.crunnchy.pl",
+   "stron": 2,
+   "kandydatow": 2,
+   "ofert": 1,
+   "odrzucone": {
+    "cena spoza zakresu": 1
+   },
+   "przyklady": [
+    "cena spoza zakresu: Pokemon TCG Pitch black Blister Binacle (159)"
+   ],
+   "map": 5,
+   "adresow": 663,
+   "sekundy": 12
+  },
+  {
+   "id": "xjoy",
+   "nazwa": "Xjoy",
+   "adres": "www.xjoy.pl",
+   "stron": 12,
+   "kandydatow": 12,
+   "ofert": 12,
+   "odrzucone": {},
+   "przyklady": [],
+   "map": 3,
+   "adresow": 9750,
+   "sekundy": 28
+  },
+  {
+   "id": "boostermania",
+   "nazwa": "Boostermania",
+   "adres": "boostermania.pl",
+   "stron": 3,
+   "kandydatow": 3,
+   "ofert": 0,
+   "odrzucone": {
+    "niedostępne": 1,
+    "brak ceny": 2
+   },
+   "przyklady": [],
+   "mapa": "404",
+   "map": 1,
+   "przeglad": 22,
+   "adresow": 3,
+   "podglad": [
+    "https://boostermania.pl/pokemon-tcg--perfect-order-booster-box-36szt"
+   ],
+   "sekundy": 37
+  },
+  {
+   "id": "cardfan",
+   "nazwa": "CardFan",
+   "adres": "www.cardfan.pl",
+   "stron": 7,
+   "kandydatow": 7,
+   "ofert": 1,
+   "odrzucone": {
+    "niedostępne": 6
+   },
+   "przyklady": [],
+   "mapa": "przegląd 404 https://www.cardfan.pl/pl/c/Delta-Reign/L3BsL2MvRGVsdGErUmVpZ24vMjEzLzEvZGVmYXVsdC8xL2ZfcHJvZHVjZXJfMjMvMQ==",
+   "map": 1,
+   "przeglad": 22,
+   "adresow": 7,
+   "sekundy": 40
+  },
+  {
+   "id": "zagrajnik",
+   "nazwa": "Zagrajnik",
+   "adres": "zagrajnik.shop",
+   "stron": 6,
+   "kandydatow": 6,
+   "ofert": 0,
+   "odrzucone": {
+    "niedostępne": 6
+   },
+   "przyklady": [],
+   "mapa": "404",
+   "map": 1,
+   "przeglad": 22,
+   "adresow": 6,
+   "sekundy": 41
+  },
+  {
+   "id": "strefamtg",
+   "nazwa": "Strefa MTG",
+   "adres": "strefamtg.pl",
+   "stron": 0,
+   "kandydatow": 0,
+   "ofert": 0,
+   "odrzucone": {},
+   "przyklady": [],
+   "mapa": "przegląd 503 https://strefamtg.pl/",
+   "map": 1,
+   "blad": "sklep odmawia: 503",
+   "przeglad": 1,
+   "adresow": 0
+  },
+  {
+   "id": "graal",
+   "nazwa": "Graal",
+   "adres": "sklep-graal.pl",
+   "stron": 9,
+   "kandydatow": 9,
+   "ofert": 7,
+   "odrzucone": {
+    "niedostępne": 2
+   },
+   "przyklady": [],
+   "map": 27,
+   "adresow": 11556,
+   "sekundy": 44
+  },
+  {
+   "id": "tcglove",
+   "nazwa": "TCG Love",
+   "adres": "www.tcglove.pl",
+   "stron": 12,
+   "kandydatow": 12,
+   "ofert": 7,
+   "odrzucone": {
+    "niedostępne": 5
+   },
+   "przyklady": [],
+   "mapa": "404",
+   "map": 1,
+   "przeglad": 22,
+   "adresow": 12,
+   "sekundy": 45
+  },
+  {
+   "id": "kraken",
+   "nazwa": "Kraken Shop",
+   "adres": "krakenshop.pl",
+   "stron": 11,
+   "kandydatow": 11,
+   "ofert": 4,
+   "odrzucone": {
+    "niedostępne": 7
+   },
+   "przyklady": [],
+   "map": 3,
+   "adresow": 426,
+   "sekundy": 21
+  },
+  {
+   "id": "mrpuggy",
+   "nazwa": "Mr Puggy",
+   "adres": "mrpuggy.pl",
+   "stron": 21,
+   "kandydatow": 21,
+   "ofert": 7,
+   "odrzucone": {
+    "niedostępne": 14
+   },
+   "przyklady": [],
+   "mapa": "404",
+   "map": 1,
+   "przeglad": 22,
+   "adresow": 21,
+   "sekundy": 71
+  },
+  {
+   "id": "pokegem",
+   "nazwa": "PokeGem Collector",
+   "adres": "www.pokegemcollector.pl",
+   "stron": 7,
+   "kandydatow": 7,
+   "ofert": 6,
+   "odrzucone": {
+    "niedostępne": 1
+   },
+   "przyklady": [],
+   "mapa": "404",
+   "map": 1,
+   "przeglad": 22,
+   "adresow": 7,
+   "sekundy": 35
+  },
+  {
+   "id": "hearts",
+   "nazwa": "Hearts Pub",
+   "adres": "hearts.pub",
+   "stron": 50,
+   "kandydatow": 50,
+   "ofert": 2,
+   "odrzucone": {
+    "niedostępne": 47,
+    "akcesoria": 1
+   },
+   "przyklady": [
+    "akcesoria: Mini Portfolio + Booster - Journey Together - Pokémon TCG: Scarlet & Violet (25)"
+   ],
+   "map": 5,
+   "adresow": 692,
+   "sekundy": 70
+  },
+  {
+   "id": "pokelab",
+   "nazwa": "PokeLab",
+   "adres": "poke-lab.pl",
+   "stron": 70,
+   "kandydatow": 70,
+   "ofert": 10,
+   "odrzucone": {
+    "niedostępne": 58,
+    "akcesoria": 2
+   },
+   "przyklady": [
+    "akcesoria: Pokémon TCG: Mega Evolution - 3-Pack Blister - Psyduck/Golduck (1 losowy blister) (89)",
+    "akcesoria: Pokémon TCG: Mega Evolution - Premium Checklane Blister - Tyranitar/Meowscarada (1 losowy  (29.99)"
+   ],
+   "map": 6,
+   "adresow": 556,
+   "sekundy": 88
+  },
+  {
+   "id": "planszostrefa",
+   "nazwa": "Planszostrefa",
+   "adres": "planszostrefa.pl",
+   "stron": 3,
+   "kandydatow": 3,
+   "ofert": 0,
+   "odrzucone": {
+    "niedostępne": 3
+   },
+   "przyklady": [],
+   "mapa": "404",
+   "map": 1,
+   "przeglad": 22,
+   "adresow": 3,
+   "sekundy": 40
+  },
+  {
+   "id": "bluegames",
+   "nazwa": "Blue Games",
+   "adres": "bluegames.pl",
+   "stron": 19,
+   "kandydatow": 19,
+   "ofert": 6,
+   "odrzucone": {
+    "niedostępne": 12,
+    "brak ceny": 1
+   },
+   "przyklady": [],
+   "map": 1,
+   "adresow": 11001,
+   "podglad": [
+    "https://bluegames.pl/pokemon-tcg-mega-evolution-pitch-black-boostery"
+   ],
+   "sekundy": 91
+  },
+  {
+   "id": "3trolle",
+   "nazwa": "3 Trolle",
+   "adres": "3trolle.pl",
+   "stron": 0,
+   "kandydatow": 0,
+   "ofert": 0,
+   "odrzucone": {},
+   "przyklady": [],
+   "mapa": "404",
+   "map": 1,
+   "przeglad": 22,
+   "adresow": 0,
+   "sekundy": 59
+  },
+  {
+   "id": "pokesmart",
+   "nazwa": "PokeSmart",
+   "adres": "pokesmart.pl",
+   "stron": 2,
+   "kandydatow": 2,
+   "ofert": 2,
+   "odrzucone": {},
+   "przyklady": [],
+   "mapa": "404",
+   "map": 1,
+   "przeglad": 22,
+   "adresow": 2,
+   "sekundy": 32
+  },
+  {
+   "id": "kartomaniak",
+   "nazwa": "Kartomaniak",
+   "adres": "kartomaniak.pl",
+   "stron": 6,
+   "kandydatow": 6,
+   "ofert": 3,
+   "odrzucone": {
+    "niedostępne": 3
+   },
+   "przyklady": [],
+   "mapa": "404",
+   "map": 1,
+   "przeglad": 22,
+   "adresow": 6,
+   "sekundy": 36
+  },
+  {
+   "id": "lootquest",
+   "nazwa": "LootQuest",
+   "adres": "lootquest.pl",
+   "stron": 47,
+   "kandydatow": 47,
+   "ofert": 35,
+   "odrzucone": {
+    "niedostępne": 11,
+    "cena spoza zakresu": 1
+   },
+   "przyklady": [
+    "cena spoza zakresu: Pokémon TCG: \"Evolving Skies\" - Booster (299.99)"
+   ],
+   "map": 7,
+   "adresow": 1976,
+   "akcesoria": {
+    "koszulki": 14,
+    "albumy": 12,
+    "toploadery": 3,
+    "magnes": 2,
+    "pudelka": 12
+   },
+   "akcStron": 51,
+   "sekundy": 134
+  },
+  {
+   "id": "flamberg",
+   "nazwa": "Flamberg",
+   "adres": "www.flamberg.com.pl",
+   "stron": 61,
+   "kandydatow": 61,
+   "ofert": 23,
+   "odrzucone": {
+    "niedostępne": 38
+   },
+   "przyklady": [],
+   "map": 4,
+   "adresow": 10836,
+   "akcesoria": {
+    "strony": 6,
+    "pudelka": 3,
+    "albumy": 3,
+    "koszulki": 4
+   },
+   "akcStron": 50,
+   "sekundy": 185
+  },
+  {
+   "id": "cardzhouse",
+   "nazwa": "CardzHouse",
+   "adres": "cardzhouse.pl",
+   "stron": 46,
+   "kandydatow": 46,
+   "ofert": 22,
+   "odrzucone": {
+    "niedostępne": 24
+   },
+   "przyklady": [],
+   "map": 7,
+   "adresow": 1253,
+   "akcesoria": {
+    "koszulki": 9,
+    "toploadery": 2,
+    "pudelka": 7,
+    "albumy": 11
+   },
+   "akcStron": 37,
+   "sekundy": 229
+  }
+ ],
+ "podejrzane": [],
+ "akcesoria": [
+  [
+   "lootquest",
+   "koszulki",
+   39.99,
+   "Koszulki Pokémon TCG: \"Pikachu 2019\" - 65szt."
+  ],
+  [
+   "lootquest",
+   "albumy",
+   199.99,
+   "Pokémon TCG: \"Poké Ball\" - Premium PRO-Binder 360"
+  ],
+  [
+   "lootquest",
+   "toploadery",
+   19.99,
+   "Toploadery \"Ultra PRO Regular Toploader\" Standard - 25szt."
+  ],
+  [
+   "lootquest",
+   "magnes",
+   24.99,
+   "Pokemon TCG: Ultra PRO ONE-TOUCH EDGE 35PT - Poke Ball"
+  ],
+  [
+   "lootquest",
+   "koszulki",
+   49.99,
+   "Koszulki Pokémon TCG: \"Lucario\" - 65szt."
+  ],
+  [
+   "lootquest",
+   "albumy",
+   64.99,
+   "Pokémon TCG: \"Pikachu\" - Portfolio 10x9"
+  ],
+  [
+   "lootquest",
+   "toploadery",
+   24.99,
+   "Toploadery \"Ultra PRO PREMIUM Toploader\" Standard - 25szt."
+  ],
+  [
+   "lootquest",
+   "pudelka",
+   14.99,
+   "Pokémon TCG: Mega Charizard X - 100+ Deck Box"
+  ],
+  [
+   "lootquest",
+   "koszulki",
+   35.99,
+   "Pokémon TCG: \"Snorlax & Munchlax\" - Koszulki na Karty 65szt."
+  ],
+  [
+   "lootquest",
+   "albumy",
+   164.99,
+   "Pokémon TCG: \"Elite Series: Pikachu\" 9-Pocket Zippered PRO-Binder 360"
+  ],
+  [
+   "lootquest",
+   "toploadery",
+   17.99,
+   "Gamegenic: Premium Toploading Exoshields - 25szt. (toploadery)"
+  ],
+  [
+   "lootquest",
+   "pudelka",
+   14.99,
+   "Pokémon TCG: Mega Charizard Y - 100+ Deck Box"
+  ],
+  [
+   "lootquest",
+   "koszulki",
+   35.99,
+   "Koszulki Pokémon TCG: \"Pikachu & Mimikyu\" - 65szt."
+  ],
+  [
+   "lootquest",
+   "albumy",
+   209.99,
+   "Pokémon TCG: \"Elite Series: Pikachu\" 12-Pocket Zippered PRO-Binder 480"
+  ],
+  [
+   "lootquest",
+   "pudelka",
+   19.99,
+   "Pokémon TCG: \"Lillie and Clefairy\" - 100+ Deck Box"
+  ],
+  [
+   "lootquest",
+   "magnes",
+   14.99,
+   "Ultra PRO ONE-TOUCH 23PT Black Border UV Magnetic Holder"
+  ],
+  [
+   "lootquest",
+   "koszulki",
+   35.99,
+   "Pokémon TCG: \"Trick Room\" - Koszulki na Karty 65szt."
+  ],
+  [
+   "lootquest",
+   "pudelka",
+   14.99,
+   "Ultra Pro: Pudełko Eclipse PRO 100+ - pacific blue (głębsze)"
+  ],
+  [
+   "lootquest",
+   "koszulki",
+   35.99,
+   "Pokémon TCG: \"Armarouge\" - Koszulki na Karty 65szt."
+  ],
+  [
+   "lootquest",
+   "albumy",
+   164.99,
+   "Pokémon TCG: \"Elite Series: Arceus\" 9-Pocket Zippered PRO-Binder 360"
+  ],
+  [
+   "lootquest",
+   "pudelka",
+   14.99,
+   "Ultra Pro: Pudełko Eclipse PRO 100+ - apple red (głębsze)"
+  ],
+  [
+   "lootquest",
+   "koszulki",
+   35.99,
+   "Pokémon TCG: \"Morning Meadow\" - Koszulki na Karty 65szt."
+  ],
+  [
+   "lootquest",
+   "albumy",
+   209.99,
+   "Pokémon TCG: \"Elite Series: Arceus\" 12-Pocket Zippered PRO-Binder 480"
+  ],
+  [
+   "lootquest",
+   "pudelka",
+   14.99,
+   "Ultra Pro: Pudełko Eclipse PRO 100+ - arctic white (głębsze)"
+  ],
+  [
+   "lootquest",
+   "koszulki",
+   35.99,
+   "Pokémon TCG: \"Tinkaton\" - Koszulki na Karty 65szt."
+  ],
+  [
+   "lootquest",
+   "albumy",
+   34.99,
+   "Pokémon TCG: \"Snorlax & Munchlax\" - Portfolio 10x4 +2xOversize"
+  ],
+  [
+   "lootquest",
+   "pudelka",
+   14.99,
+   "Ultra Pro: Pudełko Eclipse PRO 100+ - forest green (głębsze)"
+  ],
+  [
+   "lootquest",
+   "koszulki",
+   35.99,
+   "Pokémon TCG: \"Pikachu 2025\" - Koszulki na Karty 65szt."
+  ],
+  [
+   "lootquest",
+   "pudelka",
+   14.99,
+   "Ultra Pro: Pudełko Eclipse PRO 100+ - hot pink (głębsze)"
+  ],
+  [
+   "lootquest",
+   "koszulki",
+   35.99,
+   "Pokémon TCG: \"Charmander\" - Koszulki na Karty 65szt."
+  ],
+  [
+   "lootquest",
+   "albumy",
+   34.99,
+   "Pokémon TCG: \"Silver Tempest\" - Portfolio 10x4 +2xOversize"
+  ],
+  [
+   "lootquest",
+   "pudelka",
+   14.99,
+   "Ultra Pro: Pudełko Eclipse PRO 100+ - jet black (głębsze)"
+  ],
+  [
+   "lootquest",
+   "koszulki",
+   35.99,
+   "Pokémon TCG: \"Iono and Bellibolt\" - Koszulki na Karty 65szt."
+  ],
+  [
+   "lootquest",
+   "albumy",
+   34.99,
+   "Pokémon TCG: \"Crown Zenith - Zacian & Zamazenta\" - Portfolio 10x4 +2xOversize"
+  ],
+  [
+   "lootquest",
+   "pudelka",
+   14.99,
+   "Ultra Pro: Pudełko Eclipse PRO 100+ - lemon yellow (głębsze)"
+  ],
+  [
+   "lootquest",
+   "koszulki",
+   35.99,
+   "Pokémon TCG: Mega Charizard X - Koszulki na Karty 65szt."
+  ],
+  [
+   "lootquest",
+   "albumy",
+   54.99,
+   "Pokémon TCG: \"Crown Zenith - Zacian & Zamazenta\" - Portfolio 14x9"
+  ],
+  [
+   "lootquest",
+   "pudelka",
+   14.99,
+   "Ultra Pro: Pudełko Eclipse PRO 100+ - royal purple (głębsze)"
+  ],
+  [
+   "lootquest",
+   "koszulki",
+   35.99,
+   "Pokémon TCG: Mega Charizard Y - Koszulki na Karty 65szt."
+  ],
+  [
+   "lootquest",
+   "albumy",
+   54.99,
+   "Pokémon TCG: \"Frosted Forest\" - Portfolio 10x9"
+  ],
+  [
+   "lootquest",
+   "pudelka",
+   14.99,
+   "Ultra Pro: Pudełko Eclipse PRO 100+ - sky blue (głębsze)"
+  ],
+  [
+   "lootquest",
+   "koszulki",
+   35.99,
+   "Pokémon TCG: \"Lillie and Clefairy\" - Koszulki na Karty 65szt."
+  ],
+  [
+   "lootquest",
+   "albumy",
+   34.99,
+   "Pokémon TCG: \"Frosted Forest\" - Portfolio 10x4 +2xOversize"
+  ],
+  [
+   "flamberg",
+   "strony",
+   23,
+   "UG 18-Pocket Side-Loading Supreme Pages Standard Size White 10 szt."
+  ],
+  [
+   "flamberg",
+   "strony",
+   23,
+   "UG 18-Pocket Side-Loading Supreme Pages Standard Size Blue 10 szt."
+  ],
+  [
+   "flamberg",
+   "pudelka",
+   19,
+   "Ultra Pro: Pokémon - 100+ Deck Box - Lillie and Clefairy"
+  ],
+  [
+   "flamberg",
+   "strony",
+   23,
+   "UG 18-Pocket Side-Loading Supreme Pages Standard Size Red 10 szt."
+  ],
+  [
+   "flamberg",
+   "strony",
+   23,
+   "UG 18-Pocket Side-Loading Supreme Pages Standard Size Grey 10 szt."
+  ],
+  [
+   "flamberg",
+   "albumy",
+   65,
+   "Ultra Pro: Pokémon - 9-Pocket Portfolio - Mega Evolution - Perfect Order"
+  ],
+  [
+   "flamberg",
+   "pudelka",
+   129,
+   "Pudełko Ultra Pro - Galar Alcove Click Deck Box for Pokemon"
+  ],
+  [
+   "flamberg",
+   "strony",
+   2,
+   "Strona do segregatora 18-Pocket Side-Loading Supreme Page Standard Size Red"
+  ],
+  [
+   "flamberg",
+   "strony",
+   2,
+   "9-Pocket Pages "
+  ],
+  [
+   "flamberg",
+   "koszulki",
+   65,
+   "Ultra Pro: Pokémon - Apex Deck Protector Sleeves - Neon Kanto - Blastoise"
+  ],
+  [
+   "flamberg",
+   "koszulki",
+   65,
+   "Ultra Pro: Pokémon - Apex Deck Protector Sleeves - Neon Kanto - Venusaur"
+  ],
+  [
+   "flamberg",
+   "koszulki",
+   35,
+   "Ultra Pro: Pokémon - Deck Protector Sleeves - Mega Charizard Y (65 szt.) "
+  ],
+  [
+   "flamberg",
+   "pudelka",
+   19,
+   "Ultra Pro: Pokémon - Full View Deck Box - Koraidon"
+  ],
+  [
+   "flamberg",
+   "albumy",
+   45,
+   "Album Ultra-Pro: Pokémon - 4-Pocket Portfolio - Mega Evolution - Chaos Rising"
+  ],
+  [
+   "flamberg",
+   "albumy",
+   65,
+   "Ultra-Pro: Pokémon - Mega Evolution - Pitch Black - 9-Pocket Portfolio"
+  ],
+  [
+   "flamberg",
+   "koszulki",
+   42,
+   "UG KATANA Sleeves Standard Size Transparent (100)"
+  ],
+  [
+   "cardzhouse",
+   "koszulki",
+   44.99,
+   "Dragon Shield Purple – Matte Sleeves – Standard Size – 100 szt."
+  ],
+  [
+   "cardzhouse",
+   "toploadery",
+   24.99,
+   "Ultra-Pro: TOPLOADER Regular 3\"x4\" (25 szt.)"
+  ],
+  [
+   "cardzhouse",
+   "pudelka",
+   14.99,
+   "Ultra PRO Pokémon: Charmander Full View Deck Box"
+  ],
+  [
+   "cardzhouse",
+   "koszulki",
+   44.99,
+   "Dragon Shield Pink – Matte Sleeves – Standard Size – 100 szt."
+  ],
+  [
+   "cardzhouse",
+   "toploadery",
+   24.99,
+   "EliteGuards: Toploader (25 szt.)"
+  ],
+  [
+   "cardzhouse",
+   "albumy",
+   59.99,
+   "Ultra PRO Pokémon – Mega Evolution – 4-Pocket Portfolio – Mega Gardevoir & Mega Venusaur"
+  ],
+  [
+   "cardzhouse",
+   "pudelka",
+   99.99,
+   "Ultra PRO Pokémon: Eevee Alcove Flip Deck Box"
+  ],
+  [
+   "cardzhouse",
+   "koszulki",
+   44.99,
+   "Dragon Shield Yellow – Matte Sleeves – Standard Size – 100 szt."
+  ],
+  [
+   "cardzhouse",
+   "koszulki",
+   44.99,
+   "Dragon Shield White – Classic Sleeves – Standard Size – 100 szt."
+  ],
+  [
+   "cardzhouse",
+   "albumy",
+   79.99,
+   "Ultra PRO Pokémon – Mega Evolution: Ascended Heroes – 9-Pocket Portfolio"
+  ],
+  [
+   "cardzhouse",
+   "koszulki",
+   44.99,
+   "Dragon Shield Apple Green – Matte Sleeves – Standard Size – 100 szt"
+  ],
+  [
+   "cardzhouse",
+   "albumy",
+   199.99,
+   "Ultra-Pro: Pokémon - 9-Pocket Zippered Binder - Elite Series - Arceus"
+  ],
+  [
+   "cardzhouse",
+   "pudelka",
+   9.99,
+   "Ultra PRO: Solid Color Deck Box – White"
+  ],
+  [
+   "cardzhouse",
+   "koszulki",
+   44.99,
+   "Dragon Shield Crimson – Matte Sleeves – Standard Size – 100 szt."
+  ],
+  [
+   "cardzhouse",
+   "albumy",
+   59.99,
+   "Ultra PRO Pokémon – Mega Evolution: Phantasmal Flames – 4-Pocket Portfolio – Mega Gengar &"
+  ],
+  [
+   "cardzhouse",
+   "pudelka",
+   9.99,
+   "Ultra PRO: Solid Color Deck Box – Clear"
+  ],
+  [
+   "cardzhouse",
+   "koszulki",
+   44.99,
+   "Dragon Shield Sapphire – Matte Sleeves – Standard Size – 100 szt."
+  ],
+  [
+   "cardzhouse",
+   "albumy",
+   59.99,
+   "Ultra PRO Pokémon – Mega Evolution: Perfect Order – 4-Pocket Portfolio – Meowth & Mega Sta"
+  ],
+  [
+   "cardzhouse",
+   "pudelka",
+   9.99,
+   "Ultra PRO: Solid Color Deck Box – Red"
+  ],
+  [
+   "cardzhouse",
+   "koszulki",
+   44.99,
+   "Dragon Shield Black – Classic Sleeves – Standard Size – 100 szt."
+  ],
+  [
+   "cardzhouse",
+   "albumy",
+   129.99,
+   "Ultra-Pro: Pokémon - 9-Pocket Pikachu PRO-Binder"
+  ],
+  [
+   "cardzhouse",
+   "pudelka",
+   9.99,
+   "Ultra PRO: Solid Color Deck Box – Pink"
+  ],
+  [
+   "cardzhouse",
+   "koszulki",
+   10.99,
+   "Ultra-Pro: Koszulki na karty miękkie, przezroczyste (100 szt.)"
+  ],
+  [
+   "cardzhouse",
+   "albumy",
+   129.99,
+   "Ultra PRO Pokémon – Iono & Bellibolt – 9-Pocket PRO-BINDER"
+  ],
+  [
+   "cardzhouse",
+   "pudelka",
+   9.99,
+   "Ultra PRO: Solid Color Deck Box – Yellow"
+  ],
+  [
+   "cardzhouse",
+   "albumy",
+   129.99,
+   "Ultra-Pro: Pokémon - 9-Pocket Charmander PRO-Binder"
+  ],
+  [
+   "cardzhouse",
+   "albumy",
+   199.99,
+   "Ultra-Pro: Pokémon - 9-Pocket Zippered Binder - Elite Series - Lucario"
+  ],
+  [
+   "cardzhouse",
+   "albumy",
+   129.99,
+   "Ultra PRO Pokémon – Mega Charizard X & Mega Charizard Y – 9-Pocket PRO-BINDER"
+  ],
+  [
+   "cardzhouse",
+   "albumy",
+   199.99,
+   "Ultra-Pro: Pokémon – 9-Pocket Zippered Binder – Elite Series – Eevee"
+  ]
+ ],
+ "oferty": [
+  [
+   "crunnchy",
+   "30th",
+   "etb",
+   799,
+   1,
+   "",
+   "Pokémon TCG: 30th Celebration - Elite Trainer Box"
+  ],
+  [
+   "xjoy",
+   "me06",
+   "booster",
+   22.99,
+   1,
+   "",
+   "Pokémon TCG: ME06 - Delta Reign - Booster pack"
+  ],
+  [
+   "xjoy",
+   "me06",
+   "box",
+   849.99,
+   1,
+   "",
+   "Pokémon TCG: ME06 - Delta Reign - Booster Box(36)"
+  ],
+  [
+   "xjoy",
+   "30th",
+   "etb",
+   489.99,
+   1,
+   "",
+   "Pokémon TCG: 30th Celebration - Elite Trainer Box"
+  ],
+  [
+   "xjoy",
+   "30th",
+   "bundle",
+   299.99,
+   1,
+   "",
+   "Pokemon TCG: 30th Celebration - Booster Bundle"
+  ],
+  [
+   "xjoy",
+   "30th",
+   "booster",
+   49.99,
+   1,
+   "",
+   "Pokemon TCG: 30th Celebration - Booster Pack"
+  ],
+  [
+   "xjoy",
+   "me05",
+   "booster",
+   22.99,
+   1,
+   "",
+   "Pokémon TCG: ME05 - Pitch Black - Booster pack"
+  ],
+  [
+   "xjoy",
+   "me05",
+   "box",
+   799.99,
+   1,
+   "",
+   "Pokémon TCG: ME05 - Pitch Black - Booster Box(36)"
+  ],
+  [
+   "xjoy",
+   "me05",
+   "etb",
+   319.99,
+   1,
+   "",
+   "Pokémon TCG: ME05 - Pitch Black - Elite Trainer Box"
+  ],
+  [
+   "xjoy",
+   "me03",
+   "booster",
+   22.99,
+   1,
+   "",
+   "Pokémon TCG: ME03 - Perfect Order - Booster pack"
+  ],
+  [
+   "xjoy",
+   "me02.5",
+   "etb",
+   499.99,
+   1,
+   "",
+   "Pokemon TCG: Mega Evolution 2.5 - Ascended Heroes - Elite Trainer Box  - Dragonite"
+  ],
+  [
+   "xjoy",
+   "me02",
+   "etb",
+   489.99,
+   1,
+   "",
+   "Pokémon TCG: ME02 - Phantasmal Flames - Elite Trainer Box"
+  ],
+  [
+   "xjoy",
+   "sv10",
+   "etb",
+   489.99,
+   1,
+   "",
+   "Pokémon TCG: Scarlet & Violet - Destined Rivals - Elite Trainer Box"
+  ],
+  [
+   "cardfan",
+   "me03",
+   "blister",
+   59.9,
+   1,
+   "196214136649",
+   "Pokémon TCG: Mega Evolution - Perfect Order - Premium Checklane Blister zestaw dwóch sztuk"
+  ],
+  [
+   "graal",
+   "me06",
+   "booster",
+   24.9,
+   1,
+   "196214144590",
+   "Pokémon TCG: Mega Evolution - Delta Reign - Booster"
+  ],
+  [
+   "graal",
+   "30th",
+   "etb",
+   449,
+   1,
+   "196214144828",
+   "Pokémon TCG: 30th Celebration - Elite Trainer Box"
+  ],
+  [
+   "graal",
+   "30th",
+   "bundle",
+   269.9,
+   1,
+   "196214145207",
+   "Pokémon TCG: 30th Celebration - Booster Bundle"
+  ],
+  [
+   "graal",
+   "me05",
+   "etb",
+   345,
+   1,
+   "196214142138",
+   "Pokémon TCG: Mega Evolution - Pitch Black - Elite Trainer Box"
+  ],
+  [
+   "graal",
+   "me05",
+   "box",
+   799,
+   1,
+   "196214142893",
+   "Pokémon TCG: Mega Evolution - Pitch Black - Booster Box"
+  ],
+  [
+   "graal",
+   "me05",
+   "booster",
+   24.9,
+   1,
+   "196214142886",
+   "Pokémon TCG: Mega Evolution - Pitch Black - Booster"
+  ],
+  [
+   "graal",
+   "me04",
+   "booster",
+   24.9,
+   1,
+   "196214141032",
+   "Pokemon ME04 Chaos Rising Booster"
+  ],
+  [
+   "tcglove",
+   "me06",
+   "bundle",
+   199,
+   1,
+   "196214143999",
+   "Pokémon TCG: Mega Evolution – Delta Reign – Booster Bundle (6) EN"
+  ],
+  [
+   "tcglove",
+   "me06",
+   "booster",
+   25,
+   1,
+   "196214144590",
+   "Pokémon TCG: Mega Evolution – Delta Reign – Booster Pack EN"
+  ],
+  [
+   "tcglove",
+   "30th",
+   "booster",
+   39,
+   1,
+   "",
+   "Pokémon TCG: 30th Celebration - Booster Pack"
+  ],
+  [
+   "tcglove",
+   "me05",
+   "box",
+   839,
+   1,
+   "196214142893",
+   "Pokémon TCG: ME05 Pitch Black - Booster Box (36) EN"
+  ],
+  [
+   "tcglove",
+   "me05",
+   "bundle",
+   219,
+   1,
+   "196214142671",
+   "Pokémon TCG: ME05 Pitch Black Booster Bundle (6) EN"
+  ],
+  [
+   "tcglove",
+   "me05",
+   "booster",
+   25,
+   1,
+   "196214142886",
+   "Pokémon TCG: ME05 Pitch Black Booster Pack EN"
+  ],
+  [
+   "tcglove",
+   "me05",
+   "etb",
+   399,
+   1,
+   "196214142138",
+   "Pokémon TCG: ME05 Pitch Black Elite Trainer Box EN"
+  ],
+  [
+   "kraken",
+   "30th",
+   "etb",
+   649.99,
+   1,
+   "196214144828",
+   "Elite Trainer Box - Pokemon TCG: 30th Celebration"
+  ],
+  [
+   "kraken",
+   "me02.5",
+   "etb",
+   749.99,
+   1,
+   "196214132474",
+   "Elite Trainer Box - Pokemon TCG: Mega Evolution - Ascended Heroes"
+  ],
+  [
+   "kraken",
+   "me02",
+   "etb",
+   649.99,
+   1,
+   "196214124813",
+   "Elite Trainer Box - Pokemon TCG: Mega Evolution - Phantasmal Flames"
+  ],
+  [
+   "kraken",
+   "sv09",
+   "etb",
+   599.99,
+   1,
+   "196214108554",
+   "Elite Trainer Box - Pokemon TCG: Scarlet & Violet (SV 9) Journey Together"
+  ],
+  [
+   "mrpuggy",
+   "me06",
+   "booster",
+   24.99,
+   1,
+   "196214144590",
+   "Pokémon TCG: Mega Evolution - Delta Reign - Booster"
+  ],
+  [
+   "mrpuggy",
+   "me06",
+   "box",
+   849,
+   1,
+   "196214144606",
+   "Pokémon TCG: Mega Evolution - Delta Reign - Booster Box (36)"
+  ],
+  [
+   "mrpuggy",
+   "me06",
+   "etb",
+   369.99,
+   1,
+   "196214143906",
+   "Pokémon TCG: Mega Evolution - Delta Reign - Elite Trainer Box"
+  ],
+  [
+   "mrpuggy",
+   "30th",
+   "etb",
+   479.99,
+   1,
+   "196214144828",
+   "Pokémon TCG: 30th Celebration - Elite Trainer Box"
+  ],
+  [
+   "mrpuggy",
+   "me05",
+   "booster",
+   22.99,
+   1,
+   "196214142886",
+   "Pokémon TCG: Mega Evolution - Pitch Black - Booster"
+  ],
+  [
+   "mrpuggy",
+   "me04",
+   "booster",
+   24.99,
+   1,
+   "",
+   "Pokémon TCG: Mega Evolution – Chaos Rising – Booster"
+  ],
+  [
+   "mrpuggy",
+   "me04",
+   "box",
+   849.99,
+   1,
+   "196214141049",
+   "Pokémon TCG: Mega Evolution – Chaos Rising – Booster Box"
+  ],
+  [
+   "pokegem",
+   "me06",
+   "box",
+   850,
+   1,
+   "",
+   "Pokemon TCG: Mega Evolution - Delta Reign - Booster Display (36)"
+  ],
+  [
+   "pokegem",
+   "me06",
+   "etb",
+   350,
+   1,
+   "",
+   "Pokemon TCG: Mega Evolution - Delta Reign - Elite Trainer Box"
+  ],
+  [
+   "pokegem",
+   "30th",
+   "etb",
+   450,
+   1,
+   "",
+   "Pokémon TCG: 30th Celebration - Elite Trainer Box"
+  ],
+  [
+   "pokegem",
+   "me02.5",
+   "etb",
+   520,
+   1,
+   "",
+   "Pokémon TCG: Mega Evolution - Ascended Heroes - Elite Trainer Box - Dragonite"
+  ],
+  [
+   "pokegem",
+   "me02",
+   "etb",
+   450,
+   1,
+   "",
+   "Pokémon TCG: Mega Evolution - Phantasmal Flames - Elite Trainer Box"
+  ],
+  [
+   "pokegem",
+   "sv10",
+   "etb",
+   450,
+   1,
+   "",
+   "Pokemon TCG: Destined Rivals - Elite Trainer Box"
+  ],
+  [
+   "hearts",
+   "me05",
+   "etb",
+   289,
+   1,
+   "196214142138",
+   "Elite Trainer Box - Pitch Black - Pokémon TCG: Mega Evolution"
+  ],
+  [
+   "hearts",
+   "me02",
+   "etb",
+   409,
+   1,
+   "196214124813",
+   "Elite Trainer Box - Phantasmal Flames - Pokémon TCG: Mega Evolution"
+  ],
+  [
+   "pokelab",
+   "me06",
+   "box",
+   799,
+   1,
+   "",
+   "Pokemon TCG: Mega Evolution - Delta Reign - Booster Box"
+  ],
+  [
+   "pokelab",
+   "me06",
+   "etb",
+   349,
+   1,
+   "",
+   "Pokemon TCG: Mega Evolution - Delta Reign - Elite Trainer Box"
+  ],
+  [
+   "pokelab",
+   "me06",
+   "booster",
+   23,
+   1,
+   "",
+   "Pokemon TCG: Mega Evolution - Delta Reign - Booster Pack"
+  ],
+  [
+   "pokelab",
+   "30th",
+   "booster",
+   40,
+   1,
+   "",
+   "Pokemon TCG: 30th Celebration - Booster Pack"
+  ],
+  [
+   "pokelab",
+   "me05",
+   "box",
+   849,
+   1,
+   "",
+   "Pokemon TCG: Mega Evolution - Pitch Black - Booster Box"
+  ],
+  [
+   "pokelab",
+   "me05",
+   "booster",
+   25,
+   1,
+   "",
+   "Pokemon TCG: Mega Evolution - Pitch Black - Booster Pack"
+  ],
+  [
+   "pokelab",
+   "me04",
+   "booster",
+   25,
+   1,
+   "",
+   "Pokemon TCG: Mega Evolution - Chaos Rising - Booster Pack"
+  ],
+  [
+   "pokelab",
+   "me02.5",
+   "etb",
+   479,
+   1,
+   "",
+   "Pokémon TCG: Mega Evolution - Ascended Heroes - Elite Trainer Box - Dragonite"
+  ],
+  [
+   "pokelab",
+   "sv10",
+   "booster",
+   40,
+   1,
+   "196214111189",
+   "Pokemon TCG: Scarlet & Violet - Destined Rivals - Booster Pack"
+  ],
+  [
+   "pokelab",
+   "sv08.5",
+   "bundle",
+   549,
+   1,
+   "196214106130",
+   "Pokemon TCG: Prismatic Evolutions - Booster Bundle"
+  ],
+  [
+   "bluegames",
+   "30th",
+   "etb",
+   599,
+   1,
+   "",
+   "Pokémon TCG 30th Celebration - Elite Trainer Box "
+  ],
+  [
+   "bluegames",
+   "me05",
+   "box",
+   799,
+   1,
+   "",
+   "Pokémon TCG Mega Evolution - Pitch Black - Booster Display (36)"
+  ],
+  [
+   "bluegames",
+   "me05",
+   "booster",
+   27.9,
+   1,
+   "",
+   "Pokémon TCG Mega Evolution - Pitch Black - Booster nr 1"
+  ],
+  [
+   "bluegames",
+   "me05",
+   "booster",
+   27.9,
+   1,
+   "",
+   "Pokémon TCG Mega Evolution - Pitch Black - Booster nr 2"
+  ],
+  [
+   "bluegames",
+   "me05",
+   "booster",
+   27.9,
+   1,
+   "",
+   "Pokémon TCG Mega Evolution - Pitch Black - Booster nr 3"
+  ],
+  [
+   "bluegames",
+   "me05",
+   "booster",
+   27.9,
+   1,
+   "",
+   "Pokémon TCG Mega Evolution - Pitch Black - Booster nr 4"
+  ],
+  [
+   "pokesmart",
+   "30th",
+   "bundle",
+   279.99,
+   1,
+   "",
+   "Pokémon TCG: 30th Celebration - Booster Bundle"
+  ],
+  [
+   "pokesmart",
+   "30th",
+   "etb",
+   479.99,
+   1,
+   "",
+   "Pokemon TCG: 30th Celebration - Elite Trainer Box"
+  ],
+  [
+   "kartomaniak",
+   "me06",
+   "box",
+   799.99,
+   1,
+   "196214144606",
+   "Pokemon TCG: Mega Evolution - Delta Reign - Booster Display"
+  ],
+  [
+   "kartomaniak",
+   "30th",
+   "etb",
+   499.99,
+   1,
+   "196214144828",
+   "Pokemon TCG: 30th Celebration - Elite Trainer Box"
+  ],
+  [
+   "kartomaniak",
+   "me02.5",
+   "etb",
+   649.99,
+   1,
+   "",
+   "Pokemon TCG: Mega Evolution - Ascended Heroes - Elite Trainer Box - Dragonite"
+  ],
+  [
+   "lootquest",
+   "me06",
+   "booster",
+   24.99,
+   1,
+   "",
+   "Pokémon TCG: Delta Reign - Booster"
+  ],
+  [
+   "lootquest",
+   "30th",
+   "etb",
+   599.99,
+   1,
+   "",
+   "Pokémon TCG: 30th Celebration - Elite Trainer Box"
+  ],
+  [
+   "lootquest",
+   "30th",
+   "bundle",
+   399.99,
+   1,
+   "",
+   "Pokémon TCG: 30th Celebration - Booster Bundle"
+  ],
+  [
+   "lootquest",
+   "me05",
+   "box",
+   899.99,
+   1,
+   "",
+   "Pokémon TCG: Pitch Black - Booster Box"
+  ],
+  [
+   "lootquest",
+   "me05",
+   "etb",
+   499.99,
+   1,
+   "",
+   "Pokémon TCG: Pitch Black - Elite Trainer Box"
+  ],
+  [
+   "lootquest",
+   "me05",
+   "booster",
+   29.99,
+   1,
+   "",
+   "Pokémon TCG: Pitch Black - Booster"
+  ],
+  [
+   "lootquest",
+   "me04",
+   "box",
+   899.99,
+   1,
+   "",
+   "Pokémon TCG: Chaos Rising - Booster Box"
+  ],
+  [
+   "lootquest",
+   "me04",
+   "etb",
+   499.99,
+   1,
+   "",
+   "Pokémon TCG: Chaos Rising - Elite Trainer Box"
+  ],
+  [
+   "lootquest",
+   "me04",
+   "booster",
+   29.99,
+   1,
+   "",
+   "Pokémon TCG: Chaos Rising - Booster"
+  ],
+  [
+   "lootquest",
+   "me03",
+   "booster",
+   49.99,
+   1,
+   "",
+   "Pokémon TCG: Perfect Order - Booster"
+  ],
+  [
+   "lootquest",
+   "me02.5",
+   "etb",
+   999.99,
+   1,
+   "",
+   "Pokémon TCG: Ascended Heroes - Elite Trainer Box - Dragonite"
+  ],
+  [
+   "lootquest",
+   "me02.5",
+   "bundle",
+   419.99,
+   1,
+   "",
+   "Pokémon TCG: Ascended Heroes - Booster Bundle"
+  ],
+  [
+   "lootquest",
+   "me02",
+   "box",
+   1699.99,
+   1,
+   "",
+   "Pokémon TCG: Phantasmal Flames - Booster Box"
+  ],
+  [
+   "lootquest",
+   "me02",
+   "etb",
+   599.99,
+   1,
+   "",
+   "Pokémon TCG: Phantasmal Flames - Elite Trainer Box - Charizard"
+  ],
+  [
+   "lootquest",
+   "me02",
+   "booster",
+   59.99,
+   1,
+   "",
+   "Pokémon TCG: Phantasmal Flames - Booster"
+  ],
+  [
+   "lootquest",
+   "me01",
+   "booster",
+   39.99,
+   1,
+   "",
+   "Pokémon TCG: Mega Evolution - Booster"
+  ],
+  [
+   "lootquest",
+   "me01",
+   "box",
+   1399.99,
+   1,
+   "",
+   "Pokémon TCG: Mega Evolution - Booster Box"
+  ],
+  [
+   "lootquest",
+   "sv10",
+   "etb",
+   699.99,
+   1,
+   "",
+   "Pokémon TCG: Destined Rivals - Elite Trainer Box"
+  ],
+  [
+   "lootquest",
+   "sv09",
+   "etb",
+   899.99,
+   1,
+   "",
+   "Pokémon TCG: Journey Together - Elite Trainer Box"
+  ],
+  [
+   "lootquest",
+   "sv09",
+   "box",
+   1599.99,
+   1,
+   "",
+   "Pokémon TCG: Journey Together - Booster Box"
+  ],
+  [
+   "lootquest",
+   "sv09",
+   "booster",
+   39.99,
+   1,
+   "",
+   "Pokémon TCG: Journey Together - Booster"
+  ],
+  [
+   "lootquest",
+   "sv08.5",
+   "bundle",
+   599.99,
+   1,
+   "",
+   "Pokémon TCG: Prismatic Evolutions - Booster Bundle"
+  ],
+  [
+   "lootquest",
+   "sv08.5",
+   "etb",
+   899.99,
+   1,
+   "",
+   "Pokémon TCG: Prismatic Evolutions - Elite Trainer Box"
+  ],
+  [
+   "lootquest",
+   "sv08",
+   "etb",
+   729.99,
+   1,
+   "",
+   "Pokémon TCG: Surging Sparks - Elite Trainer Box"
+  ],
+  [
+   "lootquest",
+   "sv08",
+   "bnb",
+   299.99,
+   1,
+   "",
+   "Pokémon TCG: Surging Sparks - Build & Battle / Prerelease Box"
+  ],
+  [
+   "lootquest",
+   "sv06.5",
+   "booster",
+   49.99,
+   1,
+   "",
+   "Pokémon TCG: Shrouded Fable - Booster"
+  ],
+  [
+   "lootquest",
+   "sv04.5",
+   "etb",
+   1599.99,
+   1,
+   "",
+   "Pokémon TCG: Paldean Fates - Elite Trainer Box"
+  ],
+  [
+   "lootquest",
+   "sv04.5",
+   "bundle",
+   749.99,
+   1,
+   "",
+   "Pokémon TCG: Paldean Fates - Booster Bundle"
+  ],
+  [
+   "lootquest",
+   "sv04.5",
+   "booster",
+   149.99,
+   1,
+   "",
+   "Pokémon TCG: Paldean Fates - Booster"
+  ],
+  [
+   "lootquest",
+   "sv03",
+   "booster",
+   49.99,
+   1,
+   "",
+   "Pokémon TCG: Obsidian Flames - Booster"
+  ],
+  [
+   "lootquest",
+   "sv01",
+   "etb",
+   599.99,
+   1,
+   "",
+   "Pokémon TCG: Scarlet & Violet - Koraidon - Elite Trainer Box"
+  ],
+  [
+   "lootquest",
+   "swsh11",
+   "booster",
+   99.99,
+   1,
+   "",
+   "Pokémon TCG: Lost Origin - Booster"
+  ],
+  [
+   "lootquest",
+   "swsh9",
+   "etb",
+   999.99,
+   1,
+   "",
+   "Pokémon TCG: \"Brilliant Stars\" - Elite Trainer Box"
+  ],
+  [
+   "lootquest",
+   "swsh6",
+   "booster",
+   89.99,
+   1,
+   "",
+   "Pokémon TCG: \"Chilling Reign\" - Booster"
+  ],
+  [
+   "lootquest",
+   "swsh5",
+   "booster",
+   79.99,
+   1,
+   "",
+   "Pokémon TCG: \"Battle Styles\" - Booster"
+  ],
+  [
+   "flamberg",
+   "me06",
+   "booster",
+   25,
+   1,
+   "",
+   "Pokémon TCG: Mega Evolution - Delta Reign Booster"
+  ],
+  [
+   "flamberg",
+   "me06",
+   "box",
+   900,
+   1,
+   "",
+   "Pokémon TCG: Mega Evolution - Delta Reign Booster Box"
+  ],
+  [
+   "flamberg",
+   "me06",
+   "blister3",
+   79,
+   1,
+   "",
+   "Pokémon TCG: Mega Evolution - Delta Reign - 3-Pack Blister"
+  ],
+  [
+   "flamberg",
+   "30th",
+   "booster",
+   50,
+   1,
+   "",
+   "Pokémon TCG: 30th Celebration - Booster"
+  ],
+  [
+   "flamberg",
+   "30th",
+   "bundle",
+   300,
+   1,
+   "",
+   "Pokémon TCG: 30th Celebration - Booster Bundle"
+  ],
+  [
+   "flamberg",
+   "30th",
+   "etb",
+   725,
+   1,
+   "",
+   "Pokémon TCG: 30th Celebration - Elite Trainer Box"
+  ],
+  [
+   "flamberg",
+   "me05",
+   "booster",
+   25,
+   1,
+   "",
+   "Pokémon TCG: Mega Evolution - Pitch Black Booster"
+  ],
+  [
+   "flamberg",
+   "me05",
+   "box",
+   900,
+   1,
+   "",
+   "Pokémon TCG: Mega Evolution - Pitch Black Booster Box"
+  ],
+  [
+   "flamberg",
+   "me05",
+   "etb",
+   369,
+   1,
+   "",
+   "Pokémon TCG: Mega Evolution - Pitch Black - Elite Trainer Box "
+  ],
+  [
+   "flamberg",
+   "me05",
+   "blister3",
+   99,
+   1,
+   "",
+   "Pokémon TCG: Mega Evolution - Pitch Black - 3-Pack Blister"
+  ],
+  [
+   "flamberg",
+   "me04",
+   "box",
+   900,
+   1,
+   "",
+   "Pokémon TCG: Mega Evolution - Chaos Rising Booster Box"
+  ],
+  [
+   "flamberg",
+   "me04",
+   "etb",
+   449,
+   1,
+   "",
+   "Pokémon TCG: Mega Evolution - Chaos Rising - Elite Trainer Box "
+  ],
+  [
+   "flamberg",
+   "me03",
+   "blister3",
+   94,
+   1,
+   "",
+   "Pokémon TCG: Mega Evolution - Perfect Order - 3-Pack Blister - Chikorita"
+  ],
+  [
+   "flamberg",
+   "me03",
+   "blister",
+   39,
+   1,
+   "",
+   "Pokémon TCG: Mega Evolution - Perfect Order - Premium Checklane Blister - Meganium/Bayleef/Chikorita"
+  ],
+  [
+   "flamberg",
+   "me03",
+   "blister",
+   39,
+   1,
+   "",
+   "Pokémon TCG: Mega Evolution - Perfect Order - Premium Checklane Blister - Cinderace/Raboot/Scorbunny"
+  ],
+  [
+   "flamberg",
+   "me03",
+   "booster",
+   25,
+   1,
+   "",
+   "Pokémon TCG: Mega Evolution Perfect Order- Booster"
+  ],
+  [
+   "flamberg",
+   "me03",
+   "box",
+   900,
+   1,
+   "",
+   "Pokémon TCG: Mega Evolution Perfect Order- Booster Box (36 boosterów)"
+  ],
+  [
+   "flamberg",
+   "me02.5",
+   "booster",
+   69,
+   1,
+   "",
+   "Pokémon TCG: Mega Evolution Ascended Heroes - Booster"
+  ],
+  [
+   "flamberg",
+   "me02.5",
+   "bundle",
+   414,
+   1,
+   "",
+   "Pokémon TCG: Mega Evolution Ascended Heroes - Booster Bundle 6 boosterów"
+  ],
+  [
+   "flamberg",
+   "me01",
+   "blister",
+   39,
+   1,
+   "",
+   "Pokémon TCG: Mega Evolution - Premium Checklane Blister - Meowscarada"
+  ],
+  [
+   "flamberg",
+   "me01",
+   "blister",
+   39,
+   1,
+   "",
+   "Pokémon TCG: Mega Evolution - Premium Checklane Blister - Tyranitar"
+  ],
+  [
+   "flamberg",
+   "sv10",
+   "etb",
+   489,
+   1,
+   "",
+   "Pokémon TCG: Scarlet & Violet - Destined Rivals - Elite Trainer Box"
+  ],
+  [
+   "flamberg",
+   "sv03.5",
+   "booster",
+   151,
+   1,
+   "",
+   "Scarlet and Violet 151 - Pojedynczy Booster Pokémon TCG "
+  ],
+  [
+   "cardzhouse",
+   "me06",
+   "blister3",
+   99.99,
+   1,
+   "196214144064",
+   "Pokémon TCG: Mega Evolution - Delta Reign - 3-Pack"
+  ],
+  [
+   "cardzhouse",
+   "me06",
+   "box",
+   799.99,
+   1,
+   "196214144606",
+   "Pokémon TCG: Mega Evolution - Delta Reign - Booster Box"
+  ],
+  [
+   "cardzhouse",
+   "me06",
+   "pol",
+   449.99,
+   1,
+   "",
+   "Pokémon TCG: Mega Evolution - Delta Reign - Half Booster Box"
+  ],
+  [
+   "cardzhouse",
+   "me06",
+   "blister",
+   34.99,
+   1,
+   "196214144415",
+   "Pokémon TCG: Mega Evolution - Delta Reign - Checklane Blister"
+  ],
+  [
+   "cardzhouse",
+   "me06",
+   "etb",
+   399.99,
+   1,
+   "196214143906",
+   "Pokémon TCG: Mega Evolution - Delta Reign - Elite Trainer Box"
+  ],
+  [
+   "cardzhouse",
+   "me06",
+   "booster",
+   22.99,
+   1,
+   "196214144590",
+   "Pokémon TCG: Mega Evolution - Delta Reign - Booster"
+  ],
+  [
+   "cardzhouse",
+   "me06",
+   "booster",
+   24.99,
+   1,
+   "",
+   "Pokémon TCG: Mega Evolution - Delta Reign - Sleeved Booster"
+  ],
+  [
+   "cardzhouse",
+   "30th",
+   "bundle",
+   319.99,
+   1,
+   "196214145207",
+   "Pokémon TCG: 30th Celebration - Booster Bundle"
+  ],
+  [
+   "cardzhouse",
+   "30th",
+   "etb",
+   499.99,
+   1,
+   "196214144828",
+   "Pokémon TCG: 30th Celebration - Elite Trainer Box"
+  ],
+  [
+   "cardzhouse",
+   "30th",
+   "booster",
+   59.99,
+   1,
+   "",
+   "Pokémon TCG: 30th Celebration - Booster"
+  ],
+  [
+   "cardzhouse",
+   "me05",
+   "blister",
+   49.99,
+   1,
+   "196214142657",
+   "Pokémon TCG: Mega Evolution - Pitch Black - Premium Checklane Blister"
+  ],
+  [
+   "cardzhouse",
+   "me05",
+   "blister3",
+   99.99,
+   1,
+   "196214142404",
+   "Pokémon TCG: Mega Evolution - Pitch Black - 3-Pack Blister"
+  ],
+  [
+   "cardzhouse",
+   "me05",
+   "etb",
+   359.99,
+   1,
+   "196214142138",
+   "Pokémon TCG: Mega Evolution - Pitch Black - Elite Trainer Box"
+  ],
+  [
+   "cardzhouse",
+   "me04",
+   "pol",
+   499.99,
+   1,
+   "5060705221105",
+   "Pokémon TCG – Mega Evolution: Chaos Rising – Half Booster Box"
+  ],
+  [
+   "cardzhouse",
+   "me04",
+   "booster",
+   27.99,
+   1,
+   "196214141032",
+   "Pokémon TCG: Mega Evolution - Chaos Rising - Booster"
+  ],
+  [
+   "cardzhouse",
+   "me03",
+   "blister",
+   49.99,
+   1,
+   "196214136649",
+   "Pokémon TCG: Mega Evolution - Perfect Order - Premium Checklane Blister"
+  ],
+  [
+   "cardzhouse",
+   "me02.5",
+   "etb",
+   699.99,
+   1,
+   "196214132474",
+   "Pokémon TCG: Mega Evolution - Ascended Heroes - Elite Trainer Box"
+  ],
+  [
+   "cardzhouse",
+   "me02",
+   "etb",
+   699.99,
+   1,
+   "196214124813",
+   "Pokémon TCG: Mega Evolution - Phantasmal Flames - Elite Trainer Box"
+  ],
+  [
+   "cardzhouse",
+   "sv10",
+   "box",
+   1899.99,
+   1,
+   "196214111189",
+   "Pokémon TCG: Scarlet & Violet – Destined Rivals Booster Box"
+  ],
+  [
+   "cardzhouse",
+   "sv10",
+   "etb",
+   579.99,
+   1,
+   "196214111523",
+   "Pokémon TCG: Scarlet & Violet - Destined Rivals Elite Trainer Box"
+  ],
+  [
+   "cardzhouse",
+   "sv10",
+   "booster",
+   49.99,
+   1,
+   "196214111172",
+   "Pokémon TCG: Scarlet & Violet – Destined Rivals Booster"
+  ],
+  [
+   "cardzhouse",
+   "sv02",
+   "etb",
+   999.99,
+   1,
+   "820650853661",
+   "Pokémon TCG: Scarlet & Violet - Paldea Evolved Elite Trainer Box"
+  ]
+ ]
+}
