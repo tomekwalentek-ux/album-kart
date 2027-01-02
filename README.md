@@ -117,6 +117,7 @@ Na szerokim ekranie obok treści stoją panele z `boki.js`: po lewej zestawy, po
 
 - Komuś, kto zbiera zestaw, podpowiadamy karty do 300 zł (`LIMIT`). Kto nie ma z niego żadnej karty, widzi najcenniejsze.
 - Produktów nie rysujemy. Rysunek boostera wyglądał jak prawdziwy towar i wprowadzał w błąd. Zdjęcie pojawia się tylko w oknie z cenami i tylko takie, do którego mamy prawo (`zdjecia.json`, `narzedzia/zdjecia/dodaj.py`).
+- Lewy panel jest na Starcie, w albumie i w otwartym zestawie. Na liście zestawów go nie ma, bo powtarzałby środek strony.
 - Panele można ukryć w „Dopasuj wygląd”.
 
 ## Linki partnerskie

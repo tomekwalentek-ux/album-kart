@@ -15,13 +15,13 @@ export function utworz(A) {
   /* ---------- lewy: zestawy ---------- */
   function lewy(f) {
     const { z: M } = A.moje(), ilZ = A.ilZ(), al = A.tab() === 'album' && M.size > 0, ma = M.size > 1;
-    if (!al && !ma && A.tab() !== 'katalog') return ''; // na starcie są już najnowsze zestawy
+    if (A.tab() === 'katalog' ? f < 0 : !al && !ma) return ''; // lista zestawów stoi już na środku
     let I = al ? [...A.serieAlbumu(f)] : ma ? [...M.keys()] : Z().map((x, i) => i).filter(i => A.kup1(i)?.nazwa === Z()[i].n).sort(nowszy).slice(0, 12); // bez promocyjnych i energii
     if (al || ma) I.sort((a, b) => (M.get(b) || 0) - (M.get(a) || 0) || nowszy(a, b));
     if (f >= 0 && !I.includes(f)) I = [f, ...I];
     const w = (a, akt, n, l, p) => `<li><button type="button" ${a}${akt ? ' aria-current="true"' : ''}><span>${esc(n)}</span><b class="num">${l}</b>${p === null ? '' : `<i><u style="width:${p}%"></u></i>`}</button></li>`;
     return `<h2>${al || ma ? 'Twoje zestawy' : 'Najnowsze zestawy'}</h2><ul class="bk-z">${al ? w('data-se=""', f < 0, 'Wszystkie', '', null) : ''}${I.map(i => { const n = M.get(i) || 0; return w(al ? `data-se="${i}"` : `data-z="${i}"`, i === f, krotko(Z()[i].n), n ? `${n}/${ilZ[i]}` : ile(ilZ[i], 'karta', 'karty', 'kart'), n ? (n / ilZ[i] * 100).toFixed(1) : null); }).join('')}</ul>`
-      + (A.tab() === 'katalog' && f < 0 ? '' : '<button type="button" class="bk-w" data-zest="">Wszystkie zestawy</button>');
+      + '<button type="button" class="bk-w" data-zest="">Wszystkie zestawy</button>';
   }
 
   /* ---------- prawy: karty do zdobycia ---------- */
