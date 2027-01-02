@@ -49,6 +49,7 @@ for (const k of await czytaj('karty.json')) {
   if (s) { (ck[z] ??= {})[k[1]] = Math.round(100 * s.eur); zc++; } else bez++;
 }
 console.log(`Wszystkie karty: z ceną ${zc}, bez ceny ${bez}.`);
+if (arg('pokaz')) for (const i of arg('pokaz').split(',')) console.log(i, JSON.stringify(P.get(+i) || null));
 
 /* ---------- historia ---------- */
 const S = arg('historia') && existsSync(arg('historia')) ? JSON.parse(await readFile(arg('historia'), 'utf8')) : { v: 1, d: [], c: {} };

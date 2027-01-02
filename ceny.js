@@ -40,8 +40,13 @@ async function zCennika(k, nr) {
 export function ranga(k) { const [t, sub, st, fo, ju] = k.split('/'); return ({ normal: 0, holo: 1, reverse: 2 }[t] ?? 3) + (sub && sub !== 'unlimited' ? 10 : 0) + (st ? 10 : 0) + (fo ? 10 : 0) + (ju ? 20 : 0); }
 
 // Wersja, której cenę pokazują listy: najzwyklejsza z numerem Cardmarket. Cardmarket trzyma pierwszą edycję razem ze zwykłą,
-// więc gdy numer ma tylko pierwsza edycja, biorę go dla zwykłej. W: [[wersja, numer]] w kolejności ranga
-export function glowna(W) { const a = W.find(x => x[1]), b = W[0] || ['', 0]; return a && /1st-edition/.test(a[0]) && !/1st-edition/.test(b[0]) ? [b[0], a[1]] : a || b; }
+// więc gdy numer ma tylko pierwsza edycja, biorę go dla zwykłej. Karta holo z boosterów bywa też bez folii w gotowej talii i ta wersja
+// kosztuje wiele razy więcej; z boosterów jest ta, która ma wspólny numer z reverse holo. W: [[wersja, numer]] w kolejności ranga
+export function glowna(W) {
+  const a = W.find(x => x[1]), b = W[0] || ['', 0], r = W.find(x => x[1] && x[0] === 'reverse////'), h = r && a[1] !== r[1] && W.find(x => x[1] === r[1] && x[0] === 'holo////');
+  if (h) return h;
+  return a && /1st-edition/.test(a[0]) && !/1st-edition/.test(b[0]) ? [b[0], a[1]] : a || b;
+}
 
 // Ceny wszystkich kart katalogu, po jednej na kartę, z tego samego zadania: { v, t: dzień cennika, c: { zestaw: { numer: centy } } }.
 // Służą listom, gdy przeglądarka nie zna jeszcze dokładnej ceny karty. Pobieram je dopiero wtedy, gdy ktoś otworzy listę kart.

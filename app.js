@@ -955,7 +955,7 @@ function rysujPor(){const M=mam(),{L}=por,k=[...L],bylo=k.filter(([i])=>M.has(kl
     +(por.zle.length?`<p style="margin:0">Nie znam numerów: ${esc(por.zle.slice(0,8).join(', '))}.</p>`:'');
   $('imp-ok').hidden=!por.br.length;$('imp-ok').disabled=!szt;$('imp-ok').textContent=szt?`Dodaj ${ile(szt,'kartę','karty','kart')}`:'Nic nie zaznaczono';$('imp-nie').textContent='Zamknij'}
 async function dodajZListy(){const{p}=por,b=$('imp-ok'),t=Date.now(),Z=[];b.disabled=true;let n=0;
-  for(const[i,szt]of por.br)if(!por.bez.has(i))for(let q=0;q<szt;q++){const k=karta(i),v=k.warianty[0]||['',0],d=new Date(t-n++*1e3).toISOString(),id=p+'-'+k.karta;
+  for(const[i,szt]of por.br)if(!por.bez.has(i))for(let q=0;q<szt;q++){const k=karta(i),gl=Ceny.glowna(k.warianty)[0],v=k.warianty.find(x=>x[0]===gl)||k.warianty[0]||['',0],d=new Date(t-n++*1e3).toISOString(),id=p+'-'+k.karta;
     Z.push(['zapisz','karty',q||db.daj('karty',id)?db.noweId():id,{...pusteK(),karta:k.karta,nazwa:k.nazwa,numer:k.numer,zestaw:k.zestaw,zestawId:k.zestawId,rok:k.rok,rzadkosc:k.rzadkosc,typ:k.typ,ilustrator:k.ilustrator,wariant:v[0],cm:v[1]||0,zgad:k.warianty.length>1,waluta:'PLN',status:'kolekcja',notatki:p==='pcx'?'Przeniesiona z PokéCardex':'',dodano:d,zmieniono:d}])}
   try{await db.wsad(Z);utrwal();odswiezCeny(mojeKarty());toast(`Dodano ${ile(n,'kartę','karty','kart')}`);await new Promise(f=>setTimeout(f));rysujPor();$('imp').scrollTop=0;if(!por.obie){$('imp').close();idz('start')}}catch(e){toast(opisBledu(e));b.disabled=false}}
 $('imp-ok').addEventListener('click',dodajZListy);$('imp-nie').addEventListener('click',()=>$('imp').close());$('imp').addEventListener('close',()=>{if(!$('imp').open)por=null});
