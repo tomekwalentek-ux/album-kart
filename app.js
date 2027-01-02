@@ -103,7 +103,7 @@ function wartosc(r){
   return c&&kurs?{zl:naZl(c.eur)*(Ceny.STAN_M[r.stan]??1),c}:null}
 const suma=a=>a.reduce((s,r)=>s+(wartosc(r)?.zl||0),0);
 // Cena na listach: najpierw ta, którą przeglądarka zna dokładnie, a gdy jej nie ma, z dziennego cennika wszystkich kart
-const cenaE=k=>{const v=k.warianty?.find(x=>x[1])||k.warianty?.[0],c=cenaKarty(k.karta,v?.[1],v?.[0]);return c?c.eur:Ceny.zbiorcza(k.karta)},cenaK=k=>{const e=cenaE(k);return e&&kurs?zl(naZl(e)):''};
+const cenaE=k=>{const v=Ceny.glowna(k.warianty||[]),c=cenaKarty(k.karta,v[1],v[0]);return c?c.eur:Ceny.zbiorcza(k.karta)},cenaK=k=>{const e=cenaE(k);return e&&kurs?zl(naZl(e)):''};
 const cenyList=()=>{Ceny.wczytajZbiorcze().then(x=>{if(x)poZmianie()})};
 // Ile kosztuje dokończenie zestawu: po jednej sztuce najzwyklejszej wersji. Milczę, gdy nie znam ceny więcej niż co dziesiątej karty.
 function resztaZ(I){if(!kurs||!I.length)return'';let s=0,b=0;for(const i of I){const e=cenaE(karta(i));e?s+=e:b++}return b>I.length/10?'':`około ${Math.round(naZl(s)).toLocaleString('pl-PL')} zł${b?`, bez ${ile(b,'karty, której','kart, których','kart, których')} ceny nie znam`:''}`}

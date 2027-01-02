@@ -42,6 +42,10 @@ async function zCennika(k, nr) {
 // Najzwyklejszy wariant na początku: zwykła, holo, reverse, a dopiero potem folie, stemple i edycje. Od tego zależy, którą cenę widać na listach.
 function ranga(k) { const [t, sub, st, fo, ju] = k.split('/'); return ({ normal: 0, holo: 1, reverse: 2 }[t] ?? 3) + (sub && sub !== 'unlimited' ? 10 : 0) + (st ? 10 : 0) + (fo ? 10 : 0) + (ju ? 20 : 0); }
 
+// Wersja, której cenę pokazują listy: najzwyklejsza z numerem Cardmarket. Cardmarket trzyma pierwszą edycję razem ze zwykłą,
+// więc gdy numer ma tylko pierwsza edycja, biorę go dla zwykłej. W: [[wersja, numer]] w kolejności ranga
+function glowna(W) { const a = W.find(x => x[1]), b = W[0] || ['', 0]; return a && /1st-edition/.test(a[0]) && !/1st-edition/.test(b[0]) ? [b[0], a[1]] : a || b; }
+
 // Ceny wszystkich kart katalogu, po jednej na kartę, z tego samego zadania: { v, t: dzień cennika, c: { zestaw: { numer: centy } } }.
 // Służą listom, gdy przeglądarka nie zna jeszcze dokładnej ceny karty. Pobieram je dopiero wtedy, gdy ktoś otworzy listę kart.
 const KARTY = CENNIK.replace('cardmarket.json', 'ceny-kart.json');

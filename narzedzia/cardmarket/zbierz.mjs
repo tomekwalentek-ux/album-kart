@@ -10,7 +10,7 @@ import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { wczytaj, dzien, tekst } from '../rzadkosci/karty.mjs';
-import { srodek, ranga } from '../../ceny.js';
+import { srodek, ranga, glowna } from '../../ceny.js';
 
 const ADRES = 'https://downloads.s3.cardmarket.com/productCatalog/priceGuide/price_guide_6.json';
 const POLA = ['avg', 'low', 'trend', 'avg1', 'avg7', 'avg30'];
@@ -44,8 +44,8 @@ if (ile < szukane.size / 2) throw new Error('Za mało trafień, zostawiam poprze
 const czytaj = async n => JSON.parse(await readFile(new URL('../../' + n, import.meta.url), 'utf8')), SL = await czytaj('slowniki.json'), P = new Map(L.map(p => [p.idProduct, p])), ck = {};
 let zc = 0, bez = 0;
 for (const k of await czytaj('karty.json')) {
-  const z = SL.zestawy[k[0]].id, W = k[8].map(v => [SL.warianty[v[0]], v[1]]).sort((a, b) => ranga(a[0]) - ranga(b[0])), w = W.find(x => x[1]) || W[0] || ['', 0], [zly, dobry] = zle[z]?.[k[1]] || [];
-  const p = /1st-edition/.test(w[0]) ? null : P.get(w[1] && w[1] !== zly ? w[1] : dobry || 0), ce = h => p ? srodek(POLA.map(x => kwota(p[x + h]))) : null, s = /^reverse/.test(w[0]) ? ce('-holo') || ce('') : ce('') || ce('-holo');
+  const z = SL.zestawy[k[0]].id, W = k[8].map(v => [SL.warianty[v[0]], v[1]]).sort((a, b) => ranga(a[0]) - ranga(b[0])), w = glowna(W), [zly, dobry] = zle[z]?.[k[1]] || [];
+  const p = P.get(w[1] && w[1] !== zly ? w[1] : dobry || 0), ce = h => p ? srodek(POLA.map(x => kwota(p[x + h]))) : null, s = /^reverse/.test(w[0]) ? ce('-holo') || ce('') : ce('') || ce('-holo');
   if (s) { (ck[z] ??= {})[k[1]] = Math.round(100 * s.eur); zc++; } else bez++;
 }
 console.log(`Wszystkie karty: z ceną ${zc}, bez ceny ${bez}.`);
