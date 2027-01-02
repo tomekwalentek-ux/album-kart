@@ -101,6 +101,16 @@ Pod każdym zestawem jest lista polskich sklepów z ceną i linkiem.
 - **Wyłączenie:** zakładka Actions, „Ceny ze sklepów”, trzy kropki, Disable workflow. GitHub sam wyłącza takie zadania po 60 dniach bez zmian w repozytorium; włącza się je w tym samym miejscu.
 - **Plik produktowy** (XML w formacie Ceneo albo Google) ze sklepu lub sieci partnerskiej jest pewniejszy niż odczytywanie stron. Adresy plików wpisuje się w sekrecie repozytorium `FEEDY`: `[{"id":"sklep","nazwa":"Sklep","adres":"sklep.pl","url":"https://..."}]`.
 
+## Booster czy pojedyncze karty
+
+Okno liczy z kart, których brakuje w albumie, co wyjdzie taniej: otwieranie boosterów czy kupowanie osobno. Otwiera się z nagłówka zestawu w katalogu i w albumie, z okna z cenami i z „Zakupów”. Rachunek jest w `oplaca.js`, ekran w `oplaca-widok.js`.
+
+- Szanse trafienia nie są podawane przez producenta. Tabela `SZANSE` w `oplaca.js` to zliczenia otwartych boosterów, zebrane 2 stycznia 2027: TCGplayer (od 1200 do 8500 boosterów na zestaw), a dla Delta Reign i Shrouded Fable serwis Poké Life (2152 i 1008 boosterów). Liczby TCGplayer czytane były przez zestawienia setpulls.com, cardtrack.com, poke-life.com i pokebeach.com. Zestaw bez zliczeń nie ma wejścia do okna.
+- Nowy zestaw: dopisz wiersz w `SZANSE`, a gdy booster ma inny układ niż 4 Common, 3 Uncommon, 2 reverse i 1 Rare, także w `UKLAD`.
+- Karty tej samej rzadkości mają równe szanse. Kartę w miejscu reverse liczę jako dowolną Common, Uncommon albo Rare. Boostery z samymi rzadkimi kartami i karty RGB Rare są pominięte.
+- „Zwykle” to środkowy wynik z 200 do 1000 losowań, z tym samym ziarnem, żeby liczba nie zmieniała się przy każdym otwarciu okna. Średnie (nowe karty, koszt reszty zestawu) liczy wzór, zgodny z losowaniem do 1 karty na box.
+- Do ceny karty z Cardmarketu dochodzi kwota wybrana w oknie, na start 1 zł. To założenie, nie dane.
+
 ## Linki partnerskie
 
 Każdy link do sklepu przechodzi przez `partnerzy.js`. Jeden wpis w `partnerzy.json` zamienia wszystkie linki do danego sklepu, także przyszłe, i dodaje przy nich oznaczenie „reklama”. Pusta lista to zwykłe linki.
@@ -138,6 +148,7 @@ Czytnik tekstu ma około 9,5 MB i pobiera się przy pierwszym skanowaniu.
 | `rzadkosci.js`, `rzadkosci-widok.js`, `rzadkosci.json` | które rzadkości drożeją i jak wypada album |
 | `ruch.js` | które zestawy drożeją w miesiąc, kwartał, rok i od początku |
 | `trendy.js` | trzy trendy cen na miesiąc, kwartał i rok oraz sprawdzian prognoz |
+| `oplaca.js`, `oplaca-widok.js` | „Booster czy pojedyncze karty?”: szanse trafienia, rachunek i okno |
 | `radar.js`, `radar-licz.js`, `radar-filtry.js`, `radar-wykresy.js` | filtry, sprawdzian, mapa i trend kart dla inwestujących |
 | `skaner.js`, `skaner/` | rozpoznawanie kart z aparatu i zdjęć |
 | `sklepy.js` | linki do boosterów, boxów i akcesoriów w Allegro, Ceneo i Amazon.pl |
